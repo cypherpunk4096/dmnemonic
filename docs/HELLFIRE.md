@@ -56,6 +56,22 @@ threatens is the signature a key makes on-chain (Ed25519), and the answer to tha
 scheme: see [QUANTUM.md](QUANTUM.md), the Falcon-1024 master phrase, which hellfire can write as it writes any
 other 32 bytes.
 
+## Why 22 words, and Algorand's post-quantum standard
+
+**22 is arithmetic, not a smaller key.** A key is 256 bits. Algorand's list has 2,048 words, 11 bits each, so it
+needs 24 words for the key (264 bits, 8 spare) and a 25th for the checksum. Hellfire has 4,096 words, 12 bits
+each: 256 bits of key and 8 of checksum are 264 bits, which is exactly 22 words. Fewer words, the same 256 bits.
+
+**Algorand's post-quantum accounts** (Falcon-1024, scheme `f1`; [QUANTUM.md](QUANTUM.md)) are made from 32 bytes
+of master entropy, backed up as a 25-word phrase in Algorand's own wordlist. The standard is in what is done with
+those 32 bytes: the Falcon seed, the key and the address derived from them. It says nothing of other wordlists,
+and `algokey pq import` reads only the 25-word phrase.
+
+Hellfire keeps to it in the one way a tongue can: it writes **the same 32 bytes**, exactly. A hellfire phrase of
+a post-quantum master key reads back to Algorand's own 25 words and to the Falcon seed of go-algorand's test
+vector, and a test holds it to that. `summon --quantum --tongue hellfire` and the page's Quantum mode both write
+it. To use the key on Algorand, translate to the dmnemonic and give that to `algokey`.
+
 ## It adds no strength, and it is fixed
 
 - A hellfire phrase is **exactly as strong** as its dmnemonic phrase: both are the same 256 bits. Whoever holds

@@ -43,6 +43,17 @@ class Hellfire(unittest.TestCase):
         self.assertLess(passed, 6)
         with self.assertRaises(d.PhraseError): d.decode(" ".join(fire + fire[:3]))   # 25 hellfire words are not a phrase
 
+    def test_algorand_post_quantum_master_phrase_in_hellfire(self):
+        # Algorand's Falcon-1024 account is made from 32 bytes of master entropy. Hellfire writes those same bytes:
+        # read back, they give Algorand's own 25-word phrase and the Falcon seed of go-algorand's test vector.
+        q = d.VECTORS["quantum"]; entropy = bytes.fromhex(q["entropy"])
+        fire = d.encode(entropy, d.HELLFIRE)
+        self.assertEqual(len(fire), 22)
+        back = d.decode(" ".join(fire))[0]
+        self.assertEqual(back, entropy)
+        self.assertEqual(" ".join(d.encode(back, d.ALGORAND)), q["dmnemonic"])
+        self.assertEqual(d.pq_falcon_seed(back).hex(), q["falcon_seed"])
+
     def test_a_wrong_word_is_caught(self):
         fire = d.encode(secrets.token_bytes(32), d.HELLFIRE)
         fire[3] = d.HELLFIRE_WORDS[(d.HELLFIRE.lookup(fire[3]) + 1) % 4096]
