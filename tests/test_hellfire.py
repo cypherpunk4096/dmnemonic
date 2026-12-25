@@ -13,8 +13,8 @@ import hellfire as h
 
 class Hellfire(unittest.TestCase):
     def test_wordlist_is_fixed_and_apart(self):
-        self.assertEqual(len(d.HELL_ROOTS), 64); self.assertEqual(len(d.HELL_ENDINGS), 32)
-        self.assertEqual(len(set(d.HELLFIRE_WORDS)), 2048)
+        self.assertEqual(len(d.HELL_ROOTS), 64); self.assertEqual(len(d.HELL_ENDINGS), 64)
+        self.assertEqual(len(set(d.HELLFIRE_WORDS)), 4096); self.assertEqual(d.HELLFIRE.bits, 12)
         self.assertEqual(d.lexicon_id(d.HELLFIRE_WORDS), d.HELLFIRE_ID)
         self.assertFalse(set(d.HELLFIRE_WORDS) & (set(d.ALGORAND_WORDS) | set(d.GRIMOIRE_WORDS)))
         self.assertTrue(all(w.isascii() and w.isalpha() and w.islower() for w in d.HELLFIRE_WORDS))
@@ -24,27 +24,41 @@ class Hellfire(unittest.TestCase):
         for _ in range(50):
             seed = secrets.token_bytes(32)
             fire = d.encode(seed, d.HELLFIRE)
-            self.assertEqual(len(fire), 25)
+            self.assertEqual(len(fire), 22)
             payload, header, lex = d.decode(" ".join(fire))
             self.assertEqual(payload, seed); self.assertIsNone(header); self.assertIs(lex, d.HELLFIRE)
             self.assertEqual(d.encode(payload, d.ALGORAND), d.encode(seed, d.ALGORAND))
             self.assertEqual(d.decode(" ".join(d.encode(seed, d.GRIMOIRE)))[0], seed)
 
+    def test_every_single_wrong_word_is_caught_or_is_another_key(self):
+        # 8 bits of checksum: a changed word passes 1 time in 256, and then it is plainly another key
+        seed = secrets.token_bytes(32); fire = d.encode(seed, d.HELLFIRE); passed = 0
+        for i in range(22):
+            for step in (1, 77, 2048):
+                bad = list(fire); bad[i] = d.HELLFIRE_WORDS[(d.HELLFIRE.lookup(fire[i]) + step) % 4096]
+                try:
+                    self.assertNotEqual(d.decode(" ".join(bad))[0], seed); passed += 1
+                except d.PhraseError:
+                    pass
+        self.assertLess(passed, 6)
+        with self.assertRaises(d.PhraseError): d.decode(" ".join(fire + fire[:3]))   # 25 hellfire words are not a phrase
+
     def test_a_wrong_word_is_caught(self):
         fire = d.encode(secrets.token_bytes(32), d.HELLFIRE)
-        fire[3] = d.HELLFIRE_WORDS[(d.HELLFIRE.lookup(fire[3]) + 1) % 2048]
+        fire[3] = d.HELLFIRE_WORDS[(d.HELLFIRE.lookup(fire[3]) + 1) % 4096]
         with self.assertRaises(d.PhraseError): d.decode(" ".join(fire))
         with self.assertRaises(d.PhraseError): d.decode(" ".join(fire[:3] + ["gehennawater"] + fire[4:]))
 
     def test_coven_shards_in_hellfire(self):
         seed = secrets.token_bytes(32)
         shards = [" ".join(d.encode(y, d.HELLFIRE, hd)) for hd, y in d.coven_split(seed, 3, 5)]
+        self.assertTrue(all(len(s.split()) == 23 for s in shards))
         back = [d.decode(s) for s in random.sample(shards, 3)]
         self.assertEqual(d.coven_bind([(hd, y) for y, hd, _ in back]), seed)
 
 
 class Corpus(unittest.TestCase):
-    def corpus(self, n=4000, salt=""):
+    def corpus(self, n=9000, salt=""):
         rnd = random.Random(7)
         words = ["".join(rnd.choice("abcdefghijklmnoprstuvw") for _ in range(rnd.randint(5, 9))) for _ in range(n)]
         return " ".join(w for i, w in enumerate(words) for _ in range(1 + i % 5)) + " " + salt
@@ -52,8 +66,8 @@ class Corpus(unittest.TestCase):
     def test_same_books_same_wordlist_in_any_order(self):
         a, b = self.corpus(), "Ünïcödé Wörds and CAPITALS and numb3rs are handled; abandon ability able."
         w1, _ = h.build([a, b]); w2, _ = h.build([b, a])
-        self.assertEqual(w1, w2); self.assertEqual(len(set(w1)), 2048); self.assertEqual(w1, sorted(w1))
-        self.assertEqual(len({w[:4] for w in w1}), 2048, "told apart by the first four letters")
+        self.assertEqual(w1, w2); self.assertEqual(len(set(w1)), 4096); self.assertEqual(w1, sorted(w1))
+        self.assertEqual(len({w[:4] for w in w1}), 4096, "told apart by the first four letters")
         self.assertFalse(set(w1) & set(d.ALGORAND_WORDS))
         self.assertNotEqual(d.lexicon_id(w1), d.lexicon_id(h.build([a + " zzzzcommon" * 99999])[0]))
 
@@ -72,7 +86,8 @@ class Corpus(unittest.TestCase):
                 lex = d.load_lexicon(out)
                 seed = secrets.token_bytes(32); phrase = d.encode(seed, lex)
                 payload, _, found = d.decode(" ".join(phrase))
-                self.assertEqual(payload, seed); self.assertIs(found, lex)
+                self.assertEqual(payload, seed); self.assertIs(found, lex); self.assertEqual(len(phrase), 22)
+                self.assertEqual(h.main(["-o", out + "2", "--size", "2048", book]), 0)
             finally:
                 d.TONGUES[:] = before; d.LEXICONS.pop("corpus", None)
             open(book, "w").write("too few words here")

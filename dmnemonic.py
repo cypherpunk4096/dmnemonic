@@ -216,7 +216,7 @@ GRIMOIRE_WORDS = [r + s for r, _ in ROOTS for s, _ in SUFFIXES]
 
 # The hellfire tongue: a third wordlist over the same numbers. 64 roots, each a name of the place of the dead,
 # its fire, its keepers or its rivers, taken from the sacred texts of many traditions (the source is in the
-# gloss); 32 endings, plain dictionary words of fire. Spellings are plain a-z, some shortened. See docs/HELLFIRE.md.
+# gloss); 64 endings, plain dictionary words of fire. Spellings are plain a-z, some shortened. See docs/HELLFIRE.md.
 HELL_ROOTS = [
     # Hebrew Bible, New Testament, 1 Enoch
     ("gehenna", "valley of fire (Matthew 5:22)"), ("sheol", "the grave (Hebrew Bible)"),
@@ -265,12 +265,20 @@ HELL_ENDINGS = [
     ("coal", "coal"), ("kiln", "kiln"), ("soot", "soot"), ("tinder", "tinder"), ("wick", "wick"), ("flint", "flint"),
     ("lava", "lava"), ("magma", "magma"), ("molten", "molten"), ("singe", "singe"), ("smolder", "smolder"),
     ("scald", "scald"), ("furnace", "furnace"), ("inferno", "inferno"),
+    # the second 32: with them the tongue has 64 x 64 = 4096 words, 12 bits a word
+    ("kindle", "kindle"), ("ignite", "ignite"), ("bonfire", "bonfire"), ("beacon", "beacon"), ("lantern", "lantern"),
+    ("candle", "candle"), ("hearth", "hearth"), ("oven", "oven"), ("crucible", "crucible"), ("anvil", "anvil"),
+    ("bellows", "bellows"), ("sulfur", "sulfur"), ("pitch", "pitch"), ("steam", "steam"), ("vapor", "vapor"),
+    ("haze", "haze"), ("flash", "flash"), ("blast", "blast"), ("flicker", "flicker"), ("gleam", "gleam"),
+    ("glare", "glare"), ("sizzle", "sizzle"), ("crackle", "crackle"), ("roast", "roast"), ("broil", "broil"),
+    ("brazier", "brazier"), ("censer", "censer"), ("incense", "incense"), ("wildfire", "wildfire"), ("comet", "comet"),
+    ("meteor", "meteor"), ("obsidian", "obsidian"),
 ]
 HELLFIRE_WORDS = [r + s for r, _ in HELL_ROOTS for s, _ in HELL_ENDINGS]
 
 
 def hell_gloss(index):
-    return f"{HELL_ROOTS[index >> 5][1]} · {HELL_ENDINGS[index & 31][1]}"
+    return f"{HELL_ROOTS[index >> 6][1]} · {HELL_ENDINGS[index & 63][1]}"
 
 
 def gloss(index):
@@ -281,8 +289,9 @@ def gloss(index):
 
 class Lexicon:
     def __init__(self, name, words, prefix_min):
-        assert len(words) == 2048 and len(set(words)) == 2048, name
+        assert len(words) in (2048, 4096) and len(set(words)) == len(words), name
         self.name, self.words = name, words
+        self.bits = 11 if len(words) == 2048 else 12   # 2048 words: Algorand's 25-word phrase. 4096: the 22-word phrase
         self.index = {w: i for i, w in enumerate(words)}
         # Accept any unambiguous prefix of at least prefix_min letters.
         counts = {}
@@ -326,16 +335,16 @@ def lexicon_id(words):
 
 
 # The hellfire wordlist is fixed for good: a phrase written in it must read the same in every later version.
-HELLFIRE_ID = "2d2dbca8a692f57b23c4fa2dc7f650243ca6f2ecfd85859b2317dfa280d0f086"
+HELLFIRE_ID = "661d30ed9304cad079971e4ed4b5bbe95605894dbe4303b14f4443bc5f71db93"
 assert lexicon_id(HELLFIRE_WORDS) == HELLFIRE_ID, "the hellfire wordlist has changed"
 
 
 def load_lexicon(path, name="corpus"):
-    """A wordlist made by tools/hellfire.py: 2048 words, one a line; lines starting # are notes.
+    """A wordlist made by tools/hellfire.py: 4096 words (or 2048), one a line; lines starting # are notes.
     It becomes one more tongue. Its words may not be words of the tongues built in."""
     words = [w.strip() for w in open(path, encoding="utf-8") if w.strip() and not w.startswith("#")]
-    if len(words) != 2048 or len(set(words)) != 2048:
-        raise PhraseError(f"{path}: a lexicon is 2048 different words, this has {len(set(words))}")
+    if len(words) not in (2048, 4096) or len(set(words)) != len(words):
+        raise PhraseError(f"{path}: a lexicon is 4096 (or 2048) different words, this has {len(set(words))}")
     clash = set(words) & (set(ALGORAND_WORDS) | set(GRIMOIRE_WORDS) | set(HELLFIRE_WORDS))
     if clash:
         raise PhraseError(f"{path}: {len(clash)} words are words of a built-in tongue, e.g. {sorted(clash)[0]}")
@@ -400,7 +409,39 @@ class PhraseError(ValueError):
     pass
 
 
+# The 4096-word phrase (a tongue of 4096 words, 12 bits a word): the 256 bits of the key, then 8 bits of checksum
+# (the first byte of SHA-512/256 over the same bytes the 25-word phrase checks), read 12 bits at a time from the
+# top: 22 words. A coven shard has its header as one more word in front: 23. It is OUR format: no Algorand wallet
+# reads it, and translate turns it into the 25-word dmnemonic that every wallet does.
+KINDS12 = {22: False, 23: True}
+
+
+def _encode12(payload, lex, header):
+    if len(payload) != 32:
+        raise PhraseError("the 4096-word phrase holds 32 bytes")
+    chk_data = (header.to_bytes(2, "little") if header is not None else b"") + payload
+    n = int.from_bytes(payload + sha512_256(chk_data)[:1], "big")
+    nums = ([header] if header is not None else []) + [(n >> (12 * i)) & 4095 for i in range(21, -1, -1)]
+    return [lex.words[x] for x in nums]
+
+
+def _decode12(words, lex):
+    nums = [lex.lookup(w) for w in words]
+    header = nums.pop(0) if KINDS12[len(words)] else None
+    n = 0
+    for x in nums:
+        n = (n << 12) | x
+    raw = n.to_bytes(33, "big")
+    payload, chk = raw[:32], raw[32:]
+    chk_data = (header.to_bytes(2, "little") if header is not None else b"") + payload
+    if sha512_256(chk_data)[:1] != chk:
+        raise PhraseError("checksum failed — a word is wrong or out of order")
+    return payload, header, lex
+
+
 def encode(payload, lex, header=None):
+    if lex.bits == 12:
+        return _encode12(payload, lex, header)
     nums = ([header] if header is not None else []) + to_11_bit(payload)
     chk_data = (header.to_bytes(2, "little") if header is not None else b"") + payload
     return [lex.words[n] for n in nums] + [lex.words[checksum_index(chk_data)]]
@@ -420,10 +461,14 @@ def detect_lexicon(words):
 def decode(phrase):
     """Return (payload, header_or_None, lexicon)."""
     words = phrase.lower().replace(",", " ").split()
-    if len(words) not in KINDS:
-        raise PhraseError(f"{len(words)} words — expected one of {sorted(KINDS)}")
-    nbytes, has_header = KINDS[len(words)]
+    if len(words) not in KINDS and len(words) not in KINDS12:
+        raise PhraseError(f"{len(words)} words — expected one of {sorted(list(KINDS) + list(KINDS12))}")
     lex = detect_lexicon(words)
+    if len(words) not in (KINDS12 if lex.bits == 12 else KINDS):
+        raise PhraseError(f"{len(words)} words — a {lex.name} phrase has {sorted(KINDS12 if lex.bits == 12 else KINDS)}")
+    if lex.bits == 12:
+        return _decode12(words, lex)
+    nbytes, has_header = KINDS[len(words)]
     nums = [lex.lookup(w) for w in words]
     header = nums.pop(0) if has_header else None
     chk = nums.pop()
@@ -855,7 +900,7 @@ def main(argv=None):
     s = sub.add_parser("selftest", help="run the known-answer tests")
     s.set_defaults(fn=cmd_selftest)
 
-    s = sub.add_parser("lexicon", help="print a 2048-word tongue: the grimoire, hellfire, or a corpus lexicon")
+    s = sub.add_parser("lexicon", help="print a tongue: the grimoire (2048 words), hellfire (4096), or a corpus lexicon")
     s.add_argument("--tongue", choices=["demonic", "hellfire", "corpus"], default="demonic")
     s.add_argument("--id", action="store_true", help="print only the SHA-256 that names the wordlist")
     s.add_argument("--gloss", action="store_true")
