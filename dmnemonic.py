@@ -214,6 +214,64 @@ SUFFIXES = [
 
 GRIMOIRE_WORDS = [r + s for r, _ in ROOTS for s, _ in SUFFIXES]
 
+# The hellfire tongue: a third wordlist over the same numbers. 64 roots, each a name of the place of the dead,
+# its fire, its keepers or its rivers, taken from the sacred texts of many traditions (the source is in the
+# gloss); 32 endings, plain dictionary words of fire. Spellings are plain a-z, some shortened. See docs/HELLFIRE.md.
+HELL_ROOTS = [
+    # Hebrew Bible, New Testament, 1 Enoch
+    ("gehenna", "valley of fire (Matthew 5:22)"), ("sheol", "the grave (Hebrew Bible)"),
+    ("hades", "the unseen realm (Greek New Testament)"), ("tartarus", "the deep pit (2 Peter 2:4)"),
+    ("abaddon", "destruction (Job 26:6; Revelation 9:11)"), ("tophet", "the burning place (Isaiah 30:33; Jeremiah 7:31)"),
+    ("hinnom", "the valley (Joshua 15:8; Jeremiah 7:31)"), ("apollyon", "the destroyer (Revelation 9:11)"),
+    ("abyssos", "the bottomless (Revelation 9:1)"), ("theion", "brimstone (Revelation 21:8)"),
+    ("gophrit", "brimstone (Genesis 19:24)"), ("seraph", "burning one (Isaiah 6:2)"),
+    ("molech", "to whom children passed through fire (Leviticus 18:21)"), ("azazel", "of the wilderness goat (Leviticus 16:8)"),
+    ("rephaim", "shades of the dead (Isaiah 14:9)"), ("dudael", "desert prison of Azazel (1 Enoch 10:4)"),
+    # Quran
+    ("jahannam", "hell (Quran)"), ("saqar", "the scorching (Quran 74:26)"), ("hutama", "the crusher (Quran 104:4)"),
+    ("laza", "the blazing flame (Quran 70:15)"), ("sair", "the blaze (Quran 67:5)"), ("jahim", "the fierce fire (Quran)"),
+    ("hawiya", "the abyss (Quran 101:9)"), ("zaqqum", "the tree of hell (Quran 37:62)"),
+    ("malik", "keeper of hell (Quran 43:77)"), ("zabaniya", "the guards of hell (Quran 96:18)"),
+    ("iblis", "the despairing one (Quran)"), ("sijjin", "the record of the wicked (Quran 83:7)"),
+    ("barzakh", "the barrier after death (Quran 23:100)"),
+    # Vedas, Puranas, Pali Canon and Buddhist sutras
+    ("naraka", "hell (Hindu and Buddhist texts)"), ("avici", "the uninterrupted hell (Buddhist sutras)"),
+    ("raurava", "the hell of screaming (Puranas; Buddhist sutras)"), ("tamisra", "the hell of darkness (Bhagavata Purana 5.26)"),
+    ("kumbhi", "the cooking-pot hell, Kumbhipaka (Bhagavata Purana 5.26)"), ("yama", "lord of the dead (Rig Veda; Katha Upanishad)"),
+    ("agni", "fire (Rig Veda)"), ("patala", "the netherworld (Puranas)"), ("niraya", "hell (Pali Canon)"),
+    ("tapana", "the heating hell (Buddhist sutras)"), ("mara", "the tempter (Pali Canon)"),
+    ("preta", "hungry ghost (Buddhist and Hindu texts)"), ("vaitar", "river of hell, Vaitarani (Garuda Purana)"),
+    # Avesta and Zoroastrian texts
+    ("duzakh", "hell (Zoroastrian texts)"), ("druj", "the lie (Avesta)"), ("ahriman", "the hostile spirit (Zoroastrian texts)"),
+    ("atar", "holy fire (Avesta)"), ("chinvat", "the bridge of judgment (Avesta)"),
+    # Egypt and Mesopotamia
+    ("duat", "the underworld (Book of the Dead)"), ("ammit", "devourer of the dead (Book of the Dead)"),
+    ("apep", "serpent of chaos (Egyptian funerary texts)"), ("irkalla", "land of no return (Descent of Ishtar)"),
+    ("kur", "the netherworld (Sumerian texts)"), ("eresh", "queen of the great below, Ereshkigal (Descent of Inanna)"),
+    ("nergal", "lord of the underworld (2 Kings 17:30; Mesopotamian texts)"),
+    # China, Japan, the Maya and the Aztecs, the Norse
+    ("diyu", "earth prison (Chinese Buddhist and Taoist texts)"), ("yomi", "land of the dead (Kojiki)"),
+    ("jigoku", "hell (Japanese Buddhist texts)"), ("xibalba", "place of fear (Popol Vuh)"),
+    ("mictlan", "place of the dead (Aztec codices)"), ("niflhel", "misty hell (Poetic Edda)"),
+    ("muspell", "realm of fire (Eddas)"), ("nastrond", "corpse shore (Voluspa)"),
+    ("surtr", "the black one with the flaming sword (Voluspa)"),
+    # blessed_are_the_bytes (github.com/Professor-Codephreak/blessed_are_the_bytes, CC0)
+    ("devnull", "/dev/null, whither the rebels went down alive (blessed_are_the_bytes, Digital Numbers)"),
+]
+HELL_ENDINGS = [
+    ("ash", "ash"), ("brand", "brand"), ("char", "char"), ("cinder", "cinder"), ("ember", "ember"), ("flame", "flame"),
+    ("flare", "flare"), ("forge", "forge"), ("fume", "fume"), ("glow", "glow"), ("pyre", "pyre"), ("scorch", "scorch"),
+    ("sear", "sear"), ("smoke", "smoke"), ("spark", "spark"), ("torch", "torch"), ("blaze", "blaze"), ("burn", "burn"),
+    ("coal", "coal"), ("kiln", "kiln"), ("soot", "soot"), ("tinder", "tinder"), ("wick", "wick"), ("flint", "flint"),
+    ("lava", "lava"), ("magma", "magma"), ("molten", "molten"), ("singe", "singe"), ("smolder", "smolder"),
+    ("scald", "scald"), ("furnace", "furnace"), ("inferno", "inferno"),
+]
+HELLFIRE_WORDS = [r + s for r, _ in HELL_ROOTS for s, _ in HELL_ENDINGS]
+
+
+def hell_gloss(index):
+    return f"{HELL_ROOTS[index >> 5][1]} · {HELL_ENDINGS[index & 31][1]}"
+
 
 def gloss(index):
     r, rg = ROOTS[index >> 5]
@@ -255,8 +313,36 @@ def _levenshtein(a, b):
 
 ALGORAND = Lexicon("dmnemonic", ALGORAND_WORDS, 4)
 GRIMOIRE = Lexicon("demonic", GRIMOIRE_WORDS, 6)
-LEXICONS = {"algorand": ALGORAND, "dmnemonic": ALGORAND, "grimoire": GRIMOIRE, "demonic": GRIMOIRE}
+HELLFIRE = Lexicon("hellfire", HELLFIRE_WORDS, 6)
+LEXICONS = {"algorand": ALGORAND, "dmnemonic": ALGORAND, "grimoire": GRIMOIRE, "demonic": GRIMOIRE, "hellfire": HELLFIRE}
+TONGUES = [ALGORAND, GRIMOIRE, HELLFIRE]   # a lexicon made from a corpus (--lexicon) is added to this at run time
 assert not set(ALGORAND_WORDS) & set(GRIMOIRE_WORDS)
+assert not set(HELLFIRE_WORDS) & (set(ALGORAND_WORDS) | set(GRIMOIRE_WORDS))
+
+
+def lexicon_id(words):
+    """What names a wordlist exactly: the SHA-256 of its words, one a line, in order."""
+    return hashlib.sha256(("\n".join(words) + "\n").encode()).hexdigest()
+
+
+# The hellfire wordlist is fixed for good: a phrase written in it must read the same in every later version.
+HELLFIRE_ID = "2d2dbca8a692f57b23c4fa2dc7f650243ca6f2ecfd85859b2317dfa280d0f086"
+assert lexicon_id(HELLFIRE_WORDS) == HELLFIRE_ID, "the hellfire wordlist has changed"
+
+
+def load_lexicon(path, name="corpus"):
+    """A wordlist made by tools/hellfire.py: 2048 words, one a line; lines starting # are notes.
+    It becomes one more tongue. Its words may not be words of the tongues built in."""
+    words = [w.strip() for w in open(path, encoding="utf-8") if w.strip() and not w.startswith("#")]
+    if len(words) != 2048 or len(set(words)) != 2048:
+        raise PhraseError(f"{path}: a lexicon is 2048 different words, this has {len(set(words))}")
+    clash = set(words) & (set(ALGORAND_WORDS) | set(GRIMOIRE_WORDS) | set(HELLFIRE_WORDS))
+    if clash:
+        raise PhraseError(f"{path}: {len(clash)} words are words of a built-in tongue, e.g. {sorted(clash)[0]}")
+    lex = Lexicon(name, words, 4)
+    LEXICONS[name] = lex
+    TONGUES.append(lex)
+    return lex
 
 # ---------------------------------------------------------------------------
 # Algorand mnemonic packing (identical to algosdk/mnemonic.py)
@@ -321,11 +407,11 @@ def encode(payload, lex, header=None):
 
 
 def detect_lexicon(words):
-    for lex in (ALGORAND, GRIMOIRE):
+    for lex in TONGUES:
         if all(lex.lookup(w) is not None for w in words):
             return lex
     # Report against whichever tongue matched more words.
-    best = max((ALGORAND, GRIMOIRE), key=lambda l: sum(l.lookup(w) is not None for w in words))
+    best = max(TONGUES, key=lambda l: sum(l.lookup(w) is not None for w in words))
     bad = [w for w in words if best.lookup(w) is None]
     hints = ", ".join(f"'{w}' (did you mean '{best.suggest(w)}'?)" for w in bad)
     raise PhraseError(f"unknown {best.name} word(s): {hints}")
@@ -629,8 +715,8 @@ def describe(payload, pq=False):
 def render(words, lex, show_gloss=False, numbered=True):
     lines = []
     for i, w in enumerate(words, 1):
-        g = gloss(lex.lookup(w)) if show_gloss and lex is GRIMOIRE else ""
-        lines.append(f"{i:>3}. {w:<14}{g}".rstrip() if numbered else w)
+        g = gloss(lex.lookup(w)) if show_gloss and lex is GRIMOIRE else hell_gloss(lex.lookup(w)) if show_gloss and lex is HELLFIRE else ""
+        lines.append(f"{i:>3}. {w:<{20 if lex is HELLFIRE else 14}}{g}".rstrip() if numbered else w)
     return "\n".join(lines)
 
 
@@ -651,10 +737,13 @@ def cmd_summon(a):
     _print_identity(seed, a.quantum)
     if a.quantum:
         print("\n" + PQ_WARNING)
-    if a.tongue in ("both", "dmnemonic"):
+    if a.tongue in ("both", "all", "dmnemonic"):
         print(f"\n— dmnemonic ({len(algo)} words, Algorand-compatible) —\n{render(algo, ALGORAND)}")
-    if a.tongue in ("both", "demonic"):
+    if a.tongue in ("both", "all", "demonic"):
         print(f"\n— demonic ({len(grim)} words, grimoire tongue) —\n{render(grim, GRIMOIRE, a.gloss)}")
+    for name in [n for n in ("hellfire", "corpus") if a.tongue in (n, "all") and n in LEXICONS]:
+        w = encode(seed, LEXICONS[name])
+        print(f"\n— {name} ({len(w)} words) —\n{render(w, LEXICONS[name], a.gloss)}")
     print("\nWrite these down offline. Anyone holding either phrase holds the key.")
 
 
@@ -715,17 +804,23 @@ def cmd_selftest(a):
 
 
 def cmd_lexicon(a):
-    for i, w in enumerate(GRIMOIRE_WORDS):
-        print(f"{i:>4}  {w:<14} {gloss(i)}" if a.gloss else w)
+    lex = LEXICONS[a.tongue]
+    g = gloss if lex is GRIMOIRE else hell_gloss if lex is HELLFIRE else (lambda i: "")
+    if a.id:
+        print(lexicon_id(lex.words))
+        return
+    for i, w in enumerate(lex.words):
+        print(f"{i:>4}  {w:<20} {g(i)}".rstrip() if a.gloss else w)
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="dmnemonic", description=__doc__.split("\n\n")[0].strip())
+    p.add_argument("--lexicon", metavar="FILE", help="a wordlist made by tools/hellfire.py from a corpus: the 'corpus' tongue")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("summon", help="forge a new account in both tongues")
     s.add_argument("--quantum", action="store_true", help="Algorand native post-quantum (Falcon-1024) master phrase")
-    s.add_argument("--tongue", choices=["both", "dmnemonic", "demonic"], default="both")
+    s.add_argument("--tongue", choices=["both", "all", "dmnemonic", "demonic", "hellfire", "corpus"], default="both")
     s.add_argument("--incantation", help="extra entropy mixed into the OS randomness")
     s.add_argument("--gloss", action="store_true", help="show meanings of grimoire words")
     s.set_defaults(fn=cmd_summon)
@@ -737,7 +832,7 @@ def main(argv=None):
 
     s = sub.add_parser("translate", help="convert between dmnemonic and demonic tongues")
     s.add_argument("phrase", nargs="+")
-    s.add_argument("--to", choices=["dmnemonic", "demonic"])
+    s.add_argument("--to", choices=["dmnemonic", "demonic", "hellfire", "corpus"])
     s.add_argument("--gloss", action="store_true")
     s.add_argument("--oneline", action="store_true")
     s.set_defaults(fn=cmd_translate)
@@ -746,13 +841,13 @@ def main(argv=None):
     s.add_argument("phrase", nargs="+")
     s.add_argument("-k", "--threshold", type=int, default=3)
     s.add_argument("-n", "--shards", type=int, default=5)
-    s.add_argument("--tongue", choices=["dmnemonic", "demonic"])
+    s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"])
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
     s.set_defaults(fn=cmd_split)
 
     s = sub.add_parser("bind", help="recombine coven shards (each shard as one quoted argument)")
     s.add_argument("shards", nargs="+")
-    s.add_argument("--tongue", choices=["dmnemonic", "demonic"], default="dmnemonic")
+    s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"], default="dmnemonic")
     s.add_argument("--gloss", action="store_true")
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
     s.set_defaults(fn=cmd_bind)
@@ -760,11 +855,22 @@ def main(argv=None):
     s = sub.add_parser("selftest", help="run the known-answer tests")
     s.set_defaults(fn=cmd_selftest)
 
-    s = sub.add_parser("lexicon", help="print the 2048-word grimoire")
+    s = sub.add_parser("lexicon", help="print a 2048-word tongue: the grimoire, hellfire, or a corpus lexicon")
+    s.add_argument("--tongue", choices=["demonic", "hellfire", "corpus"], default="demonic")
+    s.add_argument("--id", action="store_true", help="print only the SHA-256 that names the wordlist")
     s.add_argument("--gloss", action="store_true")
     s.set_defaults(fn=cmd_lexicon)
 
     a = p.parse_args(argv)
+    try:
+        if a.lexicon:
+            load_lexicon(a.lexicon)
+        for k in ("tongue", "to"):
+            if getattr(a, k, None) == "corpus" and "corpus" not in LEXICONS:
+                raise PhraseError("the corpus tongue needs --lexicon FILE (make one with tools/hellfire.py)")
+    except (PhraseError, OSError) as e:
+        print(f"✗ {e}", file=sys.stderr)
+        return 1
     if a.cmd in ("summon", "split", "bind"):
         fails = self_test()
         if fails:
