@@ -72,6 +72,8 @@ input[type=text] { flex: 1 1 220px; min-width: 0; }
 .ident .k { color: var(--muted); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 .ident .v { font: 14px var(--mono); overflow-wrap: anywhere; color: var(--ember); }
 .twin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.twin .hellfire { grid-column: 1 / -1; }
+.twin .hellfire ol.words { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 @media (max-width: 760px) { .twin { grid-template-columns: minmax(0, 1fr); } .ident { grid-template-columns: minmax(0, 1fr); } }
 ol.words { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; counter-reset: w; }
 ol.words li { counter-increment: w; font: 15px var(--mono); background: var(--well); border: 1px solid var(--line); padding: 6px 8px 6px 34px; position: relative; border-radius: 2px; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -140,7 +142,7 @@ noscript p { margin: 12px auto; }
 <div class="wrap">
 <header>
   <h1>⛧ <b class="name">dmnemonic</b> <span>Creator</span> ⛧</h1>
-  <p>A free, open-source Algorand seed phrase generator that runs offline in your browser. Every key is written in two tongues: the standard 25-word <b>dmnemonic</b> your wallet reads, and a <b>demonic</b> phrase from a grimoire of Gaelic roots and summoning names. Both name the same account. Split keys into k-of-n covens, or forge Falcon-1024 post-quantum master phrases.</p>
+  <p>A free, open-source Algorand seed phrase generator that runs offline in your browser. Every key is written in two tongues: the standard 25-word <b>dmnemonic</b> your wallet reads, and a <b>demonic</b> phrase from a grimoire of Gaelic roots and summoning names. A third tongue, <b>hellfire</b>, writes it in 22 words. All name the same account. Split keys into k-of-n covens, or forge Falcon-1024 post-quantum master phrases.</p>
   <noscript><p class="warn">dmnemonic Creator makes keys with JavaScript, entirely on your device. Turn JavaScript on to use it. Everything below explains how it works.</p></noscript>
   <div class="status" aria-live="polite">
     <span class="chip" id="st-test">self-test: running…</span>
@@ -190,7 +192,7 @@ noscript p { margin: 12px auto; }
 <section id="reveal">
   <div class="panel">
     <h2>Reveal &amp; Translate</h2>
-    <p class="hint">Paste a phrase in either tongue: 25 words, or a 26-word coven shard. Unique prefixes work (4+ letters for dmnemonic, 6+ for demonic), and typos get a suggestion.</p>
+    <p class="hint">Paste a phrase in any tongue: 25 words, or a 26-word coven shard; in hellfire, 22 or 23. Unique prefixes work (4+ letters for dmnemonic, 6+ for demonic), and typos get a suggestion.</p>
     <textarea id="rin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste a phrase"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="rgo" disabled>Reveal</button><label><input type="checkbox" class="pqbox" id="rpq"> post-quantum master phrase</label></div>
     <div id="rout"></div>
@@ -205,7 +207,7 @@ noscript p { margin: 12px auto; }
     <div class="row" style="margin-top:10px">
       <label for="sk">threshold</label><input type="number" id="sk" value="3" min="2" max="15">
       <label for="sn">shards</label><input type="number" id="sn" value="5" min="2" max="15">
-      <label for="st">tongue</label><select id="st"><option value="demonic">demonic</option><option value="dmnemonic">dmnemonic</option></select>
+      <label for="st">tongue</label><select id="st"><option value="demonic">demonic</option><option value="dmnemonic">dmnemonic</option><option value="hellfire">hellfire</option></select>
       <label><input type="checkbox" class="pqbox" id="spq"> post-quantum</label>
       <button class="btn" id="sgo" disabled>Split</button>
     </div>
@@ -237,6 +239,9 @@ addr  = base32( pub ‖ SHA-512/256(pub)[-4:] )              → 58 characters</
     <h3>The two tongues</h3>
     <p><b>dmnemonic</b> is the standard Algorand phrase. Its decentralized side is the coven: a k-of-n Shamir split of the seed, so custody is spread across keepers and no single one of them can move the funds.</p>
     <p><b>demonic</b> swaps the wordlist for the grimoire. Each 11-bit index splits into a 6-bit <i>root</i> (64 Old Irish, Welsh and Gaulish names of gods, feasts and ogham trees, plus Enochian, Goetic and alchemical names) and a 5-bit <i>ending</i> (32 Gaelic words such as <i>mór</i> “great”, <i>dún</i> “fortress” and <i>lir</i> “sea”, plus invocatory endings). <code>draoi</code> + <code>mor</code> = <code>draoimor</code>, “druid · great”. Indices, checksum and address are identical to the dmnemonic phrase, so translating back always recovers the real account.</p>
+    <h3>Hellfire</h3>
+    <p><b>hellfire</b> is a third tongue of 4,096 words, twelve bits a word: 64 roots, names the sacred texts of many traditions give the place of the dead and its fire, by 64 endings, plain words of fire. It writes the key in 22 words: the 256 bits, then 8 bits of checksum. A wrong word slips past that checksum once in 256 times, and then gives another key, never yours. No wallet reads hellfire; paste it here to get the dmnemonic back.</p>
+    <p>A longer wordlist is not quantum strength. Every tongue writes the same 256-bit key, and whoever holds any of the phrases holds it. What stands against a quantum computer is the signature scheme: quantum mode, below.</p>
     <h3>Quantum mode</h3>
     <p>Since consensus v42, Algorand has native post-quantum accounts signed with <b>Falcon-1024</b> (scheme tag <code>f1</code>), a NIST-selected lattice signature built to resist quantum attack. The backup is the same kind of 25-word phrase, holding 256 bits of master entropy. go-algorand turns it into keys like this:</p>
     <div class="bits">falcon seed = SHA-512/256("PQK" ‖ "f1" ‖ entropy)
@@ -416,7 +421,7 @@ function sigil(pubBytes) {
     ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--rune)"/>`).join("")}</svg>`;
 }
 function wordList(words, lex, withGloss) {
-  return `<ol class="words">${words.map((w, i) => `<li class="${i === words.length - 1 ? "chk" : ""}">${esc(w)}${withGloss ? `<small>${esc(gloss(lex.lookup(w)))}</small>` : ""}</li>`).join("")}</ol>`;
+  return `<ol class="words">${words.map((w, i) => `<li class="${i === words.length - 1 && lex.bits !== 12 ? "chk" : ""}">${esc(w)}${withGloss ? `<small>${esc(glossOf(lex, lex.lookup(w)))}</small>` : ""}</li>`).join("")}</ol>`;
 }
 function identity(payload, pq = false) {
   const d = describe(payload, pq);
@@ -429,10 +434,11 @@ function identity(payload, pq = false) {
 }
 const copyBtn = text => `<button class="btn ghost copy" data-copy="${esc(text)}">Copy</button>`;
 function twin(payload, header = null) {
-  const a = encode(payload, ALGORAND, header), g = encode(payload, GRIMOIRE, header);
+  const a = encode(payload, ALGORAND, header), g = encode(payload, GRIMOIRE, header), f = encode(payload, HELLFIRE, header);
   return `<div class="twin">
     <div class="panel"><div class="row"><h2>dmnemonic</h2>${copyBtn(a.join(" "))}</div><p class="hint">${a.length} words · wallet-compatible</p>${wordList(a, ALGORAND, false)}</div>
     <div class="panel demonic"><div class="row"><h2>demonic</h2>${copyBtn(g.join(" "))}</div><p class="hint">${g.length} words · grimoire tongue</p>${wordList(g, GRIMOIRE, true)}</div>
+    <div class="panel demonic hellfire"><div class="row"><h2>hellfire</h2>${copyBtn(f.join(" "))}</div><p class="hint">${f.length} words · 4,096-word tongue · this page and the Python tool read it; wallets do not</p>${wordList(f, HELLFIRE, true)}</div>
   </div>`;
 }
 const fail = (el, e) => { $(el).innerHTML = `<p class="err">✗ ${esc(e.message)}</p>`; };
@@ -486,8 +492,8 @@ $("#rgo").onclick = () => {
 $("#sgo").onclick = () => {
   try {
     const { payload, header } = decode($("#sin").value); hold(payload);
-    if (header != null) throw new Error("That is already a shard. Paste the full 25-word phrase.");
-    const k = +$("#sk").value, n = +$("#sn").value, lex = $("#st").value === "demonic" ? GRIMOIRE : ALGORAND;
+    if (header != null) throw new Error("That is already a shard. Paste the full phrase.");
+    const k = +$("#sk").value, n = +$("#sn").value, lex = $("#st").value === "demonic" ? GRIMOIRE : $("#st").value === "hellfire" ? HELLFIRE : ALGORAND;
     const shards = covenSplit(payload, k, n); shards.forEach(s => hold(s.y));
     $("#sout").innerHTML = `<p class="ok">Coven of ${n}. Any ${k} rebuild the key. Check the address below matches before handing shards out.</p><div class="panel">${identity(payload, $("#spq").checked)}</div>` + shards.map(s => {
       const t = encode(s.y, lex, s.header).join(" ");

@@ -61,11 +61,14 @@ const sha512_256 = m => sha512core(m, IV512_256).slice(0, 32);
 // Lexicons
 const GRIMOIRE_WORDS = ROOTS.flatMap(([r]) => SUFFIXES.map(([s]) => r + s));
 const gloss = i => `${ROOTS[i >> 5][1]} · ${SUFFIXES[i & 31][1]}`;
+// Hellfire: 64 roots x 64 endings = 4096 words, 12 bits a word. See docs/HELLFIRE.md.
+const HELLFIRE_WORDS = HELL_ROOTS.flatMap(([r]) => HELL_ENDINGS.map(([s]) => r + s));
+const hellGloss = i => `${HELL_ROOTS[i >> 6][1]} · ${HELL_ENDINGS[i & 63][1]}`;
 function makeLexicon(name, words, prefixMin) {
   const index = new Map(words.map((w, i) => [w, i])), counts = new Map();
   for (const w of words) for (let n = prefixMin; n < w.length; n++) counts.set(w.slice(0, n), (counts.get(w.slice(0, n)) || 0) + 1);
   words.forEach((w, i) => { for (let n = prefixMin; n < w.length; n++) { const p = w.slice(0, n); if (counts.get(p) === 1 && !index.has(p)) index.set(p, i); } });
-  return { name, words, lookup: w => index.get(w), suggest: w => words.reduce((b, c) => lev(w, c) < lev(w, b) ? c : b) };
+  return { name, words, bits: words.length === 4096 ? 12 : 11, lookup: w => index.get(w), suggest: w => words.reduce((b, c) => lev(w, c) < lev(w, b) ? c : b) };
 }
 function lev(a, b) {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -78,6 +81,9 @@ function lev(a, b) {
 }
 const ALGORAND = makeLexicon("dmnemonic", ALGORAND_WORDS, 4);
 const GRIMOIRE = makeLexicon("demonic", GRIMOIRE_WORDS, 6);
+const HELLFIRE = makeLexicon("hellfire", HELLFIRE_WORDS, 6);
+const TONGUES = [ALGORAND, GRIMOIRE, HELLFIRE];
+const glossOf = (lex, i) => lex === HELLFIRE ? hellGloss(i) : gloss(i);
 
 // Algorand 11-bit little-endian packing
 function to11(data) {
@@ -98,20 +104,42 @@ const checksumIndex = d => to11(sha512_256(d).slice(0, 2))[0];
 const KINDS = { 25: [32, false], 26: [32, true] };  // a phrase (ed25519 seed or PQ master), or a coven shard
 const SEAL_VERSION = 1;
 
+// The 4096-word phrase: the 256 bits of the key, then 8 bits of checksum (the first byte of SHA-512/256 over the
+// bytes the 25-word phrase checks), read 12 bits at a time from the top: 22 words; a coven shard has its header
+// as one more word in front: 23. No Algorand wallet reads it; it translates to the 25-word dmnemonic and back.
+const KINDS12 = { 22: false, 23: true };
+function encode12(payload, lex, header) {
+  if (payload.length !== 32) throw new Error("the 4096-word phrase holds 32 bytes");
+  let n = 0n; for (const b of cat(payload, sha512_256(cat(hdrBytes(header), payload)).slice(0, 1))) n = (n << 8n) | BigInt(b);
+  const nums = header == null ? [] : [header];
+  for (let i = 21; i >= 0; i--) nums.push(Number((n >> BigInt(12 * i)) & 4095n));
+  return nums.map(x => lex.words[x]);
+}
+function decode12(words, lex) {
+  const nums = words.map(w => lex.lookup(w)), header = KINDS12[words.length] ? nums.shift() : null;
+  let n = 0n; for (const x of nums) n = (n << 12n) | BigInt(x);
+  const raw = new Uint8Array(33); for (let i = 32; i >= 0; i--) { raw[i] = Number(n & 255n); n >>= 8n; }
+  const payload = raw.slice(0, 32);
+  if (sha512_256(cat(hdrBytes(header), payload))[0] !== raw[32]) throw new Error("checksum failed — a word is wrong or out of order");
+  return { payload, header, lex };
+}
 function encode(payload, lex, header = null) {
+  if (lex.bits === 12) return encode12(payload, lex, header);
   const nums = (header == null ? [] : [header]).concat(to11(payload));
   return nums.map(n => lex.words[n]).concat(lex.words[checksumIndex(cat(hdrBytes(header), payload))]);
 }
 function decode(phrase) {
   const words = phrase.toLowerCase().replace(/[,\d.]+/g, " ").split(/\s+/).filter(Boolean);
-  if (!KINDS[words.length]) throw new Error(`${words.length} words. Expected 25 (a phrase) or 26 (a coven shard).`);
-  const [nbytes, hasHeader] = KINDS[words.length];
-  let lex = [ALGORAND, GRIMOIRE].find(l => words.every(w => l.lookup(w) !== undefined));
+  if (!KINDS[words.length] && !(words.length in KINDS12)) throw new Error(`${words.length} words. Expected 25 (a phrase) or 26 (a coven shard); in hellfire, 22 or 23.`);
+  let lex = TONGUES.find(l => words.every(w => l.lookup(w) !== undefined));
   if (!lex) {
-    const best = [ALGORAND, GRIMOIRE].reduce((a, b) => words.filter(w => b.lookup(w) !== undefined).length > words.filter(w => a.lookup(w) !== undefined).length ? b : a);
+    const best = TONGUES.reduce((a, b) => words.filter(w => b.lookup(w) !== undefined).length > words.filter(w => a.lookup(w) !== undefined).length ? b : a);
     const bad = words.filter(w => best.lookup(w) === undefined);
     throw new Error(`unknown ${best.name} word(s): ` + bad.map(w => `“${w}” (did you mean “${best.suggest(w)}”?)`).join(", "));
   }
+  if (lex.bits === 12) { if (!(words.length in KINDS12)) throw new Error(`${words.length} words. A hellfire phrase has 22, a hellfire shard 23.`); return decode12(words, lex); }
+  if (!KINDS[words.length]) throw new Error(`${words.length} words. A ${lex.name} phrase has 25, a shard 26.`);
+  const [nbytes, hasHeader] = KINDS[words.length];
   const nums = words.map(w => lex.lookup(w));
   const header = hasHeader ? nums.shift() : null, chk = nums.pop();
   const raw = from11(nums), payload = raw.slice(0, nbytes);
@@ -221,6 +249,14 @@ function selfTest() {
       ok("demonic", encode(seed, GRIMOIRE).join(" ") === v.demonic);
       ok("decode", hex(decode(v.demonic).payload) === v.seed);
     }
+    // hellfire: the same list and the same phrases as the Python tool writes (put in at build time)
+    ok("hellfire list", new Set(HELLFIRE_WORDS).size === 4096 && HELL_VECTORS.words === 4096 && HELLFIRE_WORDS[0] === HELL_VECTORS.first && HELLFIRE_WORDS[4095] === HELL_VECTORS.last
+      && !HELLFIRE_WORDS.some(w => ALGORAND.lookup(w) !== undefined || GRIMOIRE.lookup(w) !== undefined));
+    VECTORS.accounts.forEach((v, i) => {
+      ok("hellfire", encode(unhex(v.seed), HELLFIRE).join(" ") === HELL_VECTORS.phrases[i]);
+      const back = decode(HELL_VECTORS.phrases[i]); ok("hellfire decode", hex(back.payload) === v.seed && back.lex === HELLFIRE && back.header === null);
+    });
+    { const sh = decode(HELL_VECTORS.shard); ok("hellfire shard", sh.header === 0x23 && hex(sh.payload) === VECTORS.accounts[0].seed && encode(sh.payload, HELLFIRE, 0x23).join(" ") === HELL_VECTORS.shard); }
     const c = VECTORS.coven, shards = covenSplit(unhex(c.seed), c.k, c.n, c.coeffs.map(unhex));
     ok("coven split", shards.every((s, i) => encode(s.y, GRIMOIRE, s.header).join(" ") === c.shards[i]));
     ok("coven bind", hex(covenBind(c.shards.slice(-c.k).map(t => { const d = decode(t); return { header: d.header, y: d.payload }; }))) === c.seed);

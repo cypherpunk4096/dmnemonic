@@ -9,7 +9,7 @@ native post-quantum Falcon-1024, and writes each one as:
   roots fused with Enochian, Goetic, Kabbalistic and alchemical names.
 - a **hellfire** phrase: the same key again in 22 words, from a list of 4,096 built from the names sacred
   texts give the place of the dead and its fire. And `tools/hellfire.py` makes further tongues from any books you supply.
-  Python tool only for now; see [docs/HELLFIRE.md](docs/HELLFIRE.md)
+  See [docs/HELLFIRE.md](docs/HELLFIRE.md)
 
 ```
 dmnemonic   crisp          sheriff        solution       ten              remove      …

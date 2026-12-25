@@ -15,8 +15,13 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import dmnemonic as d
 
-data = "const ROOTS=%s;\nconst SUFFIXES=%s;\nconst ALGORAND_WORDS=%s.split(' ');\n" % (
-    json.dumps(d.ROOTS), json.dumps(d.SUFFIXES), json.dumps(" ".join(d.ALGORAND_WORDS)))
+data = "const ROOTS=%s;\nconst SUFFIXES=%s;\nconst ALGORAND_WORDS=%s.split(' ');\nconst HELL_ROOTS=%s;\nconst HELL_ENDINGS=%s;\nconst HELL_VECTORS=%s;\n" % (
+    json.dumps(d.ROOTS), json.dumps(d.SUFFIXES), json.dumps(" ".join(d.ALGORAND_WORDS)),
+    json.dumps(d.HELL_ROOTS), json.dumps(d.HELL_ENDINGS),
+    # what the Python tool writes for the shared test keys: the page must write the same
+    json.dumps({"words": len(d.HELLFIRE_WORDS), "first": d.HELLFIRE_WORDS[0], "last": d.HELLFIRE_WORDS[-1],
+                "phrases": [" ".join(d.encode(bytes.fromhex(v["seed"]), d.HELLFIRE)) for v in d.VECTORS["accounts"]],
+                "shard": " ".join(d.encode(bytes.fromhex(d.VECTORS["accounts"][0]["seed"]), d.HELLFIRE, 0x23))}))
 core = (ROOT / "src/core.js").read_text().replace("/*@@VECTORS@@*/", json.dumps(d.VECTORS))
 engine = data + core
 version = hashlib.sha256(engine.encode()).hexdigest()[:12]

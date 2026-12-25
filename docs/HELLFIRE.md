@@ -4,8 +4,9 @@ dmnemonic writes one key in more than one tongue. The **dmnemonic** phrase is Al
 **demonic** phrase is the same key in the grimoire. **Hellfire** is a third tongue for the same key, of 4,096
 words, and `tools/hellfire.py` makes further 4,096-word tongues from any books you give it.
 
-Added 2026-12-24, in the Python tool (`dmnemonic.py`, `tools/hellfire.py`). **The page (`dmnemonic.html`) does
-not speak hellfire yet.**
+Added 2026-12-24. The Python tool (`dmnemonic.py`) and the page (`dmnemonic.html`) both speak hellfire, and the
+page's self-test checks that it writes the same phrases as the Python tool. Tongues made from books
+(`tools/hellfire.py`) are in the Python tool only.
 
 ## What hellfire is
 
