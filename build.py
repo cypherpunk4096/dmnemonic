@@ -30,8 +30,10 @@ fragment = fragment.replace("/*@@CORE@@*/", engine).replace("/*@@BUILD@@*/", f"e
 
 # Where the standalone page is served; drives canonical, Open Graph and JSON-LD URLs.
 ORIGIN = os.environ.get("DMNEMONIC_ORIGIN", "https://deltaverse.pythai.net")
-SITE = ORIGIN + "/dmnemonic"
-OG_IMAGE = ORIGIN + "/gfx/og-dmnemonic.png"
+# DMNEMONIC_SITE and DMNEMONIC_OG say where the page itself and its share picture are, when that is not under ORIGIN
+# (https://dmnemonic.pythai.net/ is built with both; see ops/README.md).
+SITE = os.environ.get("DMNEMONIC_SITE", ORIGIN + "/dmnemonic")
+OG_IMAGE = os.environ.get("DMNEMONIC_OG", ORIGIN + "/gfx/og-dmnemonic.png")
 SEO_TITLE = "dmnemonic Creator: Algorand seed phrases and post-quantum keys"
 
 favicon = (ROOT / "assets/favicon.svg").read_text().replace("\n", "").replace('"', "'")
