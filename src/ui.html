@@ -142,7 +142,7 @@ noscript p { margin: 12px auto; }
 <div class="wrap">
 <header>
   <h1>⛧ <b class="name">dmnemonic</b> <span>Creator</span> ⛧</h1>
-  <p>A free, open-source Algorand seed phrase generator that runs offline in your browser. Every key is written in two tongues: the standard 25-word <b>dmnemonic</b> your wallet reads, and a <b>demonic</b> phrase from a grimoire of Gaelic roots and summoning names. A third tongue, <b>hellfire</b>, writes it in 22 words. All name the same account. Split keys into k-of-n covens, or forge Falcon-1024 post-quantum master phrases.</p>
+  <p>A free, open-source Algorand seed phrase generator that runs offline in your browser. Every key is written in two tongues: the standard 25-word <b>dmnemonic</b> your wallet reads, and a <b>demonic</b> phrase from a grimoire of Gaelic roots and summoning names. A third tongue, <b>hellfire</b>, writes it in words of fire. All name the same account. Split keys into k-of-n covens, or forge Falcon-1024 post-quantum master phrases.</p>
   <noscript><p class="warn">dmnemonic Creator makes keys with JavaScript, entirely on your device. Turn JavaScript on to use it. Everything below explains how it works.</p></noscript>
   <div class="status" aria-live="polite">
     <span class="chip" id="st-test">self-test: running…</span>
@@ -192,7 +192,7 @@ noscript p { margin: 12px auto; }
 <section id="reveal">
   <div class="panel">
     <h2>Reveal &amp; Translate</h2>
-    <p class="hint">Paste a phrase in any tongue: 25 words, or a 26-word coven shard; in hellfire, 22 or 23. Unique prefixes work (4+ letters for dmnemonic, 6+ for demonic), and typos get a suggestion.</p>
+    <p class="hint">Paste a phrase in any tongue: 25 words, or a 26-word coven shard. Unique prefixes work (4+ letters for dmnemonic, 6+ for demonic), and typos get a suggestion.</p>
     <textarea id="rin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste a phrase"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="rgo" disabled>Reveal</button><label><input type="checkbox" class="pqbox" id="rpq"> post-quantum master phrase</label></div>
     <div id="rout"></div>
@@ -240,7 +240,7 @@ addr  = base32( pub ‖ SHA-512/256(pub)[-4:] )              → 58 characters</
     <p><b>dmnemonic</b> is the standard Algorand phrase. Its decentralized side is the coven: a k-of-n Shamir split of the seed, so custody is spread across keepers and no single one of them can move the funds.</p>
     <p><b>demonic</b> swaps the wordlist for the grimoire. Each 11-bit index splits into a 6-bit <i>root</i> (64 Old Irish, Welsh and Gaulish names of gods, feasts and ogham trees, plus Enochian, Goetic and alchemical names) and a 5-bit <i>ending</i> (32 Gaelic words such as <i>mór</i> “great”, <i>dún</i> “fortress” and <i>lir</i> “sea”, plus invocatory endings). <code>draoi</code> + <code>mor</code> = <code>draoimor</code>, “druid · great”. Indices, checksum and address are identical to the dmnemonic phrase, so translating back always recovers the real account.</p>
     <h3>Hellfire</h3>
-    <p><b>hellfire</b> is a third tongue of 4,096 words, twelve bits a word: 64 roots, names the sacred texts of many traditions give the place of the dead and its fire, by 64 endings, plain words of fire. It writes the key in 22 words: the 256 bits, then 8 bits of checksum. A wrong word slips past that checksum once in 256 times, and then gives another key, never yours. No wallet reads hellfire; paste it here to get the dmnemonic back.</p>
+    <p><b>hellfire</b> is a third tongue of 4,096 words, twelve bits a word: 64 roots, names the sacred texts of many traditions give the place of the dead and its fire, by 64 endings, plain words of fire. It writes the key in 25 words: the 256 bits, then a 44-bit checksum, where the Algorand phrase has 11. A wrong word slips past it less than once in seventeen trillion times. No wallet reads hellfire; paste it here to get the dmnemonic back.</p>
     <p>A longer wordlist is not quantum strength. Every tongue writes the same 256-bit key, and whoever holds any of the phrases holds it. What stands against a quantum computer is the signature scheme: quantum mode, below.</p>
     <h3>Quantum mode</h3>
     <p>Since consensus v42, Algorand has native post-quantum accounts signed with <b>Falcon-1024</b> (scheme tag <code>f1</code>), a NIST-selected lattice signature built to resist quantum attack. The backup is the same kind of 25-word phrase, holding 256 bits of master entropy. go-algorand turns it into keys like this:</p>
@@ -421,7 +421,7 @@ function sigil(pubBytes) {
     ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--rune)"/>`).join("")}</svg>`;
 }
 function wordList(words, lex, withGloss) {
-  return `<ol class="words">${words.map((w, i) => `<li class="${i === words.length - 1 && lex.bits !== 12 ? "chk" : ""}">${esc(w)}${withGloss ? `<small>${esc(glossOf(lex, lex.lookup(w)))}</small>` : ""}</li>`).join("")}</ol>`;
+  return `<ol class="words">${words.map((w, i) => `<li class="${(lex.bits === 12 ? i >= words.length - 3 : i === words.length - 1) ? "chk" : ""}">${esc(w)}${withGloss ? `<small>${esc(glossOf(lex, lex.lookup(w)))}</small>` : ""}</li>`).join("")}</ol>`;
 }
 function identity(payload, pq = false) {
   const d = describe(payload, pq);
@@ -438,7 +438,7 @@ function twin(payload, header = null) {
   return `<div class="twin">
     <div class="panel"><div class="row"><h2>dmnemonic</h2>${copyBtn(a.join(" "))}</div><p class="hint">${a.length} words · wallet-compatible</p>${wordList(a, ALGORAND, false)}</div>
     <div class="panel demonic"><div class="row"><h2>demonic</h2>${copyBtn(g.join(" "))}</div><p class="hint">${g.length} words · grimoire tongue</p>${wordList(g, GRIMOIRE, true)}</div>
-    <div class="panel demonic hellfire"><div class="row"><h2>hellfire</h2>${copyBtn(f.join(" "))}</div><p class="hint">${f.length} words · 4,096-word tongue · this page and the Python tool read it; wallets do not</p>${wordList(f, HELLFIRE, true)}</div>
+    <div class="panel demonic hellfire"><div class="row"><h2>hellfire</h2>${copyBtn(f.join(" "))}</div><p class="hint">${f.length} words · 4,096-word tongue, 44-bit checksum · this page and the Python tool read it; wallets do not</p>${wordList(f, HELLFIRE, true)}</div>
   </div>`;
 }
 const fail = (el, e) => { $(el).innerHTML = `<p class="err">✗ ${esc(e.message)}</p>`; };

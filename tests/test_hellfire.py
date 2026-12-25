@@ -24,31 +24,41 @@ class Hellfire(unittest.TestCase):
         for _ in range(50):
             seed = secrets.token_bytes(32)
             fire = d.encode(seed, d.HELLFIRE)
-            self.assertEqual(len(fire), 22)
+            self.assertEqual(len(fire), 25)
             payload, header, lex = d.decode(" ".join(fire))
             self.assertEqual(payload, seed); self.assertIsNone(header); self.assertIs(lex, d.HELLFIRE)
             self.assertEqual(d.encode(payload, d.ALGORAND), d.encode(seed, d.ALGORAND))
             self.assertEqual(d.decode(" ".join(d.encode(seed, d.GRIMOIRE)))[0], seed)
 
-    def test_every_single_wrong_word_is_caught_or_is_another_key(self):
-        # 8 bits of checksum: a changed word passes 1 time in 256, and then it is plainly another key
-        seed = secrets.token_bytes(32); fire = d.encode(seed, d.HELLFIRE); passed = 0
-        for i in range(22):
-            for step in (1, 77, 2048):
+    def test_every_single_wrong_word_is_caught(self):
+        # 44 bits of checksum: no changed word gets past it in any trial a test can run
+        seed = secrets.token_bytes(32); fire = d.encode(seed, d.HELLFIRE)
+        for i in range(25):
+            for step in (1, 77, 2048, 4095):
                 bad = list(fire); bad[i] = d.HELLFIRE_WORDS[(d.HELLFIRE.lookup(fire[i]) + step) % 4096]
-                try:
-                    self.assertNotEqual(d.decode(" ".join(bad))[0], seed); passed += 1
-                except d.PhraseError:
-                    pass
-        self.assertLess(passed, 6)
-        with self.assertRaises(d.PhraseError): d.decode(" ".join(fire + fire[:3]))   # 25 hellfire words are not a phrase
+                with self.assertRaises(d.PhraseError): d.decode(" ".join(bad))
+        swapped = list(fire); swapped[0], swapped[1] = swapped[1], swapped[0]
+        if swapped != fire:
+            with self.assertRaises(d.PhraseError): d.decode(" ".join(swapped))
+        with self.assertRaises(d.PhraseError): d.decode(" ".join(fire[:24]))
+
+    def test_the_first_22_word_form_is_still_read(self):
+        # written for one hour on 2026-12-24: the key, then the first byte of the checksum, 22 words (23 for a shard)
+        seed = secrets.token_bytes(32)
+        for header in (None, 0x23):
+            chk = (header.to_bytes(2, "little") if header is not None else b"") + seed
+            n = int.from_bytes(seed + d.sha512_256(chk)[:1], "big")
+            old = ([d.HELLFIRE_WORDS[header]] if header is not None else []) + [d.HELLFIRE_WORDS[(n >> (12 * i)) & 4095] for i in range(21, -1, -1)]
+            payload, hd, lex = d.decode(" ".join(old))
+            self.assertEqual((payload, hd), (seed, header)); self.assertIs(lex, d.HELLFIRE)
+            self.assertEqual(len(d.encode(payload, d.HELLFIRE, hd)), 26 if header is not None else 25)
 
     def test_algorand_post_quantum_master_phrase_in_hellfire(self):
         # Algorand's Falcon-1024 account is made from 32 bytes of master entropy. Hellfire writes those same bytes:
         # read back, they give Algorand's own 25-word phrase and the Falcon seed of go-algorand's test vector.
         q = d.VECTORS["quantum"]; entropy = bytes.fromhex(q["entropy"])
         fire = d.encode(entropy, d.HELLFIRE)
-        self.assertEqual(len(fire), 22)
+        self.assertEqual(len(fire), 25)
         back = d.decode(" ".join(fire))[0]
         self.assertEqual(back, entropy)
         self.assertEqual(" ".join(d.encode(back, d.ALGORAND)), q["dmnemonic"])
@@ -63,7 +73,7 @@ class Hellfire(unittest.TestCase):
     def test_coven_shards_in_hellfire(self):
         seed = secrets.token_bytes(32)
         shards = [" ".join(d.encode(y, d.HELLFIRE, hd)) for hd, y in d.coven_split(seed, 3, 5)]
-        self.assertTrue(all(len(s.split()) == 23 for s in shards))
+        self.assertTrue(all(len(s.split()) == 26 for s in shards))
         back = [d.decode(s) for s in random.sample(shards, 3)]
         self.assertEqual(d.coven_bind([(hd, y) for y, hd, _ in back]), seed)
 
@@ -97,7 +107,7 @@ class Corpus(unittest.TestCase):
                 lex = d.load_lexicon(out)
                 seed = secrets.token_bytes(32); phrase = d.encode(seed, lex)
                 payload, _, found = d.decode(" ".join(phrase))
-                self.assertEqual(payload, seed); self.assertIs(found, lex); self.assertEqual(len(phrase), 22)
+                self.assertEqual(payload, seed); self.assertIs(found, lex); self.assertEqual(len(phrase), 25)
                 self.assertEqual(h.main(["-o", out + "2", "--size", "2048", book]), 0)
             finally:
                 d.TONGUES[:] = before; d.LEXICONS.pop("corpus", None)

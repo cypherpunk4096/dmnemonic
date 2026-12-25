@@ -291,7 +291,7 @@ class Lexicon:
     def __init__(self, name, words, prefix_min):
         assert len(words) in (2048, 4096) and len(set(words)) == len(words), name
         self.name, self.words = name, words
-        self.bits = 11 if len(words) == 2048 else 12   # 2048 words: Algorand's 25-word phrase. 4096: the 22-word phrase
+        self.bits = 11 if len(words) == 2048 else 12   # both write a key in 25 words; 4096 words leave 44 bits to check it
         self.index = {w: i for i, w in enumerate(words)}
         # Accept any unambiguous prefix of at least prefix_min letters.
         counts = {}
@@ -409,32 +409,41 @@ class PhraseError(ValueError):
     pass
 
 
-# The 4096-word phrase (a tongue of 4096 words, 12 bits a word): the 256 bits of the key, then 8 bits of checksum
-# (the first byte of SHA-512/256 over the same bytes the 25-word phrase checks), read 12 bits at a time from the
-# top: 22 words. A coven shard has its header as one more word in front: 23. It is OUR format: no Algorand wallet
-# reads it, and translate turns it into the 25-word dmnemonic that every wallet does.
-KINDS12 = {22: False, 23: True}
+# The 4096-word phrase (a tongue of 4096 words, 12 bits a word): 25 words, as Algorand's is. The 256 bits of the key,
+# then a 44-bit checksum (the first 44 bits of SHA-512/256 over the same bytes the Algorand phrase checks): 300 bits,
+# read 12 at a time from the top. A coven shard has its header as one more word in front: 26. It is OUR format: no
+# Algorand wallet reads it, and translate turns it into the dmnemonic that every wallet does.
+# For one hour on 2026-12-24 the phrase was 22 words with an 8-bit checksum (23 for a shard). Those are still READ.
+KINDS12 = {25: False, 26: True}
+KINDS12_OLD = {22: False, 23: True}
+
+
+def _check44(chk_data):
+    return int.from_bytes(sha512_256(chk_data)[:6], "big") >> 4
 
 
 def _encode12(payload, lex, header):
     if len(payload) != 32:
         raise PhraseError("the 4096-word phrase holds 32 bytes")
     chk_data = (header.to_bytes(2, "little") if header is not None else b"") + payload
-    n = int.from_bytes(payload + sha512_256(chk_data)[:1], "big")
-    nums = ([header] if header is not None else []) + [(n >> (12 * i)) & 4095 for i in range(21, -1, -1)]
+    n = (int.from_bytes(payload, "big") << 44) | _check44(chk_data)
+    nums = ([header] if header is not None else []) + [(n >> (12 * i)) & 4095 for i in range(24, -1, -1)]
     return [lex.words[x] for x in nums]
 
 
 def _decode12(words, lex):
     nums = [lex.lookup(w) for w in words]
-    header = nums.pop(0) if KINDS12[len(words)] else None
+    old = len(words) in KINDS12_OLD
+    header = nums.pop(0) if (KINDS12_OLD if old else KINDS12)[len(words)] else None
     n = 0
     for x in nums:
         n = (n << 12) | x
-    raw = n.to_bytes(33, "big")
-    payload, chk = raw[:32], raw[32:]
+    if old:
+        payload, chk = (n >> 8).to_bytes(32, "big"), n & 255
+    else:
+        payload, chk = (n >> 44).to_bytes(32, "big"), n & ((1 << 44) - 1)
     chk_data = (header.to_bytes(2, "little") if header is not None else b"") + payload
-    if sha512_256(chk_data)[:1] != chk:
+    if chk != (sha512_256(chk_data)[0] if old else _check44(chk_data)):
         raise PhraseError("checksum failed — a word is wrong or out of order")
     return payload, header, lex
 
@@ -461,11 +470,11 @@ def detect_lexicon(words):
 def decode(phrase):
     """Return (payload, header_or_None, lexicon)."""
     words = phrase.lower().replace(",", " ").split()
-    if len(words) not in KINDS and len(words) not in KINDS12:
-        raise PhraseError(f"{len(words)} words — expected one of {sorted(list(KINDS) + list(KINDS12))}")
+    if len(words) not in KINDS and len(words) not in KINDS12_OLD:
+        raise PhraseError(f"{len(words)} words — expected one of {sorted(KINDS)}")
     lex = detect_lexicon(words)
-    if len(words) not in (KINDS12 if lex.bits == 12 else KINDS):
-        raise PhraseError(f"{len(words)} words — a {lex.name} phrase has {sorted(KINDS12 if lex.bits == 12 else KINDS)}")
+    if lex.bits != 12 and len(words) not in KINDS:
+        raise PhraseError(f"{len(words)} words — a {lex.name} phrase has {sorted(KINDS)}")
     if lex.bits == 12:
         return _decode12(words, lex)
     nbytes, has_header = KINDS[len(words)]

@@ -2,7 +2,7 @@
 
 dmnemonic writes one key in more than one tongue. The **dmnemonic** phrase is Algorand's own 25 words. The
 **demonic** phrase is the same key in the grimoire. **Hellfire** is a third tongue for the same key, of 4,096
-words, and `tools/hellfire.py` makes further 4,096-word tongues from any books you give it.
+words and 25 to a phrase, and `tools/hellfire.py` makes further 4,096-word tongues from any books you give it.
 
 Added 2026-12-24. The Python tool (`dmnemonic.py`) and the page (`dmnemonic.html`) both speak hellfire, and the
 page's self-test checks that it writes the same phrases as the Python tool. Tongues made from books
@@ -38,29 +38,32 @@ here if it is off. Many traditions are missing. The names are used as words; no 
 
 ## The 4,096-word phrase
 
-A tongue of 4,096 words writes a key in **22 words** in place of 25: the 256 bits of the key, then 8 bits of
-checksum (the first byte of SHA-512/256 over the same bytes the 25-word phrase checks), read twelve bits at a
-time from the top. A coven shard carries its header as one more word in front: 23.
+A tongue of 4,096 words writes a key in **25 words**, as Algorand's phrase does: the 256 bits of the key, then a
+**44-bit checksum** (the first 44 bits of SHA-512/256 over the same bytes the Algorand phrase checks), 300 bits
+read twelve at a time from the top. A coven shard carries its header as one more word in front: 26.
 
-- **It is our format.** No Algorand wallet reads a 22-word phrase. `translate --to dmnemonic` turns it into the
+- **It is our format.** No Algorand wallet reads a hellfire phrase. `translate --to dmnemonic` turns it into the
   25 words every wallet reads, and back.
-- **The checksum is shorter:** 8 bits against the 25-word phrase's 11. A single wrong word slips past it once in
-  256 times (once in 2,048 before), and then gives a different key and address, never the right one.
+- **The checksum is far longer** than the Algorand phrase's 11 bits. A wrong or misplaced word gets past 11 bits
+  once in 2,048 times; past 44, less than once in seventeen trillion.
+- **The first form is still read.** For an hour on 2026-12-24 a hellfire phrase was 22 words with an 8-bit
+  checksum (23 for a shard). The tool and the page read those and write the 25-word form.
 
 ## 4,096 words and quantum compliance
 
-The larger list is the 2¹² of cypherpunk4096, and it makes a shorter phrase. **It does not make a key any safer
+The larger list is the 2¹² of cypherpunk4096, and it leaves room for a much longer checksum. **It does not make a key any safer
 against a quantum computer, and nothing here claims that it does.** A wordlist is only a way of writing down
-bits: 22 words of twelve bits and 25 words of eleven hold the same 256-bit key. What a quantum computer
+bits: 25 words of twelve bits and 25 words of eleven hold the same 256-bit key. What a quantum computer
 threatens is the signature a key makes on-chain (Ed25519), and the answer to that is a post-quantum signature
 scheme: see [QUANTUM.md](QUANTUM.md), the Falcon-1024 master phrase, which hellfire can write as it writes any
 other 32 bytes.
 
-## Why 22 words, and Algorand's post-quantum standard
+## Why 25 words, and Algorand's post-quantum standard
 
-**22 is arithmetic, not a smaller key.** A key is 256 bits. Algorand's list has 2,048 words, 11 bits each, so it
-needs 24 words for the key (264 bits, 8 spare) and a 25th for the checksum. Hellfire has 4,096 words, 12 bits
-each: 256 bits of key and 8 of checksum are 264 bits, which is exactly 22 words. Fewer words, the same 256 bits.
+**The count is arithmetic.** A key is 256 bits. Algorand's list has 2,048 words, 11 bits each: 24 words hold the
+key and a 25th the checksum. Hellfire has 4,096 words, 12 bits each: the key alone would fit in 22. It is written
+in 25 so that it is the length of an Algorand phrase, and the 44 bits the extra words give are all checksum.
+Neither count changes the key: it is the same 256 bits.
 
 **Algorand's post-quantum accounts** (Falcon-1024, scheme `f1`; [QUANTUM.md](QUANTUM.md)) are made from 32 bytes
 of master entropy, backed up as a 25-word phrase in Algorand's own wordlist. The standard is in what is done with
@@ -113,7 +116,7 @@ How the words are chosen, all of it fixed so the list can be made again:
 3. No two words alike in their first four letters, so a word is told from its start, as in BIP-39. Of two that
    clash, the commoner is kept.
 4. The 4,096 commonest are taken (ties go to the alphabet) and written in alphabetical order.
-   `--size 2048` makes an eleven-bit tongue in Algorand's 25-word shape instead.
+   `--size 2048` makes an eleven-bit tongue, packed as Algorand's phrase is.
 
 The same books give the same list, in any order, on any machine. The list is named by its SHA-256, printed by
 the tool and written in the file.
@@ -130,5 +133,5 @@ their first four letters. The system dictionary alone gives them; one short book
 ## Tests
 
 `python3 -m unittest discover tests`: the hellfire list is fixed and apart from the others; fifty random keys
-read the same in every tongue, 22 words in hellfire; a wrong word is caught or gives another key; coven shards bind in hellfire; the same books give the
+read the same in every tongue, 25 words in hellfire; every wrong word is caught; the first 22-word form is still read; coven shards bind in hellfire; the same books give the
 same list in any order; a dictionary keeps only its words; a made lexicon is loaded and read back.

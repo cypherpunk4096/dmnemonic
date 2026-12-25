@@ -7,7 +7,7 @@ native post-quantum Falcon-1024, and writes each one as:
   into a k-of-n **coven** so no single keeper holds the key; and
 - a **demonic** phrase: the same key in a 2,048-word grimoire built from Old Irish, Welsh and Gaulish
   roots fused with Enochian, Goetic, Kabbalistic and alchemical names.
-- a **hellfire** phrase: the same key again in 22 words, from a list of 4,096 built from the names sacred
+- a **hellfire** phrase: the same key again in 25 words with a 44-bit checksum, from a list of 4,096 built from the names sacred
   texts give the place of the dead and its fire. And `tools/hellfire.py` makes further tongues from any books you supply.
   See [docs/HELLFIRE.md](docs/HELLFIRE.md)
 

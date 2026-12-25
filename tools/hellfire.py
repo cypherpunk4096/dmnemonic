@@ -62,7 +62,7 @@ def main(argv=None):
     p.add_argument("--min", type=int, default=4)
     p.add_argument("--max", type=int, default=10)
     p.add_argument("--prefix", type=int, default=4, help="letters that must tell any two words apart")
-    p.add_argument("--size", type=int, choices=[2048, 4096], default=SIZE, help="4096: 12 bits a word, a 22-word phrase. 2048: 11 bits, 25 words")
+    p.add_argument("--size", type=int, choices=[2048, 4096], default=SIZE, help="4096: 12 bits a word, 25 words with a 44-bit checksum. 2048: 11 bits, packed as Algorand's phrase")
     a = p.parse_args(argv)
     if not 1 <= a.prefix <= a.min:
         p.error("--prefix is from 1 to --min")

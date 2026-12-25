@@ -104,23 +104,27 @@ const checksumIndex = d => to11(sha512_256(d).slice(0, 2))[0];
 const KINDS = { 25: [32, false], 26: [32, true] };  // a phrase (ed25519 seed or PQ master), or a coven shard
 const SEAL_VERSION = 1;
 
-// The 4096-word phrase: the 256 bits of the key, then 8 bits of checksum (the first byte of SHA-512/256 over the
-// bytes the 25-word phrase checks), read 12 bits at a time from the top: 22 words; a coven shard has its header
-// as one more word in front: 23. No Algorand wallet reads it; it translates to the 25-word dmnemonic and back.
-const KINDS12 = { 22: false, 23: true };
+// The 4096-word phrase: 25 words, as Algorand's is. The 256 bits of the key, then a 44-bit checksum (the first 44
+// bits of SHA-512/256 over the bytes the Algorand phrase checks): 300 bits, read 12 at a time from the top. A coven
+// shard has its header as one more word in front: 26. No Algorand wallet reads it; it translates to the dmnemonic.
+// For one hour on 2026-12-24 the phrase was 22 words with an 8-bit checksum (23 for a shard): those are still read.
+const KINDS12 = { 25: false, 26: true }, KINDS12_OLD = { 22: false, 23: true };
+const big = bytes => { let n = 0n; for (const b of bytes) n = (n << 8n) | BigInt(b); return n; };
+const check44 = d => big(sha512_256(d).slice(0, 6)) >> 4n;
 function encode12(payload, lex, header) {
   if (payload.length !== 32) throw new Error("the 4096-word phrase holds 32 bytes");
-  let n = 0n; for (const b of cat(payload, sha512_256(cat(hdrBytes(header), payload)).slice(0, 1))) n = (n << 8n) | BigInt(b);
+  const n = (big(payload) << 44n) | check44(cat(hdrBytes(header), payload));
   const nums = header == null ? [] : [header];
-  for (let i = 21; i >= 0; i--) nums.push(Number((n >> BigInt(12 * i)) & 4095n));
+  for (let i = 24; i >= 0; i--) nums.push(Number((n >> BigInt(12 * i)) & 4095n));
   return nums.map(x => lex.words[x]);
 }
 function decode12(words, lex) {
-  const nums = words.map(w => lex.lookup(w)), header = KINDS12[words.length] ? nums.shift() : null;
+  const old = words.length in KINDS12_OLD, nums = words.map(w => lex.lookup(w)), header = (old ? KINDS12_OLD : KINDS12)[words.length] ? nums.shift() : null;
   let n = 0n; for (const x of nums) n = (n << 12n) | BigInt(x);
-  const raw = new Uint8Array(33); for (let i = 32; i >= 0; i--) { raw[i] = Number(n & 255n); n >>= 8n; }
-  const payload = raw.slice(0, 32);
-  if (sha512_256(cat(hdrBytes(header), payload))[0] !== raw[32]) throw new Error("checksum failed — a word is wrong or out of order");
+  let key = old ? n >> 8n : n >> 44n; const chk = old ? n & 255n : n & ((1n << 44n) - 1n);
+  const payload = new Uint8Array(32); for (let i = 31; i >= 0; i--) { payload[i] = Number(key & 255n); key >>= 8n; }
+  const data = cat(hdrBytes(header), payload);
+  if (chk !== (old ? BigInt(sha512_256(data)[0]) : check44(data))) throw new Error("checksum failed — a word is wrong or out of order");
   return { payload, header, lex };
 }
 function encode(payload, lex, header = null) {
@@ -130,14 +134,14 @@ function encode(payload, lex, header = null) {
 }
 function decode(phrase) {
   const words = phrase.toLowerCase().replace(/[,\d.]+/g, " ").split(/\s+/).filter(Boolean);
-  if (!KINDS[words.length] && !(words.length in KINDS12)) throw new Error(`${words.length} words. Expected 25 (a phrase) or 26 (a coven shard); in hellfire, 22 or 23.`);
+  if (!KINDS[words.length] && !(words.length in KINDS12_OLD)) throw new Error(`${words.length} words. Expected 25 (a phrase) or 26 (a coven shard).`);
   let lex = TONGUES.find(l => words.every(w => l.lookup(w) !== undefined));
   if (!lex) {
     const best = TONGUES.reduce((a, b) => words.filter(w => b.lookup(w) !== undefined).length > words.filter(w => a.lookup(w) !== undefined).length ? b : a);
     const bad = words.filter(w => best.lookup(w) === undefined);
     throw new Error(`unknown ${best.name} word(s): ` + bad.map(w => `“${w}” (did you mean “${best.suggest(w)}”?)`).join(", "));
   }
-  if (lex.bits === 12) { if (!(words.length in KINDS12)) throw new Error(`${words.length} words. A hellfire phrase has 22, a hellfire shard 23.`); return decode12(words, lex); }
+  if (lex.bits === 12) return decode12(words, lex);
   if (!KINDS[words.length]) throw new Error(`${words.length} words. A ${lex.name} phrase has 25, a shard 26.`);
   const [nbytes, hasHeader] = KINDS[words.length];
   const nums = words.map(w => lex.lookup(w));
