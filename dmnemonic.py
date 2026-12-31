@@ -22,17 +22,24 @@ v42, Falcon-1024 scheme "f1"): 25 words of 256-bit entropy, from which go-algora
 derives the Falcon seed as SHA-512/256("PQK" || "f1" || entropy). The PQ address
 needs Falcon key generation, done by the small Go helper in tools/pqaddr.
 
-No dependencies. Ed25519 and Shamir-over-GF(256) are implemented below.
+A wallet file ("dmnemonic-wallet" version 1) keeps one key sealed under a password:
+PBKDF2-HMAC-SHA-512, then AES-256-GCM. The page writes and opens the same file.
+
+No dependencies. Ed25519, Shamir-over-GF(256) and AES-256-GCM are implemented below.
 """
 import argparse
 import base64
+import getpass
 import hashlib
+import hmac
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
 import sys
+import unicodedata
 
 # ---------------------------------------------------------------------------
 # Lexicons
@@ -409,6 +416,25 @@ class PhraseError(ValueError):
     pass
 
 
+class Decoded(tuple):
+    """What decode returns: (payload, header_or_None, lexicon), with one more fact beside it.
+    legacy is True for the old 22/23-word hellfire form, which has an 8-bit check only: a wrong word passes
+    about once in 256. The caller must say so and ask for the address to be compared."""
+    legacy = False
+
+
+def check_header(header):
+    """A coven shard's header word: version (1) in the top bits, threshold - 1 in the middle four, the shard's
+    number in the low four. coven_split never writes number 0 or threshold 1, and number 0 would let one shard
+    dictate the whole bound key, so both are refused wherever a shard is read. Called by decode and coven_bind."""
+    if header is None:
+        return
+    if not isinstance(header, int) or isinstance(header, bool) or header >> 8 != SEAL_VERSION:
+        raise PhraseError("this shard has a seal version this tool does not read")
+    if header & 15 < 1 or (header >> 4) & 15 < 1:
+        raise PhraseError("not a coven shard: its first word gives no shard number or no threshold")
+
+
 # The 4096-word phrase (a tongue of 4096 words, 12 bits a word): 25 words, as Algorand's is. The 256 bits of the key,
 # then a 44-bit checksum (the first 44 bits of SHA-512/256 over the same bytes the Algorand phrase checks): 300 bits,
 # read 12 at a time from the top. A coven shard has its header as one more word in front: 26. It is OUR format: no
@@ -445,7 +471,10 @@ def _decode12(words, lex):
     chk_data = (header.to_bytes(2, "little") if header is not None else b"") + payload
     if chk != (sha512_256(chk_data)[0] if old else _check44(chk_data)):
         raise PhraseError("checksum failed — a word is wrong or out of order")
-    return payload, header, lex
+    check_header(header)
+    out = Decoded((payload, header, lex))
+    out.legacy = old
+    return out
 
 
 def encode(payload, lex, header=None):
@@ -468,8 +497,9 @@ def detect_lexicon(words):
 
 
 def decode(phrase):
-    """Return (payload, header_or_None, lexicon)."""
-    words = phrase.lower().replace(",", " ").split()
+    """Return (payload, header_or_None, lexicon), a Decoded: its .legacy says the old 22/23-word form was read.
+    Commas, digits and dots are dropped first, as the page does, so the numbered layout this tool prints reads back."""
+    words = re.sub(r"[,0-9.]+", " ", phrase.lower()).split()
     if len(words) not in KINDS and len(words) not in KINDS12_OLD:
         raise PhraseError(f"{len(words)} words — expected one of {sorted(KINDS)}")
     lex = detect_lexicon(words)
@@ -488,7 +518,8 @@ def decode(phrase):
     chk_data = (header.to_bytes(2, "little") if header is not None else b"") + payload
     if checksum_index(chk_data) != chk:
         raise PhraseError("checksum failed — a word is wrong or out of order")
-    return payload, header, lex
+    check_header(header)
+    return Decoded((payload, header, lex))
 
 
 # ---------------------------------------------------------------------------
@@ -598,9 +629,12 @@ def _gdiv(a, b):
 
 def coven_split(secret, k, n, coeffs=None):
     """`coeffs` is only for test vectors; normal use draws them from the OS CSPRNG."""
-    if not 2 <= k <= n <= 15:
-        raise PhraseError("need 2 <= threshold <= shards <= 15")
+    whole = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    if not (whole(k) and whole(n)) or not 2 <= k <= n <= 15:
+        raise PhraseError("need whole numbers with 2 <= threshold <= shards <= 15")
     coeffs = coeffs or [secrets.token_bytes(len(secret)) for _ in range(k - 1)]
+    if len(coeffs) != k - 1 or any(len(c) != len(secret) for c in coeffs):
+        raise PhraseError("a threshold of k needs k - 1 coefficient rows, each as long as the secret")
     shards = []
     for x in range(1, n + 1):
         y = bytearray()
@@ -614,40 +648,315 @@ def coven_split(secret, k, n, coeffs=None):
     return shards
 
 
+class Bound(bytes):
+    """What coven_bind returns: the secret bytes, with one more fact beside them.
+    unconfirmed is True when exactly k distinct shards were given: nothing then checks that they come from one
+    split. Shards of two different splits give 32 bytes that are no one's key, with no error, so the caller must
+    say that the address has to be compared with the one written down at split time.
+    unconfirmed is False when more than k were given and every extra shard agrees with the first k."""
+    unconfirmed = False
+
+
 def coven_bind(shards):
-    """shards: list of (header, y). Returns the secret."""
+    """shards: list of (header, y). Returns the secret, a Bound (bytes with .unconfirmed)."""
+    shards = list(shards)
+    if not shards:
+        raise PhraseError("no shards given")
+    for h, _ in shards:
+        if h is None:
+            raise PhraseError("not a shard: it has no header word")
+        check_header(h)
     ks = {(h >> 4) & 15 for h, _ in shards}
     if len(ks) != 1:
         raise PhraseError("shards come from covens with different thresholds")
+    if len({len(y) for _, y in shards}) != 1:
+        raise PhraseError("shards are of different lengths")
     k = ks.pop() + 1
     xs = {}
     for h, y in shards:
-        if h >> 8 != SEAL_VERSION:
-            raise PhraseError(f"unknown seal version {h >> 8}")
-        xs[h & 15] = y
+        x = h & 15
+        # the same shard given twice counts once; two different shards with one number cannot be from one coven
+        if x in xs and bytes(xs[x]) != bytes(y):
+            raise PhraseError(f"two different shards both say they are number {x} — they are not from the same coven")
+        xs.setdefault(x, y)
     if len(xs) < k:
         raise PhraseError(f"this coven needs {k} distinct shards, got {len(xs)}")
+    pts = sorted(xs.items())
+    base = pts[:k]
 
-    def interpolate(points):
+    def at(x0):
+        """The value at x0 of the polynomial through the first k shards: x0 = 0 is the secret."""
         out = bytearray()
-        for i in range(len(points[0][1])):
+        for i in range(len(base[0][1])):
             acc = 0
-            for j, (xj, yj) in enumerate(points):
+            for j, (xj, yj) in enumerate(base):
                 num = den = 1
-                for m, (xm, _) in enumerate(points):
+                for m, (xm, _) in enumerate(base):
                     if m != j:
-                        num = _gmul(num, xm)
+                        num = _gmul(num, x0 ^ xm)
                         den = _gmul(den, xj ^ xm)
                 acc ^= _gmul(yj[i], _gdiv(num, den))
             out.append(acc)
         return bytes(out)
 
-    pts = sorted(xs.items())
-    secret = interpolate(pts[:k])
-    # With surplus shards, every k-subset must agree — catches a mixed coven.
-    if len(pts) > k and interpolate(pts[-k:]) != secret:
-        raise PhraseError("surplus shards disagree — they are not from the same coven")
+    # Every surplus shard must lie on the same curve — catches a mixed coven when more than k are given.
+    for x, y in pts[k:]:
+        if at(x) != bytes(y):
+            raise PhraseError("surplus shards disagree — they are not from the same coven")
+    secret = Bound(at(0))
+    secret.unconfirmed = len(pts) == k
     return secret
+
+
+# ---------------------------------------------------------------------------
+# AES-256-GCM in plain Python, for writing and opening wallet files with nothing installed.
+# Slow and not constant-time: it handles one 32-byte key on the user's own machine, never a stream,
+# and never answers a caller on a network. Checked against test cases 13 and 16 of the GCM specification
+# (McGrew and Viega) in self_test, and against the browser's WebCrypto through the fixed wallet vector.
+# ---------------------------------------------------------------------------
+
+_AES_S = [0] * 256
+
+
+def _aes_init():
+    p = q = 1
+    while True:
+        p = p ^ ((p << 1) & 0xFF) ^ (0x1B if p & 0x80 else 0)
+        q ^= q << 1
+        q ^= q << 2
+        q ^= q << 4
+        q &= 0xFF
+        if q & 0x80:
+            q ^= 0x09
+        x = q ^ ((q << 1 | q >> 7) & 0xFF) ^ ((q << 2 | q >> 6) & 0xFF) ^ ((q << 3 | q >> 5) & 0xFF) ^ ((q << 4 | q >> 4) & 0xFF)
+        _AES_S[p] = x ^ 0x63
+        if p == 1:
+            break
+    _AES_S[0] = 0x63
+
+
+_aes_init()
+
+
+def _aes_x(b):
+    return ((b << 1) ^ 0x1B) & 0xFF if b & 0x80 else b << 1
+
+
+def _aes_expand(key):
+    w = [list(key[i:i + 4]) for i in range(0, 32, 4)]
+    rc = 1
+    for i in range(8, 60):
+        t = list(w[i - 1])
+        if i % 8 == 0:
+            t = [_AES_S[t[1]] ^ rc, _AES_S[t[2]], _AES_S[t[3]], _AES_S[t[0]]]
+            rc = _aes_x(rc)
+        elif i % 8 == 4:
+            t = [_AES_S[b] for b in t]
+        w.append([a ^ b for a, b in zip(w[i - 8], t)])
+    return [sum(w[r * 4:r * 4 + 4], []) for r in range(15)]
+
+
+def _aes_block(rk, b):
+    s = [x ^ k for x, k in zip(b, rk[0])]
+    for r in range(1, 15):
+        s = [_AES_S[x] for x in s]
+        s = [s[(i + 4 * (i % 4)) % 16] for i in range(16)]
+        if r < 14:
+            o = []
+            for c in range(0, 16, 4):
+                a = s[c:c + 4]
+                t = a[0] ^ a[1] ^ a[2] ^ a[3]
+                o += [a[i] ^ t ^ _aes_x(a[i] ^ a[(i + 1) % 4]) for i in range(4)]
+            s = o
+        s = [x ^ k for x, k in zip(s, rk[r])]
+    return bytes(s)
+
+
+def _gcm_mul(x, y):
+    z = 0
+    for i in range(127, -1, -1):
+        if (y >> i) & 1:
+            z ^= x
+        x = (x >> 1) ^ (0xE1 << 120 if x & 1 else 0)
+    return z
+
+
+def _gcm_hash(h, aad, ct):
+    pad = lambda d: d + bytes(-len(d) % 16)
+    data = pad(aad) + pad(ct) + (len(aad) * 8).to_bytes(8, "big") + (len(ct) * 8).to_bytes(8, "big")
+    y = 0
+    for i in range(0, len(data), 16):
+        y = _gcm_mul(y ^ int.from_bytes(data[i:i + 16], "big"), h)
+    return y
+
+
+def _gcm_ctr(rk, nonce, n0, data):
+    out = bytearray()
+    for i in range(0, len(data), 16):
+        ks = _aes_block(rk, nonce + (n0 + i // 16).to_bytes(4, "big"))
+        out += bytes(a ^ b for a, b in zip(data[i:i + 16], ks))
+    return bytes(out)
+
+
+def _gcm_tag(rk, nonce, aad, ct):
+    h = int.from_bytes(_aes_block(rk, bytes(16)), "big")
+    return (_gcm_hash(h, aad, ct) ^ int.from_bytes(_aes_block(rk, nonce + b"\0\0\0\1"), "big")).to_bytes(16, "big")
+
+
+def aesgcm_seal(key, nonce, plain, aad=b""):
+    """AES-256-GCM: returns the ciphertext with its 16-byte tag after it, as WebCrypto does."""
+    if len(key) != 32 or len(nonce) != 12:
+        raise ValueError("AES-256-GCM here takes a 32-byte key and a 12-byte nonce")
+    rk = _aes_expand(key)
+    ct = _gcm_ctr(rk, nonce, 2, plain)
+    return ct + _gcm_tag(rk, nonce, aad, ct)
+
+
+def aesgcm_open(key, nonce, sealed, aad=b""):
+    """Returns the plain bytes, or raises ValueError when the tag does not match (nothing is returned then)."""
+    if len(key) != 32 or len(nonce) != 12:
+        raise ValueError("AES-256-GCM here takes a 32-byte key and a 12-byte nonce")
+    if len(sealed) < 16:
+        raise ValueError("too short to hold a tag")
+    ct, tag = sealed[:-16], sealed[-16:]
+    rk = _aes_expand(key)
+    if not hmac.compare_digest(tag, _gcm_tag(rk, nonce, aad, ct)):
+        raise ValueError("it does not open: the password is wrong, or the file was changed")
+    return _gcm_ctr(rk, nonce, 2, ct)
+
+
+# ---------------------------------------------------------------------------
+# Wallet file: one key sealed under a password. Format "dmnemonic-wallet" version 1, the twin of src/wallet.js.
+# PBKDF2-HMAC-SHA-512 (600,000 rounds, 16-byte salt) makes a 256-bit key; AES-256-GCM (12-byte nonce) seals the
+# 32-byte seed. The kind, the address and the KDF settings are bound in as associated data, so a file whose label
+# was edited does not open. The file is named <address>.dmnemonic-wallet.json.
+# Limits, stated openly: a password seal is classical work. AES-256 keeps about 128 bits against Grover's search,
+# and a weak password is weak either way: the file is only as strong as the password. PBKDF2 is not memory-hard.
+# ---------------------------------------------------------------------------
+
+WALLET_FORMAT, WALLET_VERSION, WALLET_ROUNDS = "dmnemonic-wallet", 1, 600000
+WALLET_ROUNDS_MIN, WALLET_ROUNDS_MAX = 100000, 20000000
+WALLET_PASSWORD_MIN = 12
+WALLET_KINDS = {"algorand-ed25519": False, "algorand-falcon1024-master": True}   # kind -> is a PQ master phrase
+_B64_RE = re.compile(r"(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?")
+
+
+class WalletError(PhraseError):
+    pass
+
+
+def _wallet_b64(b):
+    return base64.b64encode(b).decode()
+
+
+def _wallet_unb64(s, nbytes, what):
+    if not isinstance(s, str) or not _B64_RE.fullmatch(s):
+        raise WalletError(f"this wallet file's {what} is not base64")
+    raw = base64.b64decode(s)
+    if len(raw) != nbytes:
+        raise WalletError(f"this wallet file's {what} is {len(raw)} bytes, where the format has {nbytes}")
+    return raw
+
+
+def _wallet_int(v):
+    """JSON gives 1 and 1.0 as different things here and the same thing in the page: read both as the page does."""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def _wallet_address(seed, pq):
+    """The name a wallet file carries: the Algorand address, or for a PQ master phrase "pq-" and its seed id
+    (the Falcon address needs key generation, which neither this file nor the page runs)."""
+    if pq:
+        return "pq-" + sha512_256(pq_falcon_seed(seed))[:8].hex()
+    return algorand_address(ed25519_public_key(seed))
+
+
+def _wallet_aad(w):
+    k, c = w["kdf"], w["cipher"]
+    return "|".join(str(x) for x in (w["format"], w["version"], w["kind"], w["address"], k["name"], k["hash"],
+                                     k["iterations"], k["salt"], c["name"], c["nonce"])).encode()
+
+
+def _wallet_key(password, salt, rounds):
+    try:
+        pw = unicodedata.normalize("NFKC", password).encode("utf-8")
+    except UnicodeEncodeError:
+        raise WalletError("the password holds a character that cannot be written as UTF-8")
+    return hashlib.pbkdf2_hmac("sha512", pw, salt, rounds, 32)
+
+
+def wallet_name(w):
+    return f"{w['address']}.dmnemonic-wallet.json"
+
+
+def wallet_seal(seed, pq, password, salt=None, nonce=None, rounds=None):
+    """seed: 32 bytes. pq: a Falcon-1024 master phrase, whose file is named by its seed id. Returns the wallet dict.
+    salt and nonce are only for test vectors; normal use draws them from the OS CSPRNG."""
+    if not isinstance(seed, (bytes, bytearray)) or len(seed) != 32:
+        raise WalletError("a wallet file holds one 32-byte key")
+    if not isinstance(password, str) or len(password) < WALLET_PASSWORD_MIN:
+        raise WalletError(f"the password needs at least {WALLET_PASSWORD_MIN} characters")
+    salt = secrets.token_bytes(16) if salt is None else bytes(salt)
+    nonce = secrets.token_bytes(12) if nonce is None else bytes(nonce)
+    rounds = WALLET_ROUNDS if rounds is None else rounds
+    if len(salt) != 16 or len(nonce) != 12:
+        raise WalletError("a wallet file has a 16-byte salt and a 12-byte nonce")
+    if _wallet_int(rounds) is None or not WALLET_ROUNDS_MIN <= rounds <= WALLET_ROUNDS_MAX:
+        raise WalletError(f"rounds must be a whole number from {WALLET_ROUNDS_MIN} to {WALLET_ROUNDS_MAX}")
+    w = {"format": WALLET_FORMAT, "version": WALLET_VERSION,
+         "kind": "algorand-falcon1024-master" if pq else "algorand-ed25519",
+         "address": _wallet_address(bytes(seed), pq),
+         "kdf": {"name": "PBKDF2", "hash": "SHA-512", "iterations": int(rounds), "salt": _wallet_b64(salt)},
+         "cipher": {"name": "AES-256-GCM", "nonce": _wallet_b64(nonce)}, "sealed": ""}
+    w["sealed"] = _wallet_b64(aesgcm_seal(_wallet_key(password, salt, w["kdf"]["iterations"]), nonce, bytes(seed), _wallet_aad(w)))
+    return w
+
+
+def wallet_open(text, password):
+    """text: the file's JSON text, or the dict already parsed. Returns (seed, pq, address).
+    Raises WalletError on a wrong password, an edited file, or a key that does not give the address the file names."""
+    w = text
+    if isinstance(text, (str, bytes, bytearray)):
+        try:
+            w = json.loads(text)
+        except (ValueError, RecursionError):
+            raise WalletError("this is not a wallet file")
+    if not isinstance(w, dict) or w.get("format") != WALLET_FORMAT:
+        raise WalletError("this is not a dmnemonic wallet file")
+    version = _wallet_int(w.get("version"))
+    if version != WALLET_VERSION:
+        raise WalletError(f"this wallet file is version {w.get('version')}, which this tool does not read")
+    kdf, cipher = w.get("kdf"), w.get("cipher")
+    if (not isinstance(kdf, dict) or kdf.get("name") != "PBKDF2" or kdf.get("hash") != "SHA-512"
+            or not isinstance(cipher, dict) or cipher.get("name") != "AES-256-GCM"):
+        raise WalletError("this wallet file names a seal this tool does not have")
+    rounds = _wallet_int(kdf.get("iterations"))
+    if rounds is None or not WALLET_ROUNDS_MIN <= rounds <= WALLET_ROUNDS_MAX:
+        raise WalletError("this wallet file asks for an unreasonable number of rounds")
+    if not isinstance(w.get("kind"), str) or w["kind"] not in WALLET_KINDS:
+        raise WalletError("this wallet file holds a kind of key this tool does not know")
+    if not isinstance(w.get("address"), str):
+        raise WalletError("this wallet file names no address")
+    if not isinstance(password, str):
+        raise WalletError("the password must be text")
+    pq = WALLET_KINDS[w["kind"]]
+    salt = _wallet_unb64(kdf.get("salt"), 16, "salt")
+    nonce = _wallet_unb64(cipher.get("nonce"), 12, "nonce")
+    sealed = _wallet_unb64(w.get("sealed"), 48, "sealed key")
+    # the associated data is built from the values as the page reads them (1.0 is 1 there)
+    bound = dict(w, version=version, kdf=dict(kdf, iterations=rounds))
+    try:
+        seed = aesgcm_open(_wallet_key(password, salt, rounds), nonce, sealed, _wallet_aad(bound))
+    except ValueError as e:
+        if isinstance(e, WalletError):
+            raise
+        raise WalletError("it does not open: the password is wrong, or the file was changed")
+    address = _wallet_address(seed, pq)
+    if len(seed) != 32 or address != w["address"]:
+        raise WalletError("the key inside does not give the address this file names")
+    return seed, pq, address
 
 
 # ---------------------------------------------------------------------------
@@ -698,6 +1007,59 @@ VECTORS = {
         "falcon_seed": "ff681836d409831e7a16231bfcf1fca8e0a27b17a2389ff76ce1a7232af4609a",
         "pq_address": "ZEJ4BLG3XWAUUZQGCEDJLYIC6D2NCWHRSX5DJMDPE54PXXR7G3PCQTARXU",
         "salt": 5
+    },
+    "hellfire": {
+        "words": 4096,
+        "first": "gehennaash",
+        "last": "devnullobsidian",
+        "id": "661d30ed9304cad079971e4ed4b5bbe95605894dbe4303b14f4443bc5f71db93",
+        "phrases": [
+            "marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible azazelroast tamisraember sheolblaze",
+            "lazasear ereshfume tapanaflicker agniobsidian nirayasteam duzakhscald atarpitch azazelflare niflhelbrand tophetspark tartarussizzle chinvatpyre molechmagma muspellsizzle duzakhcenser maliklantern diyucrucible kurcrackle niflhelsoot surtrbroil vaitarhaze duatpyre abaddonglow surtrflicker rauravascorch"
+        ],
+        "shard": {
+            "header": 291,
+            "payload": "a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019",
+            "phrase": "abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot seraphflare vaitarhaze malikash"
+        },
+        "old22": "marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible",
+        "old23": "abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot"
+    },
+    "aes_256_gcm": {
+        "source": "The Galois/Counter Mode of Operation (McGrew and Viega), test cases 13 and 16",
+        "case13_tag": "530f8afbc74536b9a963b4f1c4cb738b",
+        "case16": {
+            "key": "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308",
+            "nonce": "cafebabefacedbaddecaf888",
+            "plain": "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39",
+            "aad": "feedfacedeadbeeffeedfacedeadbeefabaddad2",
+            "sealed": "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b"
+        }
+    },
+    "wallet": {
+        "seed": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+        "password": "dmnemonic test password",
+        "salt": "07070707070707070707070707070707",
+        "nonce": "090909090909090909090909",
+        "rounds": 100000,
+        "name": "25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE.dmnemonic-wallet.json",
+        "file": {
+            "format": "dmnemonic-wallet",
+            "version": 1,
+            "kind": "algorand-ed25519",
+            "address": "25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE",
+            "kdf": {
+                "name": "PBKDF2",
+                "hash": "SHA-512",
+                "iterations": 100000,
+                "salt": "BwcHBwcHBwcHBwcHBwcHBw=="
+            },
+            "cipher": {
+                "name": "AES-256-GCM",
+                "nonce": "CQkJCQkJCQkJCQkJ"
+            },
+            "sealed": "jl++wNSgffTiGF3VeEW1hN8PnAYvywsxB/YElaR0Faye8xjhCx5FyjzfwZBlWD6J"
+        }
     }
 }
 
@@ -719,23 +1081,81 @@ def self_test():
             ok("dmnemonic", " ".join(encode(seed, ALGORAND)) == v["dmnemonic"])
             ok("demonic", " ".join(encode(seed, GRIMOIRE)) == v["demonic"])
             ok("decode", decode(v["demonic"])[0] == seed)
+
+        def refuses(fn, *args):
+            try:
+                fn(*args)
+            except PhraseError:
+                return True
+            return False
+
+        # hellfire: fixed phrases, the same literals the page checks. A change to the 12-bit packing made alike
+        # on both sides still fails here, because these were written down, not computed.
+        hf = VECTORS["hellfire"]
+        ok("hellfire list", len(set(HELLFIRE_WORDS)) == 4096 == hf["words"] and HELLFIRE_WORDS[0] == hf["first"]
+           and HELLFIRE_WORDS[-1] == hf["last"] and lexicon_id(HELLFIRE_WORDS) == hf["id"] == HELLFIRE_ID)
+        for v, phrase in zip(VECTORS["accounts"], hf["phrases"]):
+            seed = bytes.fromhex(v["seed"])
+            ok("hellfire", " ".join(encode(seed, HELLFIRE)) == phrase)
+            back = decode(phrase)
+            ok("hellfire decode", back == (seed, None, HELLFIRE) and back.legacy is False)
+        sh, want = decode(hf["shard"]["phrase"]), (bytes.fromhex(hf["shard"]["payload"]), hf["shard"]["header"], HELLFIRE)
+        ok("hellfire shard", sh == want and sh.legacy is False and " ".join(encode(sh[0], HELLFIRE, sh[1])) == hf["shard"]["phrase"])
+        old = decode(hf["old22"])
+        ok("hellfire old 22-word form", old == (bytes.fromhex(VECTORS["accounts"][0]["seed"]), None, HELLFIRE) and old.legacy is True)
+        old = decode(hf["old23"])
+        ok("hellfire old 23-word shard", old == want and old.legacy is True)
+        ok("numbered layout", all(decode(render(encode(want[0], lex), lex))[0] == want[0] for lex in (ALGORAND, GRIMOIRE, HELLFIRE)))
+
         c = VECTORS["coven"]
         shards = coven_split(bytes.fromhex(c["seed"]), c["k"], c["n"], [bytes.fromhex(x) for x in c["coeffs"]])
         ok("coven split", [" ".join(encode(y, GRIMOIRE, h)) for h, y in shards] == c["shards"])
-        decoded = [decode(t) for t in c["shards"][-c["k"]:]]
-        bound = coven_bind([(header, payload) for payload, header, _ in decoded])
-        ok("coven bind", bound.hex() == c["seed"])
+        read = lambda t: (lambda dec: (dec[1], dec[0]))(decode(t))
+        exact, every = coven_bind([read(t) for t in c["shards"][-c["k"]:]]), coven_bind([read(t) for t in c["shards"]])
+        ok("coven bind", exact.hex() == c["seed"] and exact.unconfirmed is True and every.hex() == c["seed"] and every.unconfirmed is False)
+        # what a bind must refuse: a shard numbered 0, an unknown version, two different shards with one number,
+        # and a surplus shard that is not on the same curve
+        s1, s2, s3, s4 = (read(t) for t in c["shards"][:4])
+        other = (s3[0], bytes(b ^ 1 for b in s3[1]))
+        ok("coven refuses", refuses(coven_bind, [s1, s2, (0x120, s3[1])]) and refuses(coven_bind, [s1, s2, (0x223, s3[1])])
+           and refuses(coven_bind, [s1, s2, s3, other]) and refuses(coven_bind, [s1, s2, other, s4])
+           and refuses(coven_bind, [s1, s1, s2]) and refuses(coven_bind, []) and refuses(coven_split, bytes(32), 2.9, 3)
+           and refuses(decode, " ".join(encode(s3[1], GRIMOIRE, 0x120)))
+           and refuses(decode, " ".join(encode(s3[1], HELLFIRE, 3000))))
         q = VECTORS["quantum"]
         entropy = bytes.fromhex(q["entropy"])
         ok("PQ phrase", decode(q["demonic"])[0] == entropy and " ".join(encode(entropy, ALGORAND)) == q["dmnemonic"])
         ok("PQ Falcon seed", pq_falcon_seed(entropy).hex() == q["falcon_seed"])
         if pq_helper():
             ok("PQ address (go-algorand vector)", pq_account(entropy)["address"] == q["pq_address"])
+        # AES-256-GCM: test cases 13 and 16 of the GCM specification, then the fixed wallet file the page opens too
+        g = VECTORS["aes_256_gcm"]
+        ok("AES-256-GCM case 13", aesgcm_seal(bytes(32), bytes(12), b"").hex() == g["case13_tag"])
+        gk, gn, gp, ga = (bytes.fromhex(g["case16"][x]) for x in ("key", "nonce", "plain", "aad"))
+        sealed = aesgcm_seal(gk, gn, gp, ga)
+        ok("AES-256-GCM case 16", sealed.hex() == g["case16"]["sealed"] and aesgcm_open(gk, gn, sealed, ga) == gp)
+        ok("AES-256-GCM refuses", refuses(lambda: _reraise(aesgcm_open, gk, gn, sealed[:-1] + bytes([sealed[-1] ^ 1]), ga)))
+        wv = VECTORS["wallet"]
+        wseed = bytes.fromhex(wv["seed"])
+        wfile = wallet_seal(wseed, False, wv["password"], bytes.fromhex(wv["salt"]), bytes.fromhex(wv["nonce"]), wv["rounds"])
+        ok("wallet seal", wfile == wv["file"] and wallet_name(wfile) == wv["name"])
+        ok("wallet open", wallet_open(json.dumps(wv["file"]), wv["password"]) == (wseed, False, wv["file"]["address"]))
+        # one refusal here (the label is bound in); the wrong password and lowered rounds are in tests/, since
+        # each try costs a full key derivation and this runs before every command
+        ok("wallet refuses", refuses(wallet_open, dict(wv["file"], address="A" + wv["file"]["address"][1:]), wv["password"]))
         r1, r2 = secrets.token_bytes(64), secrets.token_bytes(64)
         ok("CSPRNG", r1 != r2 and len(set(r1)) > 16)
     except Exception as e:  # any crash is a failure, never a pass
         fails.append(f"exception: {e}")
     return fails
+
+
+def _reraise(fn, *args):
+    """For the self-test: a ValueError from the cipher counts as a refusal."""
+    try:
+        return fn(*args)
+    except ValueError as e:
+        raise PhraseError(str(e))
 
 
 # ---------------------------------------------------------------------------
@@ -775,8 +1195,21 @@ def render(words, lex, show_gloss=False, numbered=True):
 
 
 PQ_WARNING = ("This is a post-quantum master phrase. Never import it into an ed25519 wallet:\n"
-              "an ed25519 key published on-chain would let a quantum attacker recover the\n"
-              "entropy, and with it the Falcon key.")
+              "that publishes an ed25519 key made from the same 32 bytes, which a quantum attacker\n"
+              "could use to sign for that ed25519 account, and it puts the master phrase in software\n"
+              "that does not treat it as a post-quantum secret.")
+
+ARGV_WARNING = ("warning: the {what} was given as an argument. It can be read in this machine's process list while\n"
+                "the command runs, and the shell has likely written it to its history file. Give it on stdin instead:\n"
+                "run the command with no {what} and type or pipe it in.")
+
+LEGACY_NOTE = ("old 22-word form (23 for a shard): it has an 8-bit check only, so a wrong word passes about once\n"
+               "in 256. Compare the address with your record, then rewrite the phrase as 25 words (translate).")
+
+UNCONFIRMED_NOTE = ("NOT CONFIRMED: exactly {k} shards were given, the fewest that bind, so nothing here checks that they\n"
+                    "come from one split. Shards of two different splits give a key that is no one's, with no error.\n"
+                    "Compare the address above with the one written down when the key was split. If it differs, do not\n"
+                    "use this key. One more shard of the same coven lets the tool check it itself.")
 
 
 def _print_identity(payload, pq=False):
@@ -784,8 +1217,65 @@ def _print_identity(payload, pq=False):
         print(f"  {k:<12} {v}")
 
 
+def _warn(text):
+    print(text, file=sys.stderr)
+
+
+def _hidden(prompt):
+    """One line typed at the terminal without being shown. Raises PhraseError when there is no terminal."""
+    try:
+        return getpass.getpass(prompt)
+    except (EOFError, KeyboardInterrupt):
+        raise PhraseError("nothing was typed")
+
+
+def _read_phrase(words, what="phrase"):
+    """The phrase from stdin: a hidden prompt on a terminal, the whole input when piped. Arguments still work,
+    with a warning, so older scripts keep running."""
+    if words and words != ["-"]:
+        _warn(ARGV_WARNING.format(what=what))
+        return " ".join(words)
+    if sys.stdin.isatty():
+        text = _hidden(f"{what} (typing is hidden; numbers and commas are ignored): ")
+    else:
+        text = sys.stdin.read()
+    if not text.strip():
+        raise PhraseError(f"no {what} given")
+    return text
+
+
+def _read_shards(args):
+    """Shards from stdin, one a line: hidden prompts on a terminal (an empty line ends), every line when piped.
+    Lines with no words, and the '— shard 1 of 5 —' lines that split prints, are passed over."""
+    if args and args != ["-"]:
+        _warn(ARGV_WARNING.format(what="shards"))
+        return list(args)
+    lines = []
+    if sys.stdin.isatty():
+        while True:
+            line = _hidden(f"shard {len(lines) + 1} (typing is hidden; an empty line ends): ")
+            if not line.strip():
+                break
+            lines.append(line)
+    else:
+        lines = sys.stdin.read().splitlines()
+    shards = [l for l in lines if re.search(r"[a-z]", l.lower()) and not l.lstrip().startswith(("—", "#", "⛧"))]
+    if not shards:
+        raise PhraseError("no shards given")
+    return shards
+
+
+def _read_incantation(value):
+    if value != "-":
+        if value:
+            _warn("note: --incantation was given as an argument, so it is in the process list and the shell history. "
+                  "It is only extra input mixed into the OS randomness; use --incantation - to type it unseen.")
+        return value
+    return _hidden("incantation (typing is hidden): ") if sys.stdin.isatty() else sys.stdin.read()
+
+
 def cmd_summon(a):
-    seed = gather_entropy(32, a.incantation)
+    seed = gather_entropy(32, _read_incantation(a.incantation))
     algo, grim = encode(seed, ALGORAND), encode(seed, GRIMOIRE)
     print("⛧ summoned\n")
     _print_identity(seed, a.quantum)
@@ -802,48 +1292,132 @@ def cmd_summon(a):
 
 
 def cmd_reveal(a):
-    payload, header, lex = decode(" ".join(a.phrase))
+    dec = decode(_read_phrase(a.phrase))
+    payload, header, lex = dec
     if header is not None:
         k, x = ((header >> 4) & 15) + 1, header & 15
         print(f"coven shard #{x} (threshold {k}) in the {lex.name} tongue — bind {k} shards to reveal")
+        if dec.legacy:
+            print(LEGACY_NOTE)
         return
     print(f"valid {lex.name} phrase" + (" (read as a PQ master phrase)" if a.pq else ""))
     _print_identity(payload, a.pq)
+    if dec.legacy:
+        print(LEGACY_NOTE)
     if not a.pq:
         print("  (if this is a post-quantum master phrase, add --pq)")
 
 
 def cmd_translate(a):
-    payload, header, lex = decode(" ".join(a.phrase))
+    dec = decode(_read_phrase(a.phrase))
+    payload, header, lex = dec
+    if dec.legacy:
+        _warn(LEGACY_NOTE)
     target = LEXICONS[a.to] if a.to else (GRIMOIRE if lex is ALGORAND else ALGORAND)
     words = encode(payload, target, header)
     print(" ".join(words) if a.oneline else render(words, target, a.gloss))
 
 
 def cmd_split(a):
-    payload, header, lex = decode(" ".join(a.phrase))
+    dec = decode(_read_phrase(a.phrase))
+    payload, header, lex = dec
     if header is not None:
         raise PhraseError("that is already a shard")
+    if dec.legacy:
+        _warn(LEGACY_NOTE)
     target = LEXICONS[a.tongue] if a.tongue else lex
+    shards = coven_split(payload, a.threshold, a.shards)
     print(f"⛧ coven of {a.shards}, any {a.threshold} may bind\n")
     _print_identity(payload, a.pq)
-    for h, y in coven_split(payload, a.threshold, a.shards):
+    print("  Write this down beside every shard: it is how a later bind is checked.")
+    for h, y in shards:
         print(f"\n— shard {h & 15} of {a.shards} —")
         print(" ".join(encode(y, target, h)))
 
 
 def cmd_bind(a):
-    shards = []
-    for s in a.shards:
-        payload, header, _ = decode(s)
+    shards, legacy = [], False
+    for s in _read_shards(a.shards):
+        dec = decode(s)
+        payload, header, _ = dec
         if header is None:
             raise PhraseError("not a shard: " + " ".join(s.split()[:3]) + " …")
+        legacy = legacy or dec.legacy
         shards.append((header, payload))
     secret = coven_bind(shards)
-    print("⛧ bound\n")
+    print("⛧ bound" + (" — NOT CONFIRMED, read the note below" if secret.unconfirmed else " — the extra shards agree") + "\n")
     _print_identity(secret, a.pq)
     target = LEXICONS[a.tongue]
     print("\n" + render(encode(secret, target), target, a.gloss))
+    if secret.unconfirmed:
+        print("\n" + UNCONFIRMED_NOTE.format(k=((shards[0][0] >> 4) & 15) + 1))
+    if legacy:
+        print("\n" + LEGACY_NOTE)
+
+
+def cmd_wallet_seal(a):
+    if a.rounds is not None and not WALLET_ROUNDS_MIN <= a.rounds <= WALLET_ROUNDS_MAX:
+        raise WalletError(f"--rounds must be from {WALLET_ROUNDS_MIN} to {WALLET_ROUNDS_MAX}")
+    out_dir = a.out or "."
+    if not os.path.isdir(out_dir):
+        raise WalletError(f"--out must be a folder that exists: {out_dir}")
+    dec = decode(_read_phrase([]))
+    payload, header, _ = dec
+    if header is not None:
+        raise PhraseError("that is a coven shard, not a key: bind the coven first")
+    if dec.legacy:
+        _warn(LEGACY_NOTE)
+    address = _wallet_address(payload, a.pq)
+    path = os.path.join(out_dir, wallet_name({"address": address}))
+    if os.path.lexists(path):
+        raise WalletError(f"{path} is already there: it is not written over. Move it away first, or use --out.")
+    _warn(f"sealing {address}")
+    password = _hidden(f"password for the wallet file (at least {WALLET_PASSWORD_MIN} characters, typing is hidden): ")
+    if len(password) < WALLET_PASSWORD_MIN:
+        raise WalletError(f"the password needs at least {WALLET_PASSWORD_MIN} characters")
+    if _hidden("the same password again: ") != password:
+        raise WalletError("the two passwords differ: nothing was written")
+    w = wallet_seal(payload, a.pq, password, rounds=a.rounds)
+    try:
+        # O_EXCL: the file is made new or not at all, readable by its owner only
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        raise WalletError(f"{path} is already there: it is not written over")
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(w, indent=1) + "\n")
+    # read it back with the same password before saying it is written
+    with open(path, encoding="utf-8") as f:
+        if wallet_open(f.read(), password)[0] != payload:
+            raise WalletError(f"{path} was written but does not open to the same key: do not rely on it")
+    print(f"wrote {path}")
+    print(f"  kind         {w['kind']}")
+    print(f"  address      {w['address']}")
+    print(f"  seal         PBKDF2-HMAC-SHA-512, {w['kdf']['iterations']} rounds, AES-256-GCM")
+    print("The file opens only with the password: there is no way to recover a lost one. It is as strong as the\n"
+          "password and no stronger. Keep the written phrase as well.")
+
+
+def cmd_wallet_open(a):
+    try:
+        if os.path.getsize(a.file) > 65536:
+            raise WalletError(f"{a.file} is too large to be a wallet file")
+        with open(a.file, encoding="utf-8") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError) as e:
+        raise WalletError(f"cannot read {a.file}: {e}")
+    seed, pq, address = wallet_open(text, _hidden("password of the wallet file (typing is hidden): "))
+    print("opened: the password is right and the key inside gives the address the file names")
+    _print_identity(seed, pq)
+    if pq:
+        print(f"  file name    {address}")
+    if a.show_phrase:
+        target = LEXICONS[a.tongue]
+        print("\n" + (" ".join(encode(seed, target)) if a.oneline else render(encode(seed, target), target)))
+        print("\nAnyone who sees these words holds the key. Clear the screen when you are done.")
+        if pq:
+            print("\n" + PQ_WARNING)
+    else:
+        print("  (the phrase is not shown; add --show-phrase to print it)")
 
 
 def cmd_selftest(a):
@@ -851,7 +1425,8 @@ def cmd_selftest(a):
     if fails:
         print("✗ self-test FAILED: " + ", ".join(fails))
         return 1
-    print("✓ self-test passed (SHA-512/256, Ed25519 RFC 8032, Algorand address + mnemonic, grimoire, coven, PQ seed, CSPRNG)")
+    print("✓ self-test passed (SHA-512/256, Ed25519 RFC 8032, Algorand address + mnemonic, grimoire, hellfire fixed phrases,\n"
+          "  coven, PQ seed, AES-256-GCM, wallet file, CSPRNG)")
     print("✓ PQ address matches go-algorand's algokey test vector" if pq_helper()
           else "· PQ address check skipped: tools/pqaddr is not built (docs/QUANTUM.md)")
     return 0
@@ -875,32 +1450,34 @@ def main(argv=None):
     s = sub.add_parser("summon", help="forge a new account in both tongues")
     s.add_argument("--quantum", action="store_true", help="Algorand native post-quantum (Falcon-1024) master phrase")
     s.add_argument("--tongue", choices=["both", "all", "dmnemonic", "demonic", "hellfire", "corpus"], default="both")
-    s.add_argument("--incantation", help="extra entropy mixed into the OS randomness")
+    s.add_argument("--incantation", help="extra entropy mixed into the OS randomness; '-' asks for it unseen (or reads stdin)")
     s.add_argument("--gloss", action="store_true", help="show meanings of grimoire words")
     s.set_defaults(fn=cmd_summon)
 
-    s = sub.add_parser("reveal", help="validate a phrase and show its address")
-    s.add_argument("phrase", nargs="+")
+    on_stdin = "leave it out: the phrase is then read from stdin (a hidden prompt on a terminal). As arguments it shows in the process list and the shell history."
+    s = sub.add_parser("reveal", help="check a phrase and show its address (phrase on stdin)")
+    s.add_argument("phrase", nargs="*", help=on_stdin)
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
     s.set_defaults(fn=cmd_reveal)
 
-    s = sub.add_parser("translate", help="convert between dmnemonic and demonic tongues")
-    s.add_argument("phrase", nargs="+")
+    s = sub.add_parser("translate", help="convert between the tongues (phrase on stdin)")
+    s.add_argument("phrase", nargs="*", help=on_stdin)
     s.add_argument("--to", choices=["dmnemonic", "demonic", "hellfire", "corpus"])
     s.add_argument("--gloss", action="store_true")
     s.add_argument("--oneline", action="store_true")
     s.set_defaults(fn=cmd_translate)
 
-    s = sub.add_parser("split", help="shard a phrase into a k-of-n coven")
-    s.add_argument("phrase", nargs="+")
+    s = sub.add_parser("split", help="shard a phrase into a k-of-n coven (phrase on stdin)")
+    s.add_argument("phrase", nargs="*", help=on_stdin)
     s.add_argument("-k", "--threshold", type=int, default=3)
     s.add_argument("-n", "--shards", type=int, default=5)
     s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"])
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
     s.set_defaults(fn=cmd_split)
 
-    s = sub.add_parser("bind", help="recombine coven shards (each shard as one quoted argument)")
-    s.add_argument("shards", nargs="+")
+    s = sub.add_parser("bind", help="recombine coven shards (on stdin, one shard a line)")
+    s.add_argument("shards", nargs="*", help="leave them out: shards are then read from stdin, one a line (hidden prompts on a terminal). "
+                   "As arguments (each shard one quoted argument) they show in the process list and the shell history.")
     s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"], default="dmnemonic")
     s.add_argument("--gloss", action="store_true")
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
@@ -908,6 +1485,20 @@ def main(argv=None):
 
     s = sub.add_parser("selftest", help="run the known-answer tests")
     s.set_defaults(fn=cmd_selftest)
+
+    s = sub.add_parser("wallet", help="a key sealed under a password in a file (PBKDF2-HMAC-SHA-512, AES-256-GCM); the page opens the same file")
+    wsub = s.add_subparsers(dest="wallet_cmd", required=True)
+    w = wsub.add_parser("seal", help="phrase on stdin, password typed twice unseen; writes <address>.dmnemonic-wallet.json and never writes over a file")
+    w.add_argument("--out", metavar="DIR", help="the folder to write into (default: the current folder)")
+    w.add_argument("--pq", action="store_true", help="the phrase is a post-quantum master phrase")
+    w.add_argument("--rounds", type=int, help=f"PBKDF2 rounds (default {WALLET_ROUNDS}, never under {WALLET_ROUNDS_MIN})")
+    w.set_defaults(fn=cmd_wallet_seal)
+    w = wsub.add_parser("open", help="check the password and print the address; the phrase only with --show-phrase")
+    w.add_argument("file")
+    w.add_argument("--show-phrase", action="store_true", help="also print the phrase: anyone who sees it holds the key")
+    w.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"], default="dmnemonic")
+    w.add_argument("--oneline", action="store_true")
+    w.set_defaults(fn=cmd_wallet_open)
 
     s = sub.add_parser("lexicon", help="print a tongue: the grimoire (2048 words), hellfire (4096), or a corpus lexicon")
     s.add_argument("--tongue", choices=["demonic", "hellfire", "corpus"], default="demonic")
@@ -925,10 +1516,11 @@ def main(argv=None):
     except (PhraseError, OSError) as e:
         print(f"✗ {e}", file=sys.stderr)
         return 1
-    if a.cmd in ("summon", "split", "bind"):
+    # No key is made, read, split, bound, sealed or opened unless the known-answer tests pass first.
+    if a.cmd not in ("selftest", "lexicon"):
         fails = self_test()
         if fails:
-            print("✗ refusing to forge keys: self-test failed: " + ", ".join(fails), file=sys.stderr)
+            print("✗ refusing to touch a key: self-test failed: " + ", ".join(fails), file=sys.stderr)
             return 2
     try:
         return a.fn(a) or 0

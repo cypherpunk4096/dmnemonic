@@ -45,13 +45,47 @@ class Hellfire(unittest.TestCase):
     def test_the_first_22_word_form_is_still_read(self):
         # written for one hour on 2026-12-24: the key, then the first byte of the checksum, 22 words (23 for a shard)
         seed = secrets.token_bytes(32)
-        for header in (None, 0x23):
+        for header in (None, 0x123):   # 0x123: version 1, threshold 3, shard 3
             chk = (header.to_bytes(2, "little") if header is not None else b"") + seed
             n = int.from_bytes(seed + d.sha512_256(chk)[:1], "big")
             old = ([d.HELLFIRE_WORDS[header]] if header is not None else []) + [d.HELLFIRE_WORDS[(n >> (12 * i)) & 4095] for i in range(21, -1, -1)]
-            payload, hd, lex = d.decode(" ".join(old))
+            dec = d.decode(" ".join(old)); payload, hd, lex = dec
             self.assertEqual((payload, hd), (seed, header)); self.assertIs(lex, d.HELLFIRE)
+            self.assertTrue(dec.legacy, "the old form is marked, so the caller can say its check is 8 bits only")
             self.assertEqual(len(d.encode(payload, d.HELLFIRE, hd)), 26 if header is not None else 25)
+
+    def test_fixed_phrases(self):
+        # literals written down in vectors.json: a change to the 12-bit packing, made alike in both
+        # implementations, still fails here and in the page's self-test
+        hf = d.VECTORS["hellfire"]
+        self.assertEqual((hf["words"], hf["first"], hf["last"], hf["id"]), (4096, d.HELLFIRE_WORDS[0], d.HELLFIRE_WORDS[-1], d.HELLFIRE_ID))
+        for v, phrase in zip(d.VECTORS["accounts"], hf["phrases"]):
+            seed = bytes.fromhex(v["seed"])
+            self.assertEqual(" ".join(d.encode(seed, d.HELLFIRE)), phrase)
+            dec = d.decode(phrase)
+            self.assertEqual(tuple(dec), (seed, None, d.HELLFIRE)); self.assertFalse(dec.legacy)
+            self.assertEqual(" ".join(d.encode(dec[0], d.ALGORAND)), v["dmnemonic"])
+        sh = hf["shard"]; dec = d.decode(sh["phrase"])
+        self.assertEqual((dec[0].hex(), dec[1]), (sh["payload"], sh["header"])); self.assertFalse(dec.legacy)
+        self.assertEqual(" ".join(d.encode(bytes.fromhex(sh["payload"]), d.HELLFIRE, sh["header"])), sh["phrase"])
+        # the shard is number 3 of the fixed coven, so it binds with the grimoire shards of the same split
+        c = d.VECTORS["coven"]; others = [d.decode(t) for t in c["shards"][:2]]
+        self.assertEqual(d.coven_bind([(h_, y) for y, h_, _ in others] + [(dec[1], dec[0])]).hex(), c["seed"])
+
+    def test_fixed_old_form_phrases(self):
+        hf = d.VECTORS["hellfire"]
+        dec = d.decode(hf["old22"])
+        self.assertEqual(len(hf["old22"].split()), 22); self.assertTrue(dec.legacy)
+        self.assertEqual(tuple(dec), (bytes.fromhex(d.VECTORS["accounts"][0]["seed"]), None, d.HELLFIRE))
+        dec = d.decode(hf["old23"])
+        self.assertEqual(len(hf["old23"].split()), 23); self.assertTrue(dec.legacy)
+        self.assertEqual((dec[0].hex(), dec[1]), (hf["shard"]["payload"], hf["shard"]["header"]))
+
+    def test_shard_header_out_of_range_is_refused(self):
+        # a header word past the 11-bit range passed the checksum and then broke translate: it is refused on reading
+        y = secrets.token_bytes(32)
+        for header in (3000, 0x223, 0x120, 0x103, 0x23):
+            with self.assertRaises(d.PhraseError, msg=hex(header)): d.decode(" ".join(d.encode(y, d.HELLFIRE, header)))
 
     def test_algorand_post_quantum_master_phrase_in_hellfire(self):
         # Algorand's Falcon-1024 account is made from 32 bytes of master entropy. Hellfire writes those same bytes:

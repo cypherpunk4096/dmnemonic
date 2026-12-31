@@ -167,8 +167,15 @@ angel names. They carry no meaning and make no claim to any tradition.
 A coven is a circle of keepers. Shamir's secret sharing (Shamir 1979) splits a key into *n* shards
 so that any *k* of them restore it and any *k − 1* reveal nothing at all. The guarantee is
 mathematical, not computational, so no quantum computer changes it. Each shard is 26 words: a
-**header word** that records the threshold and the shard number, 24 words of share, and a checksum.
-Shards can be written in either tongue and bound in any order.
+**header word** that records the threshold and the shard number, then a body of 25 words. In dmnemonic and
+demonic the body is 24 words of share and one checksum word; in hellfire it is the share and a 44-bit checksum
+packed together, with no single checksum word ([SPEC.md](SPEC.md) §4 and §5).
+Shards can be written in any tongue and bound in any order.
+
+One limit to know: shards do not prove they belong together. Given more than *k*, the extra ones are checked
+against the rest. Given exactly *k*, there is nothing to check with, and shards from two different covens give
+a wrong key without complaint. The tools mark such a result **unconfirmed**; compare its address with the one
+written down when the coven was formed.
 
 ## The sigil
 

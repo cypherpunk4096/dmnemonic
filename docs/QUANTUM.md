@@ -16,16 +16,27 @@ Josefsson and Liusvaara 2017). Ed25519 rests on the elliptic-curve discrete-loga
 Shor's algorithm solves in polynomial time on a large fault-tolerant quantum computer (Shor 1997).
 
 Falcon already protected one corner of the protocol: the **state proofs** that let other chains
-verify Algorand history are built from Falcon signatures (Micali et al. 2021). In July 2026,
+check Algorand history are built from Falcon signatures (Micali et al. 2021). In July 2026,
 go-algorand PR #6639 ("txn: native PQ accounts") extended Falcon to ordinary accounts:
 
 - a new `pqsig` transaction signature envelope `{sch, slt, pk, sig}`,
-- the scheme tag `f1` for Falcon-1024 with a deterministic signing profile (`f2`, Falcon-512, is reserved),
+- the scheme tag `f1` for Falcon-1024 with a deterministic signing profile,
 - `algokey pq` commands to generate, import and sign.
 
-Consensus version **v42** sets `EnablePQSchemeFalcon1024 = true`. When this was written
-(2026-10-01), mainnet and testnet both reported v42 as their current protocol, so post-quantum
-accounts are live.
+Falcon-512 was first reserved as `f2` (at v5.0.3-stable, "reserved, not used"). From v5.1 it has the tag `f5`,
+and in the source read on 2026-12-31 it is switched on only in the future protocol, not in any released
+consensus version. The same releases renamed the command group to `algokey salted`, kept `pq` as a second name
+for it, and added other schemes beside Falcon.
+
+Consensus version **v42** sets `EnablePQSchemeFalcon1024 = true` (`config/consensus.go`). On 2026-10-01 mainnet
+and testnet both reported v42. On 2026-12-31 both reported v43, which is built from v42 and keeps that setting,
+so post-quantum accounts are live. (Read from each network's public node status and from go-algorand's source;
+a network's protocol can change, so check the node you use.)
+
+> **Which go-algorand this document was read against.** Function and file names below are given for
+> **v5.0.3-stable**, where they were first read, with the names at **v5.1.2-stable** (the latest stable release on
+> 2026-12-31) beside them where they changed. The derivation itself, and the test address, are the same in both.
+> The commands were read from source and not run against a binary here.
 
 ### 1.2 How a PQ account is derived
 
@@ -35,17 +46,20 @@ go-algorand derives everything else from it:
 ```
 entropy     = 32 random bytes                          (the 25-word phrase)
 falcon_seed = SHA-512/256("PQK" ‖ "f1" ‖ entropy)      cmd/algokey/pq_scheme.go  derivePQKeySeed
+                                                         (v5.1: salted_scheme.go  deriveSigSchemeKeySeed)
 pk, sk      = Falcon-1024 deterministic keygen         github.com/algorand/falcon  falcon_det1024_keygen
               (SHAKE256 PRNG seeded with falcon_seed)
 salt        = lowest 0…255 such that the address below
               is NOT a valid Ed25519 point encoding     data/basics/pq_address.go  CanonicalPQAddressSalt
+                                                         (v5.1: salted_address.go  CanonicalAddressSalt)
 address     = SHA-512/256("PQA" ‖ "f1" ‖ salt ‖ pk)     data/basics/pq_address.go  PQAddress
+                                                         (v5.1: salted_address.go  SaltedAddress)
 ```
 
 Two design points matter for users:
 
 - **Domain separation.** `"PQK"` and the scheme tag make the Falcon seed a different value from the
-  entropy, and a future scheme (`f2`, …) would get an unrelated seed from the same entropy.
+  entropy, and another scheme (Falcon-512 as `f5`, …) gets an unrelated seed from the same entropy.
 - **The salt.** An address that happens to decode as an Ed25519 point would, in principle, admit an
   Ed25519 key. Searching for the lowest salt that lands *off* the curve removes that path. About half of
   random 32-byte strings are valid points, so the salt is usually a small number (the test vector
@@ -62,9 +76,11 @@ needs 5).
 
 The address requires Falcon-1024 key generation: an NTRU-equation solver over large integers, an
 FFT, and a SHAKE256 PRNG, all of which must match the reference bit for bit. Rather than
-re-implement that, the repository ships a 90-line Go helper, `tools/pqaddr`. It links Algorand's own
-Falcon library (`github.com/algorand/falcon` v0.1.0, the one go-algorand uses) and repeats the
-derivation above. It reproduces go-algorand's test vector from `cmd/algokey/pq_test.go`:
+re-implement that, the repository ships a small Go helper (about 80 lines), `tools/pqaddr`. It links Algorand's
+own Falcon library, `github.com/algorand/falcon` v0.1.0, and repeats the derivation above. (go-algorand
+v5.1.2-stable builds against v0.2.0 of that library; the helper has not been rebuilt against it here, and the
+test address below is the same in both go-algorand versions.) It reproduces go-algorand's test vector from
+`cmd/algokey/pq_test.go` (v5.1: `cmd/algokey/salted_test.go`):
 
 ```
 entropy 01 02 03 … 20  →  ZEJ4BLG3XWAUUZQGCEDJLYIC6D2NCWHRSX5DJMDPE54PXXR7G3PCQTARXU  (salt 5)
@@ -87,9 +103,18 @@ private key.
 **Cross-check with Algorand's own tool**, if you have go-algorand installed:
 
 ```sh
-algokey pq import -m "<the 25 dmnemonic words>" -k pq.key   # restores the PQ key
-algokey pq info -k pq.key                                    # shows the address
+algokey pq import -S f1 -m "<the 25 dmnemonic words>" -k pq.key   # restores the PQ key into the file pq.key
+algokey pq info -k pq.key                                          # shows the address
 ```
+
+All three flags are needed. `-k` (the key file to write) has been required since v5.0.3. `-S` (the scheme) had
+a default at v5.0.3 and has been required with no default since v5.1; `f1` and `falcon-1024` are both accepted
+by both. Written this way the command is the same on v5.0.3-stable and v5.1.2-stable. From v5.1 the group's
+first name is `salted` (`algokey salted import …`), and `pq` remains as an alias. Read from
+`cmd/algokey/pq.go` at v5.0.3-stable and `cmd/algokey/salted.go` at v5.1.2-stable; not run against a binary.
+
+`pq.key` holds the private key: make it on the offline machine and delete it when you are done. `algokey` takes
+the phrase as an argument, where the process list and the shell history can see it.
 
 A demonic phrase must first be translated back: `./dmnemonic.py translate --to dmnemonic --oneline <words…>`.
 
@@ -100,14 +125,29 @@ entropy**, and nothing in the words says which you meant.
 
 Suppose a PQ master phrase is also imported into Pera or Defly as an ordinary account. An Algorand
 ed25519 address *is* the public key plus a checksum, so once that address is funded, shared or shown
-anywhere, the public key is public. An adversary with a cryptographically relevant quantum
-computer runs Shor's algorithm on it, recovers the Ed25519 seed (which *is* the entropy), computes
-`SHA-512/256("PQK" ‖ "f1" ‖ entropy)`, regenerates the Falcon key, and drains the PQ account. The
-Falcon layer would have been bypassed entirely.
+anywhere, the public key is public. The account does not have to sign or send anything for that.
+
+What an adversary with a cryptographically relevant quantum computer then gets, and what it does not:
+
+- **It gets the ed25519 account.** Shor's algorithm on the public key yields the signing scalar, and the
+  scalar is all that is needed to sign. Anything held by the ed25519 address made from your master phrase can
+  be taken.
+- **It does not get the 32 bytes back from the public key alone.** The scalar is the clamped first half of
+  `SHA-512(seed)`. Going from the scalar back to the seed means inverting SHA-512, which Shor does not do;
+  Grover's search leaves that at about 2¹²⁸ work. The Falcon seed is `SHA-512/256("PQK" ‖ "f1" ‖ entropy)`, so
+  it does not follow from the scalar either. Earlier versions of this document and of the tool's warning said
+  the entropy could be recovered this way. That was wrong, and it is corrected here.
+- **The phrase itself is now in the wrong place.** An ordinary wallet stores the phrase, shows it, backs it up
+  and syncs it as an ed25519 secret, on a device that is online. Whoever reads it there by ordinary means holds
+  the Falcon key too. This, not Shor, is the direct road from a crossed reading to the PQ account.
+- **One secret now guards two accounts under two schemes**, one of which is known to fall to a quantum
+  computer. Nothing about that is needed, and it defeats the point of making a post-quantum account.
 
 So:
 
 - Use a PQ master phrase **only** with PQ tooling (`algokey pq`, `tools/pqaddr`, `--pq`).
+- A wallet file of a PQ master phrase is labelled `algorand-falcon1024-master` and named by its seed id, not by
+  an ed25519 address, for the same reason ([WALLET.md](WALLET.md)).
 - Label the paper: `PQ · Falcon-1024 · f1`. dmnemonic prints the warning on every PQ summon.
 - Never "check" a PQ phrase by pasting it into an ordinary wallet.
 
@@ -119,7 +159,8 @@ So:
 | 256-bit entropy / SHA-512/256 preimages | Grover (1996): square-root speed-up | about 128-bit security, which remains adequate |
 | Falcon-1024 | no known algorithm better than classical lattice reduction plus generic speed-ups | rated NIST category 5 |
 | Shamir coven shards | none applies: security is information-theoretic | unaffected |
-| the demonic encoding | not cryptographic | unaffected |
+| the wallet file (PBKDF2-HMAC-SHA-512, AES-256-GCM) | Grover: square-root speed-up on the key search and on password guessing | classical cryptography, not post-quantum; about 128 bits for the AES key, and a guessable password is guessable sooner |
+| the demonic and hellfire encodings | not cryptographic | unaffected |
 
 Some chains hash the public key into the address, so an account that has never signed keeps its key
 hidden. Algorand does not: an ed25519 address is the public key plus a checksum, so every ed25519
@@ -239,9 +280,15 @@ randomness. Two signatures of the same message differ, which complicates consens
 inputs should give identical bytes), test vectors and audits. Algorand's library
 (`github.com/algorand/falcon`) adds a **deterministic** profile, specified in `falcon-det.pdf` in that
 repository and selected by the `f1` tag ("Falcon-1024 using a deterministic signing profile",
-`protocol/pq_scheme.go`). Signing is derandomised (the exact construction is given in `falcon-det.pdf`), so a given key and
-message always yield the same signature. Signatures use the fixed-length "CT" encoding
-(`FalconMaxSignatureSize = cfalcon.CTSignatureSize`), which avoids variable-length parsing.
+`protocol/pq_scheme.go` at v5.0.3; `protocol/sig_scheme.go` from v5.1). Signing is derandomised (the exact construction is given in `falcon-det.pdf`), so a given key and
+message always yield the same signature. Signatures are in Falcon's **compressed, variable-length** format:
+go-algorand signs with `SignCompressed`. In the deterministic profile a Falcon-1024 signature is at most 1,423
+bytes compressed (`FALCON_DET1024_SIG_COMPRESSED_MAXSIZE`), and in practice shorter, which is the "roughly
+1.3 kB" of §1. The fixed-length "CT" form is 1,538 bytes (`FALCON_DET1024_SIG_CT_SIZE`); go-algorand converts
+to it (`ConvertToCT`) only where a fixed-size representation is needed, and at v5.0.3 also used its size as
+the allocation bound (`FalconMaxSignatureSize = cfalcon.CTSignatureSize`; on master the bound is
+`Falcon1024MaxSignatureSize = cfalcon.SignatureMaxSize`). Both byte counts are worked out from the macros in
+`falcon.h` and `deterministic.h` of `github.com/algorand/falcon`, read 2026-12-31.
 
 Key generation is deterministic in any case: `falcon_det1024_keygen` seeds a SHAKE256 PRNG with the
 32-byte Falcon seed. That is why a 25-word phrase can recreate a Falcon key exactly, and why
@@ -276,8 +323,9 @@ candidates, not the accepted key, but it is one more reason to run it offline.
 
 *"Lattice assumptions are younger than factoring."* True. The NTRU problem dates from 1996–98, and
 structured-lattice cryptanalysis is still improving. The hedge is diversity: Algorand's `pqsig`
-envelope carries a scheme tag, so a second scheme (`f2`, or a hash-based one) can be added by protocol
-upgrade without changing addresses already in use. Hash-based SLH-DSA rests on weaker assumptions but
+envelope carries a scheme tag, so a second scheme can be added by protocol upgrade without changing addresses
+already in use. go-algorand's source already names several (Falcon-512 as `f5`, three ML-DSA sizes); none but
+`f1` was switched on in a released consensus version when this was read (2026-12-31). Hash-based SLH-DSA rests on weaker assumptions but
 costs roughly ten times the bytes.
 
 *"Why not ML-DSA, NIST's primary choice?"* ML-DSA is simpler and easier to make constant-time. For a
@@ -286,7 +334,7 @@ operated Falcon in state proofs, so the choice reuses audited code.
 
 *"A 25-word phrase is the weakest link."* Partly true. The master entropy has 256 bits, so Grover
 leaves about 128 bits. The real risk is the cross-reading described in §1.4, which is operational,
-not mathematical. dmnemonic addresses it with labelling, the `--pq` reading and warnings. The coven
+not mathematical: the phrase ends up in software and on devices that do not guard it as a post-quantum secret. dmnemonic addresses it with labelling, the `--pq` reading and warnings. The coven
 removes the single point of failure that one paper backup represents.
 
 ### References
@@ -313,7 +361,17 @@ removes the single point of failure that one paper backup represents.
 - Shamir, A. (1979). "How to share a secret." *Communications of the ACM* 22(11): 612–613.
 - Shor, P. W. (1997). "Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer." *SIAM Journal on Computing* 26(5): 1484–1509.
 
-**Primary code sources** (go-algorand, read 2026-10-01): PR #6639 "txn: native PQ accounts" (merged
-2026-07-10); `crypto/falconWrapper.go`; `cmd/algokey/pq_scheme.go`; `data/basics/pq_address.go`;
-`protocol/pq_scheme.go`; `config/consensus.go` (v42); `cmd/algokey/pq_test.go`. Falcon library:
-`github.com/algorand/falcon` v0.1.0, including `falcon-det.pdf`.
+**Primary code sources.** go-algorand PR #6639 "txn: native PQ accounts" (merged 2026-07-10).
+
+At tag **v5.0.3-stable** (read 2026-10-01; every path below answers at
+`https://github.com/algorand/go-algorand/blob/v5.0.3-stable/<path>`): `crypto/falconWrapper.go`;
+`cmd/algokey/pq.go`; `cmd/algokey/pq_scheme.go`; `data/basics/pq_address.go`; `protocol/pq_scheme.go`;
+`config/consensus.go` (v42); `cmd/algokey/pq_test.go`.
+
+At tag **v5.1.2-stable** and on master (read 2026-12-31) four of those files are gone and these hold the same
+code: `cmd/algokey/salted.go`, `cmd/algokey/salted_scheme.go`, `cmd/algokey/salted_test.go`
+(`TestSaltedGenerateUsesMnemonicSizedEntropy`, the same address), `data/basics/salted_address.go`,
+`protocol/sig_scheme.go`. `crypto/falconWrapper.go` and `config/consensus.go` keep their names.
+
+Falcon library: `github.com/algorand/falcon`, v0.1.0 as linked by `tools/pqaddr`, including `falcon-det.pdf`,
+`falcon.h` and `deterministic.h`.

@@ -47,7 +47,9 @@ read twelve at a time from the top. A coven shard carries its header as one more
 - **The checksum is far longer** than the Algorand phrase's 11 bits. A wrong or misplaced word gets past 11 bits
   once in 2,048 times; past 44, less than once in seventeen trillion.
 - **The first form is still read.** For an hour on 2026-12-24 a hellfire phrase was 22 words with an 8-bit
-  checksum (23 for a shard). The tool and the page read those and write the 25-word form.
+  checksum (23 for a shard). The tool and the page read those and write the 25-word form. An 8-bit checksum
+  lets one wrong phrase in 256 through, so write an old phrase again in the 25-word form and check its address.
+- **The exact packing**, bit by bit, is in [SPEC.md](SPEC.md) §5.
 
 ## 4,096 words and quantum compliance
 
@@ -68,7 +70,8 @@ Neither count changes the key: it is the same 256 bits.
 **Algorand's post-quantum accounts** (Falcon-1024, scheme `f1`; [QUANTUM.md](QUANTUM.md)) are made from 32 bytes
 of master entropy, backed up as a 25-word phrase in Algorand's own wordlist. The standard is in what is done with
 those 32 bytes: the Falcon seed, the key and the address derived from them. It says nothing of other wordlists,
-and `algokey pq import` reads only the 25-word phrase.
+and `algokey pq import` reads only the 25-word phrase in Algorand's words (the full command, with the `-S f1`
+and `-k` flags it needs, is in [QUANTUM.md](QUANTUM.md) §1.3).
 
 Hellfire keeps to it in the one way a tongue can: it writes **the same 32 bytes**, exactly. A hellfire phrase of
 a post-quantum master key reads back to Algorand's own 25 words and to the Falcon seed of go-algorand's test

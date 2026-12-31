@@ -41,5 +41,58 @@
     "falcon_seed": "ff681836d409831e7a16231bfcf1fca8e0a27b17a2389ff76ce1a7232af4609a",
     "pq_address": "ZEJ4BLG3XWAUUZQGCEDJLYIC6D2NCWHRSX5DJMDPE54PXXR7G3PCQTARXU",
     "salt": 5
+  },
+  "hellfire": {
+    "words": 4096,
+    "first": "gehennaash",
+    "last": "devnullobsidian",
+    "id": "661d30ed9304cad079971e4ed4b5bbe95605894dbe4303b14f4443bc5f71db93",
+    "phrases": [
+      "marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible azazelroast tamisraember sheolblaze",
+      "lazasear ereshfume tapanaflicker agniobsidian nirayasteam duzakhscald atarpitch azazelflare niflhelbrand tophetspark tartarussizzle chinvatpyre molechmagma muspellsizzle duzakhcenser maliklantern diyucrucible kurcrackle niflhelsoot surtrbroil vaitarhaze duatpyre abaddonglow surtrflicker rauravascorch"
+    ],
+    "shard": {
+      "header": 291,
+      "payload": "a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019",
+      "phrase": "abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot seraphflare vaitarhaze malikash"
+    },
+    "old22": "marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible",
+    "old23": "abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot"
+  },
+  "aes_256_gcm": {
+    "source": "The Galois/Counter Mode of Operation (McGrew and Viega), test cases 13 and 16",
+    "case13_tag": "530f8afbc74536b9a963b4f1c4cb738b",
+    "case16": {
+      "key": "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308",
+      "nonce": "cafebabefacedbaddecaf888",
+      "plain": "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39",
+      "aad": "feedfacedeadbeeffeedfacedeadbeefabaddad2",
+      "sealed": "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b"
+    }
+  },
+  "wallet": {
+    "seed": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+    "password": "dmnemonic test password",
+    "salt": "07070707070707070707070707070707",
+    "nonce": "090909090909090909090909",
+    "rounds": 100000,
+    "name": "25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE.dmnemonic-wallet.json",
+    "file": {
+      "format": "dmnemonic-wallet",
+      "version": 1,
+      "kind": "algorand-ed25519",
+      "address": "25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE",
+      "kdf": {
+        "name": "PBKDF2",
+        "hash": "SHA-512",
+        "iterations": 100000,
+        "salt": "BwcHBwcHBwcHBwcHBwcHBw=="
+      },
+      "cipher": {
+        "name": "AES-256-GCM",
+        "nonce": "CQkJCQkJCQkJCQkJ"
+      },
+      "sealed": "jl++wNSgffTiGF3VeEW1hN8PnAYvywsxB/YElaR0Faye8xjhCx5FyjzfwZBlWD6J"
+    }
   }
 }

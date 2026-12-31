@@ -48,6 +48,7 @@ function sha512core(msg, iv) {
   }
   const out = new Uint8Array(64);
   H.forEach((v, i) => { for (let j = 0; j < 8; j++) out[i * 8 + j] = Number((v >> BigInt(56 - 8 * j)) & 255n); });
+  b.fill(0);  // the padded copy of the message; the word schedule (BigInt) cannot be cleared
   return out;
 }
 const sha512 = m => sha512core(m, IV512);
@@ -103,6 +104,14 @@ const hdrBytes = h => h == null ? new Uint8Array(0) : Uint8Array.of(h & 255, h >
 const checksumIndex = d => to11(sha512_256(d).slice(0, 2))[0];
 const KINDS = { 25: [32, false], 26: [32, true] };  // a phrase (ed25519 seed or PQ master), or a coven shard
 const SEAL_VERSION = 1;
+// A coven shard's header word: version (1) in the top bits, threshold - 1 in the middle four, the shard's number in
+// the low four. covenSplit never writes number 0 or threshold 1, and number 0 would let one shard dictate the whole
+// bound key, so both are refused wherever a shard is read. Called by decode and by covenBind.
+function checkHeader(header) {
+  if (header == null) return;
+  if (!Number.isInteger(header) || header >> 8 !== SEAL_VERSION) throw new Error("this shard has a seal version this tool does not read");
+  if ((header & 15) < 1 || ((header >> 4) & 15) < 1) throw new Error("not a coven shard: its first word gives no shard number or no threshold");
+}
 
 // The 4096-word phrase: 25 words, as Algorand's is. The 256 bits of the key, then a 44-bit checksum (the first 44
 // bits of SHA-512/256 over the bytes the Algorand phrase checks): 300 bits, read 12 at a time from the top. A coven
@@ -125,7 +134,10 @@ function decode12(words, lex) {
   const payload = new Uint8Array(32); for (let i = 31; i >= 0; i--) { payload[i] = Number(key & 255n); key >>= 8n; }
   const data = cat(hdrBytes(header), payload);
   if (chk !== (old ? BigInt(sha512_256(data)[0]) : check44(data))) throw new Error("checksum failed — a word is wrong or out of order");
-  return { payload, header, lex };
+  checkHeader(header);
+  // legacy: the old 22/23-word form, which has an 8-bit check only (a wrong word passes about once in 256).
+  // The caller must say so, and ask for the address to be compared and the phrase rewritten as 25 words.
+  return { payload, header, lex, legacy: old };
 }
 function encode(payload, lex, header = null) {
   if (lex.bits === 12) return encode12(payload, lex, header);
@@ -149,7 +161,8 @@ function decode(phrase) {
   const raw = from11(nums), payload = raw.slice(0, nbytes);
   if (raw.slice(nbytes).some(x => x)) throw new Error("checksum failed (non-zero padding bits)");
   if (checksumIndex(cat(hdrBytes(header), payload)) !== chk) throw new Error("checksum failed — a word is wrong or out of order");
-  return { payload, header, lex };
+  checkHeader(header);
+  return { payload, header, lex, legacy: false };
 }
 
 // Ed25519 public key (RFC 8032)
@@ -204,35 +217,62 @@ const randomBytes = n => crypto.getRandomValues(new Uint8Array(n));
 
 // `coeffs` is only for test vectors; normal use draws them from the CSPRNG.
 function covenSplit(secret, k, n, coeffs = null) {
-  if (!(2 <= k && k <= n && n <= 15)) throw new Error("need 2 ≤ threshold ≤ shards ≤ 15");
+  k = Number(k); n = Number(n);
+  if (!Number.isInteger(k) || !Number.isInteger(n) || !(2 <= k && k <= n && n <= 15)) throw new Error("need whole numbers with 2 ≤ threshold ≤ shards ≤ 15");
+  const own = !coeffs;
   coeffs = coeffs || Array.from({ length: k - 1 }, () => randomBytes(secret.length));
+  if (coeffs.length !== k - 1 || coeffs.some(c => c.length !== secret.length)) throw new Error("a threshold of k needs k - 1 coefficient rows, each as long as the secret");
   const shards = [];
   for (let x = 1; x <= n; x++) {
-    const y = secret.map((s, i) => { let acc = 0; for (let c = coeffs.length - 1; c >= 0; c--) acc = gmul(acc ^ coeffs[c][i], x); return acc ^ s; });
+    const y = Uint8Array.from(secret, (s, i) => { let acc = 0; for (let c = coeffs.length - 1; c >= 0; c--) acc = gmul(acc ^ coeffs[c][i], x); return acc ^ s; });
     shards.push({ header: (SEAL_VERSION << 8) | ((k - 1) << 4) | x, y });
   }
+  // The coefficients with any one shard give the secret, so the ones drawn here are overwritten (best effort in a browser).
+  if (own) coeffs.forEach(c => c.fill(0));
   return shards;
 }
+// Returns the secret as a Uint8Array that carries one more property, `unconfirmed`.
+// unconfirmed === true: exactly k distinct shards were given, so nothing checks that they come from one split.
+//   Shards of two different splits then give 32 bytes that are no one's key, with no error. The caller must say
+//   that the address has to be compared with the one written down at split time.
+// unconfirmed === false: more than k were given and every extra shard agrees with the first k.
+// (The flag is a property of the returned array only: a .slice() copy does not carry it.)
 function covenBind(shards) {
+  if (!shards.length) throw new Error("no shards given");
+  for (const s of shards) { if (s.header == null) throw new Error("not a shard: it has no header word"); checkHeader(s.header); }
   const ks = new Set(shards.map(s => (s.header >> 4) & 15));
   if (ks.size !== 1) throw new Error("shards come from covens with different thresholds");
+  if (shards.some(s => s.y.length !== shards[0].y.length)) throw new Error("shards are of different lengths");
   const k = [...ks][0] + 1, xs = new Map();
-  for (const s of shards) { if (s.header >> 8 !== SEAL_VERSION) throw new Error("unknown seal version"); xs.set(s.header & 15, s.y); }
+  for (const s of shards) {
+    const x = s.header & 15, had = xs.get(x);
+    // the same shard given twice counts once; two different shards with one number cannot be from one coven
+    if (had && hex(had) !== hex(s.y)) throw new Error(`two different shards both say they are number ${x} — they are not from the same coven`);
+    if (!had) xs.set(x, s.y);
+  }
   if (xs.size < k) throw new Error(`this coven needs ${k} distinct shards, got ${xs.size}`);
-  const pts = [...xs.entries()].sort((a, b) => a[0] - b[0]);
-  const interp = ps => ps[0][1].map((_, i) => ps.reduce((acc, [xj, yj], j) => {
+  const pts = [...xs.entries()].sort((a, b) => a[0] - b[0]), base = pts.slice(0, k);
+  // the value at x0 of the polynomial through the first k shards: x0 = 0 is the secret
+  const at = x0 => Uint8Array.from(base[0][1], (_, i) => base.reduce((acc, [xj, yj], j) => {
     let num = 1, den = 1;
-    ps.forEach(([xm], m) => { if (m !== j) { num = gmul(num, xm); den = gmul(den, xj ^ xm); } });
+    base.forEach(([xm], m) => { if (m !== j) { num = gmul(num, x0 ^ xm); den = gmul(den, xj ^ xm); } });
     return acc ^ gmul(yj[i], gdiv(num, den));
   }, 0));
-  const secret = interp(pts.slice(0, k));
-  if (pts.length > k && hex(interp(pts.slice(-k))) !== hex(secret)) throw new Error("surplus shards disagree — they are not from the same coven");
+  for (const [x, y] of pts.slice(k)) {
+    const want = at(x), same = hex(want) === hex(y); want.fill(0);
+    if (!same) throw new Error("surplus shards disagree — they are not from the same coven");
+  }
+  const secret = at(0);
+  secret.unconfirmed = pts.length === k;
   return secret;
 }
 function gatherEntropy(n, incantation) {
   const raw = randomBytes(n);
   if (!incantation) return raw;
-  return sha512(cat(raw, new TextEncoder().encode("\0incantation\0" + incantation))).slice(0, n);
+  // Extra input is hashed into the browser's randomness; it can never weaken it.
+  const mix = cat(raw, new TextEncoder().encode("\0incantation\0" + incantation)), out = sha512(mix).slice(0, n);
+  raw.fill(0); mix.fill(0);
+  return out;
 }
 
 // Known-answer tests. Vectors are shared with dmnemonic.py and SPEC.md; the
@@ -253,17 +293,32 @@ function selfTest() {
       ok("demonic", encode(seed, GRIMOIRE).join(" ") === v.demonic);
       ok("decode", hex(decode(v.demonic).payload) === v.seed);
     }
-    // hellfire: the same list and the same phrases as the Python tool writes (put in at build time)
-    ok("hellfire list", new Set(HELLFIRE_WORDS).size === 4096 && HELL_VECTORS.words === 4096 && HELLFIRE_WORDS[0] === HELL_VECTORS.first && HELLFIRE_WORDS[4095] === HELL_VECTORS.last
+    // hellfire: fixed phrases from vectors.json, the same literals dmnemonic.py checks. A change to the 12-bit
+    // packing made alike on both sides still fails here, because these were written down, not computed.
+    const hf = VECTORS.hellfire;
+    ok("hellfire list", new Set(HELLFIRE_WORDS).size === 4096 && hf.words === 4096 && HELLFIRE_WORDS[0] === hf.first && HELLFIRE_WORDS[4095] === hf.last
       && !HELLFIRE_WORDS.some(w => ALGORAND.lookup(w) !== undefined || GRIMOIRE.lookup(w) !== undefined));
     VECTORS.accounts.forEach((v, i) => {
-      ok("hellfire", encode(unhex(v.seed), HELLFIRE).join(" ") === HELL_VECTORS.phrases[i]);
-      const back = decode(HELL_VECTORS.phrases[i]); ok("hellfire decode", hex(back.payload) === v.seed && back.lex === HELLFIRE && back.header === null);
+      ok("hellfire", encode(unhex(v.seed), HELLFIRE).join(" ") === hf.phrases[i]);
+      const back = decode(hf.phrases[i]); ok("hellfire decode", hex(back.payload) === v.seed && back.lex === HELLFIRE && back.header === null && back.legacy === false);
     });
-    { const sh = decode(HELL_VECTORS.shard); ok("hellfire shard", sh.header === 0x23 && hex(sh.payload) === VECTORS.accounts[0].seed && encode(sh.payload, HELLFIRE, 0x23).join(" ") === HELL_VECTORS.shard); }
+    { const sh = decode(hf.shard.phrase); ok("hellfire shard", sh.header === hf.shard.header && hex(sh.payload) === hf.shard.payload && sh.legacy === false && encode(sh.payload, HELLFIRE, sh.header).join(" ") === hf.shard.phrase); }
+    { const o = decode(hf.old22); ok("hellfire old 22-word form", hex(o.payload) === VECTORS.accounts[0].seed && o.header === null && o.legacy === true && o.lex === HELLFIRE); }
+    { const o = decode(hf.old23); ok("hellfire old 23-word shard", hex(o.payload) === hf.shard.payload && o.header === hf.shard.header && o.legacy === true); }
+    ok("numbered layout", hex(decode(hf.phrases[0].split(" ").map((w, i) => `${i + 1}. ${w}`).join("\n")).payload) === VECTORS.accounts[0].seed);
+    const refuses = f => { try { f(); return false; } catch (e) { return true; } };
     const c = VECTORS.coven, shards = covenSplit(unhex(c.seed), c.k, c.n, c.coeffs.map(unhex));
     ok("coven split", shards.every((s, i) => encode(s.y, GRIMOIRE, s.header).join(" ") === c.shards[i]));
-    ok("coven bind", hex(covenBind(c.shards.slice(-c.k).map(t => { const d = decode(t); return { header: d.header, y: d.payload }; }))) === c.seed);
+    const read = t => { const d = decode(t); return { header: d.header, y: d.payload }; };
+    const exact = covenBind(c.shards.slice(-c.k).map(read)), all = covenBind(c.shards.map(read));
+    ok("coven bind", hex(exact) === c.seed && exact.unconfirmed === true && hex(all) === c.seed && all.unconfirmed === false);
+    // what a bind must refuse: a shard numbered 0, an unknown version, two different shards with one number,
+    // and a surplus shard that is not on the same curve
+    const s1 = read(c.shards[0]), s2 = read(c.shards[1]), s3 = read(c.shards[2]), other = { header: s3.header, y: s3.y.map(b => b ^ 1) };
+    ok("coven refuses", refuses(() => covenBind([s1, s2, { header: 0x120, y: s3.y }])) && refuses(() => covenBind([s1, s2, { header: 0x223, y: s3.y }]))
+      && refuses(() => covenBind([s1, s2, s3, other])) && refuses(() => covenBind([s1, s2, other, read(c.shards[3])]))
+      && refuses(() => covenBind([s1, s1, s2])) && refuses(() => covenBind([])) && refuses(() => covenSplit(unhex(c.seed), 2.9, 3))
+      && refuses(() => decode(encode(s3.y, GRIMOIRE, 0x120).join(" "))) && refuses(() => decode(encode(s3.y, HELLFIRE, 3000).join(" "))));
     const q = VECTORS.quantum;
     ok("PQ phrase", hex(decode(q.demonic).payload) === q.entropy && encode(unhex(q.entropy), ALGORAND).join(" ") === q.dmnemonic);
     ok("PQ Falcon seed", hex(pqFalconSeed(unhex(q.entropy))) === q.falcon_seed);

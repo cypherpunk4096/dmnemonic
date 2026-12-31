@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dmnemonic · the decentralized mnemonic daemon</title>
+<meta name="description" content="dmnemonic turns an Algorand key into words you can keep, split among people you trust, and seal into a wallet file. One page, no server, works with the network off. Post-quantum Falcon-1024 phrases included.">
+<link rel="canonical" href="https://deltaverse.pythai.net/dmnemonic">
+<meta name="theme-color" content="#08070d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dmnemonic">
+<meta property="og:title" content="dmnemonic · the decentralized mnemonic daemon">
+<meta property="og:description" content="Keys as words. Split them, seal them, open them with the network off. One page, no server.">
+<meta property="og:url" content="https://deltaverse.pythai.net/dmnemonic">
+<meta property="og:image" content="https://dmnemonic.pythai.net/share.jpg">
+<meta property="og:image:alt" content="dmnemonic, the decentralized mnemonic daemon: your keys, your identity, forever">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="dmnemonic · the decentralized mnemonic daemon">
+<meta name="twitter:description" content="Keys as words. Split them, seal them, open them with the network off.">
+<meta name="twitter:image" content="https://dmnemonic.pythai.net/share.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dmnemonic","applicationCategory":"SecurityApplication","operatingSystem":"Any browser, or Python 3","url":"https://dmnemonic.pythai.net/dmnemonic","codeRepository":"https://github.com/cypherpunk4096/dmnemonic","license":"https://github.com/cypherpunk4096/dmnemonic/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Turns an Algorand key into words, splits it into shards, and seals it into a password-protected wallet file. Runs in one page with the network off."}</script>
+<noscript><meta http-equiv="refresh" content="3;url=https://dmnemonic.pythai.net/dmnemonic"></noscript>
+<style>
+:root{--bg:#08070d;--fg:#ecebf5;--dim:#a9a4c4;--acc:#c58cff;--hi:#6fe7f0;--edge:#5b3f8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background-image:linear-gradient(rgba(197,140,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(197,140,255,.045) 1px,transparent 1px);background-size:40px 40px}
+main{max-width:1000px;margin:0 auto;padding:34px 21px 55px}
+h1{font-weight:400;letter-spacing:.24em;font-size:21px;margin:0 0 8px}h1 span{color:var(--hi)}
+p{margin:8px 0;color:var(--dim)}p.lede{color:var(--fg);max-width:62ch}
+.go{border:3px double var(--edge);border-radius:4px;padding:13px 21px;margin:21px 0;background:rgba(24,20,40,.66);display:flex;flex-wrap:wrap;gap:13px;align-items:center}
+.go p{margin:0;flex:1 1 240px;color:var(--fg)}
+a.btn,button{font:inherit;min-height:44px;padding:0 21px;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+a.btn{background:var(--acc);color:#0b0a14;border:1px solid var(--acc);font-weight:600}
+button{background:transparent;color:var(--fg);border:1px solid var(--edge)}
+a.btn:focus-visible,button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:13px;margin:21px 0}
+.pics img{width:100%;height:auto;display:block;border:1px solid var(--edge);border-radius:4px}
+ul{padding-left:1.2em;color:var(--dim)}li{margin:5px 0}li b{color:var(--fg);font-weight:600}
+a{color:var(--hi);overflow-wrap:anywhere}
+footer{margin-top:34px;font-size:13px;color:var(--dim);border-top:1px solid #2e2748;padding-top:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>DMNEMONIC <span>⟁</span></h1>
+  <p class="lede">The decentralized mnemonic daemon. It turns a key into words you can keep, splits it among people you trust, and seals it into a wallet file that opens with the network off.</p>
+  <div class="go" role="region" aria-label="Entering the dapp">
+    <p id="count" role="status" aria-live="polite">Opening the dapp in 3 seconds.</p>
+    <a class="btn" id="enter" href="https://dmnemonic.pythai.net/dmnemonic">Enter now</a>
+    <button type="button" id="stay">Stay here</button>
+  </div>
+  <div class="pics">
+    <img src="https://dmnemonic.pythai.net/dmnemonic-1.webp" width="960" height="540" alt="dmnemonic, the decentralized mnemonic daemon: generate forever, store securely, distribute decentralized, recover anywhere">
+    <img src="https://dmnemonic.pythai.net/dmnemonic-2.webp" width="960" height="540" loading="lazy" alt="dmnemonic, the decentralized mnemonic daemon: your keys, your identity, forever">
+    <img src="https://dmnemonic.pythai.net/dmnemonic-3.webp" width="960" height="540" loading="lazy" alt="dmnemonic, the decentralized mnemonic daemon, in green">
+  </div>
+  <ul>
+    <li><b>One page, no server.</b> Save it and open it from a disk with the network off. Its policy lets it call nothing.</li>
+    <li><b>One key, three tongues.</b> The standard 25 words every Algorand wallet reads, a demonic phrase, and a hellfire phrase. Each translates back to the same key.</li>
+    <li><b>Split a key.</b> Any chosen number of shards rebuilds it; fewer tell nothing.</li>
+    <li><b>A wallet file.</b> Named by its public address, sealed with your password (PBKDF2-SHA-512, AES-256-GCM), written to your own disk.</li>
+    <li><b>Quantum aware.</b> It makes ordinary ed25519 accounts, which are classical, and Algorand’s post-quantum Falcon-1024 accounts, and says which is which.</li>
+    <li><b>Self-tested, no outside audit.</b> Every build checks itself against fixed answers before it will make or read a key.</li>
+  </ul>
+  <footer>Source and tests: <a href="https://github.com/cypherpunk4096/dmnemonic">github.com/cypherpunk4096/dmnemonic</a> · measured against the <a href="https://github.com/cypherpunk4096/standard">cypherpunk4096</a> standard · <a href="https://cypherpunk.pythai.net/">quantum aware verifiable proof</a></footer>
+</main>
+<script>
+(function () {
+  var n = 3, out = document.getElementById('count'), to = document.getElementById('enter').href;
+  var t = setInterval(function () {
+    n--; if (n <= 0) { clearInterval(t); location.href = to; return; }
+    out.textContent = 'Opening the dapp in ' + n + (n === 1 ? ' second.' : ' seconds.');
+  }, 1000);
+  document.getElementById('stay').addEventListener('click', function () { clearInterval(t); out.textContent = 'Staying here. Enter when you are ready.'; this.hidden = true; });
+})();
+</script>
+</body>
+</html>
