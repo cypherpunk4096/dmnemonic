@@ -68,13 +68,13 @@ Choose the reading **before** you summon, because it decides how the phrase may 
 
 | you want | page | CLI |
 |---|---|---|
-| an ordinary Algorand account (Pera, Defly, goal) | Summon · Account | `./dmnemonic.py summon --gloss` |
-| a post-quantum Falcon-1024 account | Summon · Quantum | `./dmnemonic.py summon --quantum --gloss` |
+| an ordinary Algorand account (Pera, Defly, goal) | Make a new key | `./dmnemonic.py summon --gloss` |
+| a post-quantum Falcon-1024 account | Make a new key · More choices · Quantum-resistant | `./dmnemonic.py summon --quantum --gloss` |
 
 An **incantation** is optional. Any text you type is hashed into the system randomness. It can add
 entropy but never replace it, so a memorable phrase is safe to add and useless on its own.
 
-The page shows dots in place of the words. When nobody can see your screen, press and hold **Hold to reveal** for about a second. The words stay visible for the time you chose (15, 30 or 60 seconds), then hide again. To copy one word at a time, press and hold just that word: it shows only while your finger or mouse button is down. Switching to another tab or minimising the window blurs everything at once. A window that stays visible behind or beside another one may not blur until the countdown ends, so tap **Hold to reveal** again to hide the words before you turn away.
+The page shows dots in place of the words. When nobody can see your screen, press and hold **Press and hold to reveal** for about a second. The words stay visible for the time you chose (one minute unless you change it under How it works), then hide again. To copy one word at a time, press and hold just that word: it shows only while your finger or mouse button is down. Switching to another tab or minimising the window blurs everything at once. A window that stays visible behind or beside another one may not blur until the countdown ends, so tap **Press and hold to reveal** again to hide the words before you turn away.
 
 For this ceremony, write the words by hand. Do not use **Copy**: the page can clear the clipboard only when the browser lets it, and says so when it cannot.
 
@@ -94,7 +94,7 @@ go into an ordinary wallet ([QUANTUM.md §1.4](QUANTUM.md#14-the-one-rule-never-
 
 ## 6. Seal
 
-On the page, hide the words and complete the **Seal** step: it asks for three randomly chosen words,
+On the page, hide the words and choose **I wrote them down** and complete the **Check** step: it asks for three randomly chosen words,
 which you type from your paper copy. With the CLI, run `reveal` on your written copy:
 
 ```sh
@@ -127,13 +127,13 @@ coven of *n* keepers, any *k* of whom can restore the key, removes it.
 
 ## 8. Banish
 
-Turn **Shred** on (it is off by default), then choose **Banish all**. Banish fills the key bytes the page holds
+Turn **Shred** on under How it works (it is off by default), then choose **Clear page**, or **Finish and clear the page** at the last step. It fills the key bytes the page holds
 with zeros and clears every field, and it runs on its own after 5 idle minutes. With Shred on, the page first
 overwrites the key buffers and the input boxes, using your own processor. Neither can reach strings the browser
 has already copied internally, such as the text that was on screen. So close the browser as well. If you booted
 a live system, shut it down: powering off is what clears memory.
 
-If you used **Copy** at any point, copy something harmless now. The idle Banish cannot clear the clipboard.
+If you used **Copy** at any point, copy something harmless now. The idle clear cannot clear the clipboard.
 
 Never photograph the phrase, type it into a connected device, or store it in a password manager
 that syncs.

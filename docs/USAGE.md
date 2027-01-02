@@ -183,22 +183,27 @@ the phrase, are in [HELLFIRE.md](HELLFIRE.md).
 
 ## The web page
 
-Open `dmnemonic.html` from disk. It loads nothing from any host and uses no library. Six tabs:
+Open `dmnemonic.html` from disk. It loads nothing from any host and uses no library. The start screen asks what you
+would like to do, and each task has a screen of its own. The browser's Back button works.
 
-| tab | what it does |
+| task | what it does |
 |---|---|
-| **Summon** | Choose *Account* (ed25519) or *Quantum* (Falcon-1024), optionally add an incantation, and choose **Summon**. Shows the sigil, the address or seed id, the wallet words, the same key in the chosen tongue, and the **Seal** check, which takes words of any tongue. |
-| **Address & translate** | Paste a phrase or shard in any tongue. Shows its identity and the tongues. Tick *post-quantum master phrase* to read it as PQ. |
-| **Coven** | Split a phrase into k-of-n shards in any tongue, or paste shards (one per line) to bind them. With exactly *k* shards the page marks the result **unconfirmed**: compare the address with the one recorded at the split. |
-| **Lore** | How mnemonics are made, the tongues, quantum mode, and the safeguards. |
-| **Words** | Browse and search every word of hellfire, luv or demonic. Luv and demonic words are shown with the wallet word they stand for; hellfire words do not pair one to one. |
+| **Make a new key** | Four steps: **Make**, **Write** the words on paper, **Check** three of them in words of any tongue, **Done** with the address. *More choices* holds the quantum-resistant kind (Falcon-1024) and the incantation. |
+| **Open a key from its words** | Takes a phrase or one piece of a split key, in any tongue. Shows the address and the same key in every tongue. |
+| **Open a wallet file** | Opens a saved file with its password. To make one, choose **Save an encrypted copy on this computer** under any open key. |
+| **Split a key among people you trust** | The coven: *n* pieces (shards), any *k* of which bring the key back. |
+| **Put a split key back together** | One piece on each line. With exactly *k* pieces the page says it could not check that they belong together: compare the address with the one written down at the split. |
+| **Use a phrase from memory** | The [brain wallet](BRAIN.md). |
+| **How it works** | The state of the page, the settings (how long words show, Shred), how mnemonics are made and the safeguards. |
+| **Word lists** | Every word of hellfire, luv or demonic. Hellfire words do not pair one to one with wallet words. |
 
-Controls on every tab. The reveal, Banish and Shred controls appear once there is a key or a typed secret on the page:
+**Clear page** appears at the top once there is a key or a typed secret on the page. Leaving a task does not clear a key:
+the start screen then offers the way back to it.
 
-- **Hold to reveal**: words are hidden by default, and a hidden word is not in the page at all: dots stand in its place. Press and hold any reveal button (or hold Space or Enter on it) for about a second. A countdown runs for 15, 30 or 60 s, then they hide again. Tap the button during the countdown to hide them at once.
+- **Press and hold to reveal**: words are hidden by default, and a hidden word is not in the page at all: dots stand in its place. Press and hold any reveal button (or hold Space or Enter on it) for about a second. A countdown runs for one minute (30 seconds or 2 minutes under How it works), then they hide again. Tap the button during the countdown to hide them at once.
 - **Peek**: press and hold a single word or shard to see just that one while you hold it.
-- Everything hides again at once when you change tab, minimise the window, or give another window the focus.
-- **Banish all**: fills the key bytes with zeros and clears the page. It also runs after 5 idle minutes.
+- Everything hides again at once when you change screen or tab, minimise the window, or give another window the focus.
+- **Clear page**: fills the key bytes with zeros and clears the page. It also runs after 5 idle minutes.
 - **Shred**: a switch, off by default. When it is on, the page overwrites key buffers and the input boxes before it clears them, using your own processor (nothing is sent anywhere). Limit: a browser cannot overwrite strings it has already copied internally, such as text that was typed, shown or copied, so some of it can stay in memory until the browser is closed. Shred makes less of it stay; it does not make none.
 - **Copy** buttons put text on the clipboard. The page tries to clear it 30 seconds later, and clears it only when the browser lets it: the page must still be focused, and Firefox and Safari also want a recent click or key press. When it cannot clear the clipboard the page says so; copy something else to push the phrase out. The idle Banish cannot clear the clipboard. A clipboard manager keeps its own history whatever the page does.
 - **Theme**: eight themes. **hellfire** is the default; **luv**, **brain**, **cypherpunk**, **algofi**, **terminal**, **paper** and **ice** are the others. The theme also picks the tongue shown first: hellfire and luv show their own words, brain shows luv and opens the [brain wallet](BRAIN.md), the rest show demonic. A theme changes nothing about the key.
@@ -252,8 +257,8 @@ The page is laid out for phones from 360 px wide:
 
 - tap targets are at least 44 px tall;
 - inputs use 16 px text, so iOS does not zoom in on focus;
-- the section tabs scroll sideways and stick to the top;
-- **Hold to reveal**, the timer and **Banish all** sit in a bottom bar that clears the home indicator;
+- the top bar, with **Clear page** and the theme, stays in view;
+- the main button of each step is as wide as the screen;
 - words show in two columns.
 
 ## Tests

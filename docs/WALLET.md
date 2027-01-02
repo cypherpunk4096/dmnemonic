@@ -121,7 +121,7 @@ master file as an ordinary account, or lower the round count of a file that exis
 - **A machine that is already compromised.** Software that can read your keystrokes, your screen or the page's
   memory gets the password or the key at the moment you type or open it. The seal protects the file at rest,
   nothing more.
-- **Leftovers in memory.** The page fills its key buffers with zeros on Banish, and with **Shred** on it
+- **Leftovers in memory.** The page fills its key buffers with zeros on **Clear page**, and with **Shred** on it
   overwrites buffers and input boxes first. A browser cannot overwrite strings it has already copied internally,
   and the password you typed was such a string. The Python tool cannot wipe Python strings either. Close the
   browser or the terminal when you are done; on a live system, shut down.

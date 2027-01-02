@@ -69,7 +69,7 @@ needs 5).
 
 | | Python CLI | browser page |
 |---|---|---|
-| make the 25-word PQ master phrase in both tongues | `summon --quantum` | Summon → Quantum · Falcon-1024 |
+| make the 25-word PQ master phrase in both tongues | `summon --quantum` | Make a new key → More choices → Quantum-resistant |
 | translate, reveal, shard, bind | yes, with `--pq` | yes, with the post-quantum checkbox |
 | Falcon seed and seed id | yes | yes |
 | PQ **address** | yes, through `tools/pqaddr` | no: points to `tools/pqaddr` or `algokey` |

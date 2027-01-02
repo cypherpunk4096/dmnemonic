@@ -6,133 +6,160 @@
   WITHOUT ANY WARRANTY; see LICENSE-GPL-3.0. Client-side component.
 -->
 <title>dmnemonic Creator</title>
-<style>:root{--bg:#170806;--panel:#24100b;--well:#0f0504;--line:#4f2517;--edge:#b0603c;--ink:#ffeee0;--muted:#dcb29b;--fill:#ffb02e;--on:#1c0a00;--bad:#ff9d8c;--acc:#ffc45c;--ok:#8fd6ff;--pb:1px solid #6b2f1c;--r:0px; --rule:linear-gradient(90deg,#ffe08a,#ffb02e 12%,#e2491b 45%,#6b2f1c 80%);--glow:radial-gradient(70% 330px at 30% -60px,rgba(226,73,27,.3),transparent); --head:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif;--body:var(--head);--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;color-scheme:dark} [data-theme=luv]{--bg:#0b0712;--panel:#150d22;--well:#0b0614;--line:#33244f;--edge:#8f6fc0;--ink:#f7f2f9;--muted:#c3b3d2;--fill:#e3b25f;--on:#1a0f05;--bad:#ff8fae;--acc:#f5d689;--ok:#3ff0b0;--pb:1px solid #33244f;--r:14px; --rule:linear-gradient(90deg,#ff006e,#8338ec 40%,#e3b25f 75%,transparent);--glow:radial-gradient(60% 350px at 75% -80px,rgba(255,0,110,.24),transparent),radial-gradient(60% 350px at 15% -80px,rgba(131,56,236,.3),transparent); --head:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} [data-theme=brain]{--bg:#121417;--panel:#1c1f24;--well:#0c0e10;--line:#363b43;--edge:#8b7f8a;--ink:#f6eef0;--muted:#bdb4ba;--fill:#f4a6b4;--on:#2a0d14;--bad:#ffa08a;--acc:#ffc2cb;--ok:#8be0e6;--pb:1px solid #4a434b;--r:10px; --rule:linear-gradient(90deg,#f4a6b4,#8b5f6c 45%,#8be0e6 80%,transparent);--glow:radial-gradient(50% 320px at 35% -70px,rgba(244,166,180,.2),transparent),radial-gradient(40% 300px at 80% -90px,rgba(139,224,230,.14),transparent);--head:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} [data-theme=cypherpunk]{--bg:#08070d;--panel:#14111f;--well:#0c0a14;--line:#2e2748;--edge:#8068b4;--ink:#ecebf5;--muted:#a9a4c4;--fill:#c58cff;--on:#08070d;--bad:#f09aa6;--acc:#c58cff;--ok:#6fe7f0;--pb:3px double #5b3f8a;--r:3px;--rule:linear-gradient(#5b3f8a,#5b3f8a);--glow:none} [data-theme=algofi]{--bg:#101317;--panel:#191d23;--well:#0c0f13;--line:#2b313a;--edge:#75829a;--ink:#e8ebef;--muted:#a4acb8;--fill:#74a9ff;--on:#04101f;--bad:#f09aa6;--acc:#74a9ff;--ok:#6ee7a8;--pb:1px solid #465160;--r:8px;--rule:linear-gradient(#465160,#465160);--glow:none;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} @media(prefers-color-scheme:light){[data-theme=algofi]{--bg:#f2f4f6;--panel:#fff;--well:#eef1f5;--line:#d5d9df;--edge:#76808e;--ink:#171b21;--muted:#4d5562;--fill:#0b4fc4;--on:#fff;--bad:#a3212f;--acc:#0b4fc4;--ok:#116b33;--pb:1px solid #98a2af;color-scheme:light}} [data-theme=terminal]{--bg:#000;--panel:#010c04;--well:#000;--line:#0f4a22;--edge:#1f9d45;--ink:#33ff66;--muted:#22c55e;--fill:#33ff66;--on:#000;--bad:#ff8f8f;--acc:#b6ffc8;--ok:#ffd75e;--pb:1px solid #1f9d45;--rule:linear-gradient(#1f9d45,#1f9d45);--glow:none;--head:var(--mono)} [data-theme=paper]{--bg:#f3f5f8;--panel:#fff;--well:#eef0f5;--line:#cfd6e2;--edge:#6f7b90;--ink:#131a26;--muted:#566074;--fill:#3a2fb8;--on:#fff;--bad:#8f2f3c;--acc:#3a2fb8;--ok:#0b6a56;--pb:1px solid #8f9bb0;--r:3px;--rule:linear-gradient(#131a26,#131a26);--glow:none;color-scheme:light} [data-theme=ice]{--bg:#02050b;--panel:#08121e;--well:#01040a;--line:#133549;--edge:#2f89a8;--ink:#dff6ff;--muted:#93b7ca;--fill:#59e6ff;--on:#00131c;--bad:#ff62ad;--acc:#59e6ff;--ok:#7dffc8;--pb:1px solid #1c6f8c;--r:3px;--rule:linear-gradient(90deg,#59e6ff,#133549);--glow:none;--head:var(--mono)} *{box-sizing:border-box} html{-webkit-text-size-adjust:100%;scroll-padding-top:80px} body{margin:0;background:var(--glow) no-repeat var(--bg);color:var(--ink);font:17px/1.55 var(--body)} .wrap{max-width:1160px;margin:0 auto;padding:24px 24px 72px} header{display:flex;gap:16px 40px;align-items:center;margin-bottom:20px} .head{flex:1 1 0;min-width:0;position:relative} h1{display:flex;align-items:center;gap:.3em;font:600 clamp(30px,3.7vw,46px)/1.1 var(--head);letter-spacing:-.01em;margin:0} [data-theme=luv] :is(h1,h2,h3,dt){font-weight:500} h1 svg{width:.9em;height:.9em;flex:none;fill:none;stroke:var(--fill);stroke-width:4;stroke-linejoin:round} h1 .mind{display:none}h1 .heart{display:none;fill:#ff006e;stroke:none} [data-theme=luv] h1 .heart,[data-theme=brain] h1 .mind{display:block}:is([data-theme=luv],[data-theme=brain]) h1 .star{display:none} .lede{font-size:20px;line-height:1.4;margin:8px 0 12px} .status{display:flex;flex-wrap:wrap;gap:2px 18px} .chip{font-size:14px;color:var(--muted)} .chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px} .chip.is-good{color:var(--ok)} .chip.is-bad{color:var(--bad)} .chip.is-warn{color:var(--acc)} #st-why{font-size:14px;color:var(--muted);margin:6px 0 0} .pick{position:absolute;right:0;top:0;z-index:9} #tb::after{content:"";display:inline-block;margin-left:9px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle} .pick ul{position:absolute;top:100%;right:0;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--edge);border-radius:var(--r)} .pick li .btn{width:100%;border:0;text-align:left} .pick [aria-pressed=true]::after{content:" ✓"} .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;background:var(--bg);margin-bottom:20px;padding-bottom:2px} .bar::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--rule)} nav{display:flex;gap:28px} nav button{font:17px var(--body);background:none;color:var(--muted);border:0;border-bottom:4px solid transparent;padding:10px 0 8px;cursor:pointer;white-space:nowrap} nav button:hover{color:var(--ink)} nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--fill)} :focus-visible{outline:2px solid var(--acc);outline-offset:2px} nav :focus-visible{outline-offset:-3px} .js section{display:none}.js section.on{display:block} html:not(.js) :is(.bar,.pick,.tseg){display:none} .panel{background:var(--panel);border:var(--pb);padding:22px 24px;border-radius:var(--r);margin-bottom:16px;min-width:0} h2{font:600 24px/1.2 var(--head);margin:0 0 8px;text-wrap:balance} h3,.k{font:600 18px/1.3 var(--head);margin:24px 0 6px} .k{font:15px var(--body);color:var(--muted);margin:0} p{max-width:70ch;text-wrap:pretty} .panel>:last-child{margin-bottom:0} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .row h2{margin:0} label{color:var(--muted);font-size:15px} input,textarea,select{font:16px var(--mono);background:var(--well);color:var(--ink);border:1px solid var(--edge);border-radius:min(var(--r),8px);padding:8px 10px;max-width:100%} ::placeholder{color:var(--muted);opacity:1} textarea{width:100%;min-height:110px;resize:vertical} textarea+.row{margin-top:10px} input[type=number]{width:70px} input[type=text]{flex:1 1 220px;min-width:0} .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px} .ck input{width:20px;height:20px;flex:none;accent-color:var(--fill)} .btn{font:600 17px var(--body);color:var(--on);background:var(--fill);border:0;padding:10px 24px;border-radius:min(var(--r),22px);cursor:pointer} [data-theme=luv] .btn{border-radius:22px} .btn.ghost{background:none;color:var(--ink);border:1px solid var(--edge);font-weight:400} .btn.sm{font-size:15px;padding:6px 14px} .btn:disabled{opacity:.4;cursor:not-allowed} .seg{display:inline-flex;border:1px solid var(--edge);border-radius:min(var(--r),22px);overflow:hidden} .seg button{font:16px var(--body);background:none;color:var(--muted);border:0;padding:8px 14px;cursor:pointer} .seg button[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:600} .seg button:focus-visible{outline-offset:-3px} .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 40px;margin:28px 0 0;padding:0;list-style:none;counter-reset:s} .steps li{counter-increment:s;color:var(--muted);font-size:16px} .steps b{display:block;font:600 20px/1.3 var(--head);color:var(--ink)} .steps b::before{content:counter(s) ". ";color:var(--acc)} .show{margin-top:30px} .show dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px 24px;margin:14px 0 0} .show dt{font:600 clamp(21px,2.5vw,31px)/1.15 var(--head);color:var(--acc)} .show dd{margin:3px 0 0;color:var(--muted);font-size:15px;max-width:24ch} [data-tongue=demonic] .t:not(.demonic),[data-tongue=luv] .t:not(.luv),[data-tongue=hellfire] .t:not(.hellfire){display:none} .who{display:flex;gap:24px;align-items:center} .who>div:last-child{flex:1 1 0;min-width:0} .addr{flex:1 1 300px;font:600 clamp(15px,2vw,20px)/1.4 var(--mono);overflow-wrap:anywhere;color:var(--acc)} .twin{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px} .twin.even{grid-template-columns:repeat(2,minmax(0,1fr))} .twin .panel{position:relative} .twin .copy{position:absolute;right:24px;top:20px} .twin .hint{font-size:15px;margin:12px 0 0} .twin .row{min-height:44px;margin-bottom:8px} ol.words{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:0 14px;counter-reset:w} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))} ol.words li{counter-increment:w;font:16px/1.35 var(--mono);border-bottom:1px solid var(--line);padding:7px 0 7px 28px;position:relative;min-width:0;overflow-wrap:anywhere} ol.words li::before{content:counter(w);position:absolute;left:0;color:var(--muted);font-size:13px;top:9px} ol.words li small{display:block;font:14px/1.3 var(--body);color:var(--muted)} ol.words li.chk{border-bottom:3px solid var(--acc)} .t ol.words li{color:var(--ok)} .veiled :is(textarea,#incant):not(:focus,:placeholder-shown){-webkit-text-security:disc;color:transparent;text-shadow:none;background:repeating-linear-gradient(-45deg,var(--well) 0 8px,var(--line) 8px 10px)} .veiled :is(ol.words li,.shard-text){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer} .w{pointer-events:none} .veiled :is(ol.words li,.shard-text):not(.peek) .w{opacity:.55} [hidden]{display:none!important} .brainbox{display:grid;gap:8px;margin-top:13px}.brainbox textarea{min-height:76px}.brain .steps{display:none}.brainbox label{display:grid;gap:3px;font-size:16px} .stir{position:relative;display:grid;place-items:center;min-height:76px;margin-top:13px;padding:8px 13px;border:1px dashed var(--edge2,var(--line));background:var(--well);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;overflow:hidden} .stir i{position:absolute;inset:0;background:var(--fill);opacity:.28;transform:scaleX(var(--p,0));transform-origin:0 0} .stir span{position:relative} .gate{display:flex;align-items:center;gap:12px 24px;grid-column:1/-1;border-color:var(--fill)} .gate .hold{flex:0 0 auto;font-size:20px;font-weight:600;min-height:60px;min-width:310px;border:2px solid var(--fill)} .gate p{margin:0;color:var(--muted);font-size:16px} #out,#rout,#sout,#bout,#oout{scroll-margin-top:-12px} @media print{ol.words,.shard-text,textarea,input,.sigil{display:none!important}} .hint{color:var(--muted);font-size:16px} .err{color:var(--bad);font-weight:600} .ok{color:var(--ok);font-weight:600} .shard{font:15px var(--mono);background:var(--well);border:1px solid var(--line);padding:10px 14px;margin:8px 0;overflow-wrap:anywhere;border-radius:min(var(--r),8px)} .shard b{font-family:var(--body);color:var(--acc)} .sigil svg{width:84px;height:84px;display:block} .who{margin:-8px 0} .bits{font:14px var(--mono);overflow-x:auto;background:var(--well);padding:12px;border:1px solid var(--line);white-space:pre} table{border-collapse:collapse;width:100%;font-size:16px} td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left} th{position:sticky;top:0;background:var(--panel)} td.m{font-family:var(--mono);font-size:15px;color:var(--ok)} td.n,td.m+td+td{color:var(--muted)} .lex{max-height:60vh;overflow:auto;margin-top:12px} .warn{border-left:3px solid var(--fill);padding:8px 12px;background:color-mix(in srgb,var(--fill) 8%,transparent);margin:12px 0} .quiz{align-items:end;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0} #seal .quiz{grid-template-columns:repeat(3,minmax(0,1fr))} .quiz label{display:grid;gap:4px} .quiz input{width:100%} .toolbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0} .busy .toolbar{display:flex} .toolbar .btn{font-size:16px;padding-inline:14px} footer{color:var(--muted);font-size:14px;margin-top:40px} .copy{margin-left:auto} button,.btn,select,input:not([type=checkbox]){min-height:44px;touch-action:manipulation} .hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} .hold .fill{position:absolute;inset:0;background:color-mix(in srgb,var(--fill) 30%,transparent);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none} .hold .lbl{position:relative;font-variant-numeric:tabular-nums} .hold.on{border-color:var(--acc)} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} a{color:var(--acc)}a,code{overflow-wrap:anywhere} footer p{margin:6px 0;max-width:none} @media(max-width:900px){.twin{grid-template-columns:minmax(0,1fr)}.show dl{grid-template-columns:1fr 1fr}} @media(max-width:720px){ html{scroll-padding:70px 0 100px} .wrap{padding:16px 16px 40px} .busy .wrap{padding-bottom:150px} header{display:grid;grid-template-columns:minmax(0,1fr);gap:16px} h1{font-size:25px;min-height:44px}h1 svg{width:0;margin-right:-.3em} .twin .copy{right:16px;top:14px} .twin.even{grid-template-columns:minmax(0,1fr)} .lede{font-size:18px} .bar{display:contents} nav{position:sticky;top:0;z-index:5;background:var(--bg);overflow-x:auto;margin:0 -16px 16px;padding:env(safe-area-inset-top,0px) 16px 0;gap:24px;scrollbar-width:none;border-bottom:2px solid var(--line)} nav::-webkit-scrollbar{display:none} nav button{flex:0 0 auto} .toolbar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--edge)} .toolbar .hold{flex:1 1 100%} .toolbar>:not(.hold,.sr){flex:1 1 auto} .seg{display:flex;width:100%}.seg button{flex:1 1 0;padding-inline:6px} #go,#rgo,#sgo,#bgo,#ogo{flex:1 1 100%} .panel{padding:16px} .steps{grid-template-columns:1fr;gap:14px} .gate{display:grid;justify-content:stretch}.gate .hold{min-width:0} ol.words{grid-template-columns:repeat(2,minmax(0,1fr))} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .t ol.words li{font-size:15px} .sigil svg{width:76px;height:76px}.who{gap:14px;align-items:flex-start} } @media(prefers-reduced-motion:reduce){*{transition:none!important}} </style>
+<style>:root{--bg:#170806;--panel:#24100b;--well:#0f0504;--line:#4f2517;--edge:#b0603c;--ink:#ffeee0;--muted:#dcb29b;--fill:#ffb02e;--on:#1c0a00;--bad:#ff9d8c;--acc:#ffc45c;--ok:#8fd6ff;--pb:1px solid #6b2f1c;--r:0px; --rule:linear-gradient(90deg,#ffe08a,#ffb02e 12%,#e2491b 45%,#6b2f1c 80%);--glow:radial-gradient(70% 330px at 30% -60px,rgba(226,73,27,.3),transparent); --head:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif;--body:var(--head);--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;color-scheme:dark} [data-theme=luv]{--bg:#0b0712;--panel:#150d22;--well:#0b0614;--line:#33244f;--edge:#8f6fc0;--ink:#f7f2f9;--muted:#c3b3d2;--fill:#e3b25f;--on:#1a0f05;--bad:#ff8fae;--acc:#f5d689;--ok:#3ff0b0;--pb:1px solid #33244f;--r:14px; --rule:linear-gradient(90deg,#ff006e,#8338ec 40%,#e3b25f 75%,transparent);--glow:radial-gradient(60% 350px at 75% -80px,rgba(255,0,110,.24),transparent),radial-gradient(60% 350px at 15% -80px,rgba(131,56,236,.3),transparent); --head:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} [data-theme=brain]{--bg:#121417;--panel:#1c1f24;--well:#0c0e10;--line:#363b43;--edge:#8b7f8a;--ink:#f6eef0;--muted:#bdb4ba;--fill:#f4a6b4;--on:#2a0d14;--bad:#ffa08a;--acc:#ffc2cb;--ok:#8be0e6;--pb:1px solid #4a434b;--r:10px; --rule:linear-gradient(90deg,#f4a6b4,#8b5f6c 45%,#8be0e6 80%,transparent);--glow:radial-gradient(50% 320px at 35% -70px,rgba(244,166,180,.2),transparent),radial-gradient(40% 300px at 80% -90px,rgba(139,224,230,.14),transparent);--head:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} [data-theme=cypherpunk]{--bg:#08070d;--panel:#14111f;--well:#0c0a14;--line:#2e2748;--edge:#8068b4;--ink:#ecebf5;--muted:#a9a4c4;--fill:#c58cff;--on:#08070d;--bad:#f09aa6;--acc:#c58cff;--ok:#6fe7f0;--pb:3px double #5b3f8a;--r:3px;--rule:linear-gradient(#5b3f8a,#5b3f8a);--glow:none} [data-theme=algofi]{--bg:#101317;--panel:#191d23;--well:#0c0f13;--line:#2b313a;--edge:#75829a;--ink:#e8ebef;--muted:#a4acb8;--fill:#74a9ff;--on:#04101f;--bad:#f09aa6;--acc:#74a9ff;--ok:#6ee7a8;--pb:1px solid #465160;--r:8px;--rule:linear-gradient(#465160,#465160);--glow:none;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} @media(prefers-color-scheme:light){[data-theme=algofi]{--bg:#f2f4f6;--panel:#fff;--well:#eef1f5;--line:#d5d9df;--edge:#76808e;--ink:#171b21;--muted:#4d5562;--fill:#0b4fc4;--on:#fff;--bad:#a3212f;--acc:#0b4fc4;--ok:#116b33;--pb:1px solid #98a2af;color-scheme:light}} [data-theme=terminal]{--bg:#000;--panel:#010c04;--well:#000;--line:#0f4a22;--edge:#1f9d45;--ink:#33ff66;--muted:#22c55e;--fill:#33ff66;--on:#000;--bad:#ff8f8f;--acc:#b6ffc8;--ok:#ffd75e;--pb:1px solid #1f9d45;--rule:linear-gradient(#1f9d45,#1f9d45);--glow:none;--head:var(--mono)} [data-theme=paper]{--bg:#f3f5f8;--panel:#fff;--well:#eef0f5;--line:#cfd6e2;--edge:#6f7b90;--ink:#131a26;--muted:#566074;--fill:#3a2fb8;--on:#fff;--bad:#8f2f3c;--acc:#3a2fb8;--ok:#0b6a56;--pb:1px solid #8f9bb0;--r:3px;--rule:linear-gradient(#131a26,#131a26);--glow:none;color-scheme:light} [data-theme=ice]{--bg:#02050b;--panel:#08121e;--well:#01040a;--line:#133549;--edge:#2f89a8;--ink:#dff6ff;--muted:#93b7ca;--fill:#59e6ff;--on:#00131c;--bad:#ff62ad;--acc:#59e6ff;--ok:#7dffc8;--pb:1px solid #1c6f8c;--r:3px;--rule:linear-gradient(90deg,#59e6ff,#133549);--glow:none;--head:var(--mono)} *{box-sizing:border-box} html{-webkit-text-size-adjust:100%;scroll-padding-top:80px} body{margin:0;background:var(--glow) no-repeat var(--bg);color:var(--ink);font:17px/1.55 var(--body)} .wrap{max-width:1160px;margin:0 auto;padding:0 24px 72px} .top{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;background:var(--bg);margin-bottom:26px;padding:8px max(24px,50% - 556px) 10px} .top::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--rule)} .brand{display:flex;align-items:center;gap:.4em;font:600 22px var(--head);color:var(--ink);background:none;border:0;padding:0;margin-right:auto;cursor:pointer} #banish{display:none}.busy #banish{display:block} #home.on{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;align-items:start} h1{font:600 clamp(28px,3vw,38px)/1.12 var(--head);letter-spacing:-.01em;margin:14px 0 0;text-wrap:balance} .lede b{color:var(--acc);font-weight:600} .ttl{font-size:clamp(26px,2.7vw,34px);margin:0 0 6px}.ttl:focus{outline:0} .sub{font-size:19px;line-height:1.45;color:var(--muted);margin:0 0 18px} section:not(#home,#grimoire,#lore,.done,[data-step="2"]){max-width:860px}[data-step="2"] .prog{max-width:860px}[data-s="2"] .copy{display:none} .tasks .ttl{margin-bottom:14px} .tasks ul{list-style:none;margin:10px 0 0;padding:0} .tasks li{border-bottom:1px solid var(--line)} :is(.main,.tasks li button){display:block;width:100%;text-align:left;font:16px/1.4 var(--body);cursor:pointer;border:0} .main{background:var(--fill);color:var(--on);padding:18px 22px;border-radius:min(var(--r),16px)} .main b{display:block;font:600 25px/1.25 var(--head)} .tasks li button{background:none;color:var(--muted);padding:11px 30px 11px 4px;position:relative} .tasks li b{display:block;font:600 19px/1.3 var(--head);color:var(--ink)} .tasks li button::after{content:"";position:absolute;right:8px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid var(--acc);border-width:2px 2px 0 0;transform:rotate(45deg)} .tasks li button:hover{background:var(--panel)} .more{display:flex;gap:24px;margin:10px 0 0 4px} :is(.more button,.back){font:16px var(--body);color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px} .back{text-decoration:none;margin:-10px 0 6px} .prog{display:flex;gap:10px;list-style:none;margin:0 0 24px;padding:0;counter-reset:p} .prog li{flex:1 1 0;counter-increment:p;border-top:4px solid var(--line);padding-top:6px;color:var(--muted);font-size:15px} .prog li::before{content:counter(p) ". "} .prog .past{border-color:var(--fill)}.prog .here{border-color:var(--fill);color:var(--ink);font-weight:600} .js [data-s]{display:none} [data-step="1"] [data-s="1"],[data-step="2"] [data-s="2"],[data-step="3"] [data-s="3"],[data-step="4"] [data-s="4"]{display:block} .done .ask{display:none} .act{margin-top:20px}.btn.big{font-size:20px;min-height:56px;padding-inline:32px} .col{display:grid;gap:5px;font-size:17px;margin:12px 0} .say{font-size:19px;gap:8px;margin-top:14px} details{margin-top:20px}summary{cursor:pointer;color:var(--acc);font-size:16px;min-height:44px;display:flex;align-items:center}summary::before{content:"+";width:1.1em}[open]>summary::before{content:"−"} .link{background:none;border:0;color:var(--acc);font:16px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0} .brand svg{width:1.15em;height:1.15em;flex:none;fill:none;stroke:var(--fill);stroke-width:4;stroke-linejoin:round} .brand .mind{display:none}.brand .heart{display:none;fill:#ff006e;stroke:none} [data-theme=luv] .brand .heart,[data-theme=brain] .brand .mind{display:block}:is([data-theme=luv],[data-theme=brain]) .brand .star{display:none} .lede{font-size:20px;line-height:1.4;margin:8px 0 12px} .status{display:flex;flex-wrap:wrap;gap:2px 18px} .chip{font-size:14px;color:var(--muted)} .chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px} .chip.is-good{color:var(--ok)} .chip.is-bad{color:var(--bad)} .chip.is-warn{color:var(--acc)} #st-why{font-size:14px;color:var(--muted);margin:6px 0 0} .pick{position:relative} #tb::after{content:"";display:inline-block;margin-left:9px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle} .pick ul{position:absolute;top:100%;right:0;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--edge);border-radius:var(--r)} .pick li .btn{width:100%;border:0;text-align:left} .pick [aria-pressed=true]::after{content:" ✓"} :focus-visible{outline:2px solid var(--acc);outline-offset:2px} .js section{display:none}.js section.on{display:block} html:not(.js) :is(.top,.tasks,.tseg,.back,.ask,.prog,[data-s]){display:none} .panel{background:var(--panel);border:var(--pb);padding:22px 24px;border-radius:var(--r);margin-bottom:16px;min-width:0} h2{font:600 24px/1.2 var(--head);margin:0 0 8px;text-wrap:balance} h3,.k{font:600 18px/1.3 var(--head);margin:24px 0 6px} .k{font:15px var(--body);color:var(--muted);margin:0} p{max-width:70ch;text-wrap:pretty} .panel>:last-child{margin-bottom:0} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .row h2{margin:0} label{color:var(--muted);font-size:15px} input,textarea,select{font:16px var(--mono);background:var(--well);color:var(--ink);border:1px solid var(--edge);border-radius:min(var(--r),8px);padding:8px 10px;max-width:100%} ::placeholder{color:var(--muted);opacity:1} textarea{width:100%;min-height:110px;resize:vertical} textarea+.row{margin-top:10px} input[type=number]{width:70px} input[type=text]{flex:1 1 220px;min-width:0} .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px} .ck input{width:20px;height:20px;flex:none;accent-color:var(--fill)} .btn{font:600 17px var(--body);color:var(--on);background:var(--fill);border:0;padding:10px 24px;border-radius:min(var(--r),22px);cursor:pointer} [data-theme=luv] .btn{border-radius:22px} .btn.ghost{background:none;color:var(--ink);border:1px solid var(--edge);font-weight:400} .btn.sm{font-size:15px;padding:6px 14px} .btn:disabled{opacity:.4;cursor:not-allowed} .seg{display:inline-flex;border:1px solid var(--edge);border-radius:min(var(--r),22px);overflow:hidden} .seg button{font:16px var(--body);background:none;color:var(--muted);border:0;padding:8px 14px;cursor:pointer} .seg button[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:600} .seg button:focus-visible{outline-offset:-3px} [data-tongue=demonic] .t:not(.demonic),[data-tongue=luv] .t:not(.luv),[data-tongue=hellfire] .t:not(.hellfire){display:none} .who{display:flex;gap:24px;align-items:center} .who>div:last-child{flex:1 1 0;min-width:0} .addr{flex:1 1 300px;font:600 clamp(15px,2vw,20px)/1.4 var(--mono);overflow-wrap:anywhere;color:var(--acc)} .twin{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px} .twin.even{grid-template-columns:repeat(2,minmax(0,1fr))} .twin .panel{position:relative} .twin .copy{position:absolute;right:24px;top:20px} .twin .hint{font-size:15px;margin:12px 0 0} .twin .row{min-height:44px;margin-bottom:8px} ol.words{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:0 14px;counter-reset:w} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))} ol.words li{counter-increment:w;font:16px/1.35 var(--mono);border-bottom:1px solid var(--line);padding:7px 0 7px 28px;position:relative;min-width:0;overflow-wrap:anywhere} ol.words li::before{content:counter(w);position:absolute;left:0;color:var(--muted);font-size:13px;top:9px} ol.words li small{display:block;font:14px/1.3 var(--body);color:var(--muted)} ol.words li.chk{border-bottom:3px solid var(--acc)} .t ol.words li{color:var(--ok)} .veiled :is(textarea,#incant):not(:focus,:placeholder-shown){-webkit-text-security:disc;color:transparent;text-shadow:none;background:repeating-linear-gradient(-45deg,var(--well) 0 8px,var(--line) 8px 10px)} .veiled :is(ol.words li,.shard-text){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer} .w{pointer-events:none} .veiled :is(ol.words li,.shard-text):not(.peek) .w{opacity:.55} [hidden]{display:none!important} .stir{position:relative;display:grid;place-items:center;min-height:76px;margin-top:13px;padding:8px 13px;border:1px dashed var(--edge2,var(--line));background:var(--well);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;overflow:hidden} .stir i{position:absolute;inset:0;background:var(--fill);opacity:.28;transform:scaleX(var(--p,0));transform-origin:0 0} .stir span{position:relative} .gate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 16px} .gate p{margin:0;flex:1 1 260px;color:var(--muted);font-size:16px} .gate .hold{font-size:20px;min-height:60px;min-width:310px} .hold:not(.ghost) .fill{background:color-mix(in srgb,var(--on) 32%,transparent)} .hold.on:not(.ghost){background:none;color:var(--ink);border:2px solid var(--fill)} #rout,#sout,#bout,#oout,#brout{scroll-margin-top:80px} @media print{ol.words,.shard-text,textarea,input,.sigil{display:none!important}} .hint{color:var(--muted);font-size:16px} .err{color:var(--bad);font-weight:600} .ok{color:var(--ok);font-weight:600} .shard{font:15px var(--mono);background:var(--well);border:1px solid var(--line);padding:10px 14px;margin:8px 0;overflow-wrap:anywhere;border-radius:min(var(--r),8px)} .shard b{font-family:var(--body);color:var(--acc)} .sigil svg{width:84px;height:84px;display:block} .who{margin:-8px 0} .bits{font:14px var(--mono);overflow-x:auto;background:var(--well);padding:12px;border:1px solid var(--line);white-space:pre} table{border-collapse:collapse;width:100%;font-size:16px} td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left} th{position:sticky;top:0;background:var(--panel)} td.m{font-family:var(--mono);font-size:15px;color:var(--ok)} td.n,td.m+td+td{color:var(--muted)} .lex{max-height:60vh;overflow:auto;margin-top:12px} .warn{border-left:3px solid var(--fill);padding:8px 12px;background:color-mix(in srgb,var(--fill) 8%,transparent);margin:12px 0} .quiz{align-items:end;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0} #seal .quiz{grid-template-columns:repeat(3,minmax(0,1fr))} .quiz label{display:grid;gap:4px} .quiz input{width:100%} footer{color:var(--muted);font-size:14px;margin-top:40px} .copy{margin-left:auto} button,.btn,select,input:not([type=checkbox]){min-height:44px;touch-action:manipulation} .hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} .hold .fill{position:absolute;inset:0;background:color-mix(in srgb,var(--fill) 30%,transparent);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none} .hold .lbl{position:relative;font-variant-numeric:tabular-nums} .hold.on{border-color:var(--acc)} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} a{color:var(--acc)}a,code{overflow-wrap:anywhere} footer p{margin:6px 0;max-width:none} @media(max-width:900px){.twin{grid-template-columns:minmax(0,1fr)}} @media(max-width:800px){#home.on{grid-template-columns:minmax(0,1fr);gap:18px}.fd-stage{max-width:230px}.fd-foot{max-width:340px}h1{margin-top:6px}} @media(max-width:720px){ .wrap{padding:0 16px 40px} .top{margin-bottom:18px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 8px;gap:8px} .brand{font-size:19px} .twin .copy{right:16px;top:14px} .twin.even{grid-template-columns:minmax(0,1fr)} .lede,.sub{font-size:18px} .seg{display:flex;width:100%}.seg button{flex:1 1 0;padding-inline:6px} .act .btn,.gate .hold{width:100%;min-width:0} .panel{padding:16px} .prog{gap:6px}.prog li{font-size:14px} ol.words{grid-template-columns:repeat(2,minmax(0,1fr))} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .t ol.words li{font-size:15px} .sigil svg{width:76px;height:76px}.who{gap:14px;align-items:flex-start} #seal .quiz{grid-template-columns:minmax(0,1fr)} } @media(prefers-reduced-motion:reduce){*{transition:none!important}} </style>
 <script>!function(d,t){d.translate=!1;d.classList.add("notranslate");try{t=(/[?&]theme=(\w+)/.exec(location.search)||[])[1]||localStorage.getItem("cypherpunk.style")}catch(e){}d.dataset.theme=/^(luv|brain|cypherpunk|algofi|terminal|paper|ice)$/.test(t)?t:"hellfire"}(document.documentElement)</script>
 <script>document.documentElement.classList.add("js")</script>
 
+<div class="top">
+  <button class="brand" data-tab="home" aria-label="dmnemonic, all tasks"><svg class="mind" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-4-6-15-5-16 3-8 1-11 10-6 15-5 6-2 15 6 16 1 8 12 10 16 4zM32 12c4-6 15-5 16 3 8 1 11 10 6 15 5 6 2 15-6 16-1 8-12 10-16 4M32 12v38M16 30c5-3 9 0 9 5M48 30c-5-3-9 0-9 5"/></svg><svg class="star" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M32 56 17.900 12.600 54.800 39.400H9.200L46.100 12.600Z"/></svg><svg class="heart" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90C50 90 6 62 6 35 6 18 20 7 34 7 42 7 47 12 50 18 53 12 58 7 66 7 80 7 94 18 94 35 94 62 50 90 50 90Z"/></svg>dmnemonic</button>
+  <button class="btn ghost sm" id="banish">Clear page</button>
+  <div class="pick"><button class="btn ghost sm" id="tb" aria-expanded="false" aria-controls="tl">Theme</button><ul id="tl" hidden></ul></div>
+</div>
 <div class="wrap">
-<header>
-  
-  <div class="head">
-    <h1><svg class="mind" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-4-6-15-5-16 3-8 1-11 10-6 15-5 6-2 15 6 16 1 8 12 10 16 4zM32 12c4-6 15-5 16 3 8 1 11 10 6 15 5 6 2 15-6 16-1 8-12 10-16 4M32 12v38M16 30c5-3 9 0 9 5M48 30c-5-3-9 0-9 5"/></svg><svg class="star" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M32 56 17.900 12.600 54.800 39.400H9.200L46.100 12.600Z"/></svg><svg class="heart" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90C50 90 6 62 6 35 6 18 20 7 34 7 42 7 47 12 50 18 53 12 58 7 66 7 80 7 94 18 94 35 94 62 50 90 50 90Z"/></svg>dmnemonic Creator</h1>
-    <div class="pick"><button class="btn ghost sm" id="tb" aria-expanded="false" aria-controls="tl">Theme</button><ul id="tl" hidden></ul></div>
-    <p class="lede">Make an Algorand key and keep it as words worth remembering.</p>
-    <noscript><p class="warn">dmnemonic Creator makes keys with JavaScript, entirely on your device. Turn JavaScript on to use it. Everything below explains how it works.</p></noscript>
+<p id="say" class="sr" role="status"></p>
+<span id="veilhint" class="sr">Hold for one second to show the words for a while, or press twice. Hold a single word to see that word only.</span>
+
+<main id="main">
+<p class="err" id="st-bad" hidden></p>
+
+<section id="home" class="on">
+  <div class="hero">
+    
+    <h1>Your Algorand key, in words you can keep</h1>
+    <p class="lede">Words like <span class="t hellfire"><b>gehennaember</b> and <b>muspellforge</b></span><span class="t luv"><b>karibuhome</b> and <b>belovedsong</b></span><span class="t demonic"><b>draoimor</b> and <b>awenfinn</b></span>. Nothing leaves this device.</p>
+    <p id="st-why"></p>
+    <noscript><p class="warn">This page makes keys with JavaScript, entirely on your device. Turn JavaScript on to use it. Everything below explains how it works.</p></noscript>
+  </div>
+  <div class="tasks">
+    <h2 class="ttl">What would you like to do?</h2>
+    <div class="panel" id="resume" hidden><p>A key is still open on this page.</p><div class="row"><button class="btn sm" id="resumego">Go back to it</button></div></div>
+    <button class="main" data-tab="summon"><b>Make a new key</b><span>Get a new account and write its words on paper. About three minutes.</span></button>
+    <ul>
+      <li><button data-tab="reveal"><b>Open a key from its words</b><span>Type your words to see the address.</span></button></li>
+      <li><button data-tab="wallet"><b>Open a wallet file</b><span>Use a file you saved here and its password.</span></button></li>
+      <li><button data-tab="coven"><b>Split a key among people you trust</b><span>So that no one person can use it alone.</span></button></li>
+      <li><button data-tab="bind"><b>Put a split key back together</b><span>Bring enough of the pieces.</span></button></li>
+      <li><button data-tab="remember"><b>Use a phrase from memory</b><span>A brain wallet: the phrase is the key.</span></button></li>
+    </ul>
+    <p class="more"><button data-tab="lore">How it works</button><button data-tab="grimoire">Word lists</button></p>
+  </div>
+</section>
+
+<section id="summon" data-step="1">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <ol class="prog" aria-label="Steps"><li>Make</li><li>Write</li><li>Check</li><li>Done</li></ol>
+  <div data-s="1">
+    <h2 class="ttl">Make a new key</h2>
+    <p class="sub">Have a pen and paper ready. Your browser makes the key here, on this device.</p>
+    <div class="stir" id="stir"><i aria-hidden="true"></i><span></span></div>
+    <div class="row act"><button class="btn big" id="go" disabled>Make my key</button></div>
+    <details><summary>More choices</summary>
+      <p class="k">Kind of key</p>
+      <div class="seg" id="mode" role="group" aria-label="Kind of key">
+        <button aria-pressed="true" data-v="ed">Ordinary account</button>
+        <button aria-pressed="false" data-v="pq">Quantum-resistant</button>
+      </div>
+      <p class="hint" id="modehint">Works in Pera, Defly and every other Algorand wallet.</p>
+      <label class="col">Extra text to mix in, if you like<input type="text" id="incant" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></label>
+      <p class="hint">Your text and your mouse movement are added to the browser's own secure randomness. They never replace it, and you do not need to remember them.</p>
+    </details>
+  </div>
+  <div id="out"></div>
+</section>
+
+<section id="reveal">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <h2 class="ttl">Open a key from its words</h2>
+  <div class="ask">
+    <p class="sub">Type or paste all the words, with a space between them. Wallet words, hellfire, luv and demonic all work.</p>
+    <textarea id="rin" aria-label="Your words" placeholder="word one, word two, and so on" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea>
+    <div class="row act"><button class="btn big" id="rgo" disabled>Open</button></div>
+    <details><summary>More choices</summary><label class="ck"><input type="checkbox" id="rpq"> This is a quantum-resistant (Falcon) phrase</label></details>
+  </div>
+  <div id="rout"></div>
+</section>
+
+<section id="wallet">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <h2 class="ttl">Open a wallet file</h2>
+  <div class="ask">
+    <p class="sub">Choose the file that ends in <code>.dmnemonic-wallet.json</code>. It is read here and sent nowhere.</p>
+    <div class="quiz">
+      <label>Wallet file<input type="file" id="wf" accept=".json,application/json"></label>
+      <label>Its password<input type="password" id="wp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></label>
+    </div>
+    <div class="row act"><button class="btn big wb" id="ogo" disabled>Open</button><span class="err ww"></span></div>
+  </div>
+  <div id="oout"></div>
+</section>
+
+<section id="coven">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <h2 class="ttl">Split a key among people you trust</h2>
+  <div class="ask">
+    <p class="sub">The key becomes several pieces. You need some of them to get it back, and fewer than that reveal nothing.</p>
+    <p class="ok" id="shave" hidden>The key open on this page will be split.</p>
+    <label class="col" id="sask">The key's words<textarea id="sin" placeholder="all 25 words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea></label>
+    <div class="row say">Make <input type="number" id="sn" aria-label="How many pieces" value="5" min="2" max="15"> pieces. Any <input type="number" id="sk" aria-label="How many pieces are needed" value="3" min="2" max="15"> of them bring the key back.</div>
+    <div class="row act"><button class="btn big" id="sgo" disabled>Split the key</button></div>
+    <details><summary>More choices</summary>
+      <div class="row"><label for="st">Write the pieces in</label><select id="st"><option>hellfire<option>luv<option>demonic<option value="dmnemonic">wallet words</select>
+      <label class="ck"><input type="checkbox" id="spq"> This is a quantum-resistant (Falcon) phrase</label></div></details>
+  </div>
+  <div id="sout"></div>
+</section>
+
+<section id="bind">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <h2 class="ttl">Put a split key back together</h2>
+  <div class="ask">
+    <p class="sub">Enter one piece on each line, in any order. If you can, add one piece more than you need: the page can then check that they belong together.</p>
+    <textarea id="bin" aria-label="Pieces, one on each line" placeholder="first piece&#10;second piece&#10;third piece" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore style="min-height:150px"></textarea>
+    <div class="row act"><button class="btn big" id="bgo" disabled>Put together</button></div>
+    <details><summary>More choices</summary><label class="ck"><input type="checkbox" id="bpq"> This is a quantum-resistant (Falcon) phrase</label></details>
+  </div>
+  <div id="bout"></div>
+</section>
+
+<section id="remember">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <h2 class="ttl">Use a phrase from memory</h2>
+  <div class="ask">
+    <p class="sub">The same phrase always opens the same account. Nothing is stored.</p>
+    <div class="warn">Anyone who guesses the phrase takes the money, and programs try songs, quotes and verses all day. Let the page pick your words, and keep a copy on paper.</div>
+    <label class="col">Your phrase, 8 words or more<textarea id="brain" rows="2" placeholder="type it, or press Pick 8 words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea></label>
+    <div class="row"><button class="btn ghost" id="brainpick">Pick 8 words for me</button><button class="btn ghost hold" id="brainhold" hidden aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Press and hold to reveal</span></button></div>
+    <details><summary>Add a personal detail</summary><label class="col">It makes guessing harder. You must remember it too, exactly.<input type="text" id="brainsalt" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></label></details>
+    <div class="row act"><button class="btn big" id="brgo" disabled>Open my account</button></div>
+  </div>
+  <div id="brout"></div>
+</section>
+
+<section id="grimoire">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <h2 class="ttl">Word lists</h2>
+  <div class="panel">
+    <div class="row"><span>All the words of</span><div class="seg tseg" role="group" aria-label="Tongue"><button data-t="hellfire">hellfire</button><button data-t="luv">luv</button><button data-t="demonic">demonic</button></div><input type="text" id="lq" aria-label="Search the words" placeholder="search a word or meaning" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    <p class="hint" id="lnote"></p>
+    <div class="lex"><table><thead id="lh"></thead><tbody id="lt"></tbody></table></div>
+  </div>
+</section>
+
+<section id="lore">
+  <button class="back" data-tab="home">‹ All tasks</button>
+  <h2 class="ttl">How it works</h2>
+  <div class="panel">
+    <h3 style="margin-top:0">This page right now</h3>
     <div class="status" aria-live="polite">
       <span class="chip" id="st-test">self-test: running…</span>
       <span class="chip" id="st-w">wallet file: checking…</span>
       <span class="chip" id="st-net">network: …</span>
       <span class="chip" id="st-ctx">context: …</span>
     </div>
-    <p id="st-why"></p>
+    <h3>Settings</h3>
+    <div class="row"><label for="veilsecs">Show words for</label><select id="veilsecs"><option value="30">30 seconds<option value="60" selected>1 minute<option value="120">2 minutes</select>
+    <label class="ck"><input type="checkbox" role="switch" id="shred" autocomplete="off"> Shred: overwrite with random bytes before clearing</label></div>
   </div>
-</header>
-
-<div class="bar">
-<nav aria-label="Sections">
-  <button data-tab="summon">Summon</button>
-  <button data-tab="reveal">Address &amp; translate</button>
-  <button data-tab="coven">Coven</button>
-  <button data-tab="wallet">Wallet file</button>
-  <button data-tab="grimoire">Words</button>
-  <button data-tab="lore">Lore</button>
-</nav>
-<div class="toolbar">
-  <button class="btn ghost hold" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Hold to reveal</span></button>
-  <select id="veilsecs" aria-label="Reveal time"><option value="15">15 s<option value="30" selected>30 s<option value="60">60 s</select>
-  <button class="btn ghost" id="banish">Banish all</button>
-  <label class="ck"><input type="checkbox" role="switch" id="shred" autocomplete="off"> Shred</label>
-  <span id="veilhint" class="sr">Hold for one second to show the words for the chosen time, or press twice. Hold a single word to peek at it.</span>
-</div>
-</div>
-<p id="say" class="sr" role="status"></p>
-
-<main id="main">
-
-<section id="summon" class="on">
-  <div class="panel">
-    <div class="row">
-      <div class="seg" id="mode" role="group" aria-label="Key type">
-        <button aria-pressed="true" data-v="ed">Account</button>
-        <button aria-pressed="false" data-v="pq">Quantum</button>
-        <button aria-pressed="false" data-v="brain">Brain</button>
-      </div>
-      <input type="text" id="incant" aria-label="Optional incantation" placeholder="incantation, optional: extra entropy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore>
-      <button class="btn" id="go" disabled>Summon</button>
-    </div>
-    <p class="hint" id="modehint">An ordinary Algorand account (ed25519). Its 25 wallet words open it in Pera, Defly, goal and algosdk.</p>
-    <div class="brainbox" id="brainbox" hidden>
-      <label>Brain phrase: 8 words or more<textarea id="brain" rows="2" placeholder=" " autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea></label>
-      <label>Personal detail, optional: you must remember it too<input type="text" id="brainsalt" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></label>
-      <div class="row" id="brainrow"><button class="btn ghost" id="brainpick">Pick 8 random words for me</button><button class="btn ghost hold" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Hold to reveal</span></button></div>
-      <p class="warn">Anyone who guesses the phrase owns the account, and programs try lyrics, quotes, verses and jokes all day long. Let the page pick the words, and keep one copy on paper: memory fails, and nobody can reset it.</p>
-    </div>
-    <div class="stir" id="stir"><i aria-hidden="true"></i><span>Move your mouse or finger here to add your own randomness</span></div>
-    <p class="hint">Optional. Your browser's secure generator always makes the key; movement is hashed in on top, never used alone, never shown or kept.</p>
-  </div>
-  <div id="out">
-    <ol class="steps">
-      <li><b>Summon</b>256 random bits from your own browser become a key. Nothing is sent anywhere.</li>
-      <li><b>Reveal and write</b>The words stay hidden until you press and hold. Write them on paper.</li>
-      <li><b>Seal</b>Type three words back from your copy. Then Banish all wipes the page.</li>
-    </ol>
-    <div class="show">
-      <div class="row"><h2>The same key, in words of</h2><div class="seg tseg" role="group" aria-label="Tongue"><button data-t="hellfire">hellfire</button><button data-t="luv">luv</button><button data-t="demonic">demonic</button></div></div>
-      <dl class="t hellfire"><div><dt>gehennaember</dt><dd>valley of fire · ember</dd></div><div><dt>muspellforge</dt><dd>realm of fire · forge</dd></div><div><dt>yomilantern</dt><dd>land of the dead · lantern</dd></div><div><dt>atarcandle</dt><dd>holy fire · candle</dd></div></dl>
-      <dl class="t luv"><div><dt>shambabloom</dt><dd>the farm · bloom</dd></div><div><dt>karibuhome</dt><dd>welcome · home</dd></div><div><dt>abundantriver</dt><dd>abundant · river</dd></div><div><dt>belovedsong</dt><dd>beloved · song</dd></div></dl>
-      <dl class="t demonic"><div><dt>draoimor</dt><dd>druid · great</dd></div><div><dt>cernunloch</dt><dd>the horned one · lake</dd></div><div><dt>awenfinn</dt><dd>flowing spirit · bright</dd></div><div><dt>morriganlir</dt><dd>phantom queen · sea</dd></div></dl>
-      <p class="hint">Your 25 wallet words always stand beside them. Wallets read only those, and this page turns any tongue back into them.</p>
-    </div>
-  </div>
-</section>
-
-<section id="reveal">
-  <div class="panel">
-    <h2>Address from a phrase</h2>
-    <p class="hint">Paste a phrase to get its <b>receive address</b> (ed25519 accounts) and the same key in the other tongues. A Falcon master phrase gives its seed id; its address needs the helper. Any tongue: 25 words, or a 26-word coven shard. Unique prefixes work (4+ letters for dmnemonic, 6+ for the others), and typos get a suggestion.</p>
-    <textarea id="rin" aria-label="Phrase to reveal" placeholder="paste a phrase" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea>
-    <div class="row"><button class="btn" id="rgo" disabled>Show address</button><label class="ck"><input type="checkbox" id="rpq"> post-quantum master phrase</label></div>
-    <div id="rout"></div>
-  </div>
-</section>
-
-<section id="coven">
-  <div class="panel">
-    <h2>Split into a coven</h2>
-    <p class="hint">Shamir secret sharing over GF(256). The key becomes <i>n</i> shards. Any <i>k</i> of them rebuild it, and fewer than <i>k</i> reveal nothing at all. Give each shard to a different keeper in a different place. Leave the box empty to split the key last made or read here.</p>
-    <textarea id="sin" aria-label="Phrase to split" placeholder="a 25-word phrase in any tongue" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea>
-    <div class="row">
-      <label for="sk">threshold</label><input type="number" id="sk" value="3" min="2" max="15">
-      <label for="sn">shards</label><input type="number" id="sn" value="5" min="2" max="15">
-      <label for="st">tongue</label><select id="st"><option>hellfire<option>luv<option>demonic<option>dmnemonic</select>
-      <label class="ck"><input type="checkbox" id="spq"> post-quantum</label>
-      <button class="btn" id="sgo" disabled>Split</button>
-    </div>
-    <div id="sout"></div>
-  </div>
-  <div class="panel">
-    <h2>Bind the coven</h2>
-    <p class="hint">One shard per line, in any tongue and any order. Exactly <i>k</i> shards rebuild a key but cannot be checked against each other: compare the address with the one written down at split time. With one shard more the page checks them itself, and shards from two covens are caught.</p>
-    <textarea id="bin" aria-label="Shards, one per line" placeholder="shards, one per line" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore style="min-height:140px"></textarea>
-    <div class="row"><button class="btn" id="bgo" disabled>Bind</button><label class="ck"><input type="checkbox" id="bpq"> post-quantum master phrase</label></div>
-    <div id="bout"></div>
-  </div>
-</section>
-
-<section id="wallet">
-  <div class="panel">
-    <h2>Open a wallet file</h2>
-    <p class="hint">Choose a <code>.dmnemonic-wallet.json</code> file from your own disk and type its password. The file is read inside this page and nothing is uploaded: it works from the saved page (<code>file://</code>) with the network off. The address shows at once; the phrases stay veiled. To make a file, use <b>Save as wallet file</b> under a key made or read here.</p>
-    <div class="quiz">
-      <label>wallet file<input type="file" id="wf" accept=".json,application/json"></label>
-      <label>password<input type="password" id="wp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></label>
-    </div>
-    <div class="row"><button class="btn wb" id="ogo" disabled>Open</button><span class="err ww"></span></div>
-    <div id="oout"></div>
-  </div>
-</section>
-
-<section id="lore">
   <div class="panel">
     <h2>How a mnemonic is made</h2>
     <p>A mnemonic is a key written as words. The words carry no meaning. Each one stands for an 11-bit number, because 2<sup>11</sup> = 2048 is the size of the wordlist.</p>
@@ -171,25 +198,17 @@ address     = SHA-512/256("PQA" ‖ "f1" ‖ salt ‖ pk)</div>
       <li>The page asks browsers and writing helpers not to translate, complete, correct or spell-check what is here, since some of them send text to a server. Printing leaves the words out. Boxes are emptied once read.</li>
       <li>Keys, phrases and passwords are never sent anywhere and never put in browser storage, the address bar or the page title. The one thing stored is the name of the theme you pick.</li>
       <li>What no page can stop: malware, a key logger, a camera, or an extension that reads the page while the words are shown. For real funds use the saved page on an offline machine.</li>
-      <li>Banish zeroes the key bytes and clears the page. It runs on its own after 5 idle minutes, when you leave the page, and when the browser brings the page back from its history. Shred overwrites key buffers twice and boxes once with random bytes first. A browser may keep its own copies of text until the tab is closed, so closing the tab finishes the job.</li>
+      <li><b>Clear page</b> zeroes the key bytes and clears the page. It runs on its own after 5 idle minutes, when you leave the page, and when the browser brings the page back from its history. Shred overwrites key buffers twice and boxes once with random bytes first. A browser may keep its own copies of text until the tab is closed, so closing the tab finishes the job.</li>
       <li>The address sigil is drawn from the public key, so showing it reveals nothing secret.</li>
     </ul>
+    <p class="hint">SHA-512/256 and Ed25519 written inline and self-tested against RFC 8032 and algosdk vectors; the Shamir coven and the wallet file against this project's own vectors · <span id="build"></span></p>
     <div class="warn">Wallets only understand the dmnemonic tongue. Keep a way to translate back: the saved file, the Python tool, or a printed grimoire table. Anyone with any of the phrases, or with <i>k</i> shards, owns the account. This code has not had an external audit. </div>
-  </div>
-</section>
-
-<section id="grimoire">
-  <div class="panel">
-    <div class="row"><h2>All the words of</h2><div class="seg tseg" role="group" aria-label="Tongue"><button data-t="hellfire">hellfire</button><button data-t="luv">luv</button><button data-t="demonic">demonic</button></div><input type="text" id="lq" aria-label="Search the words" placeholder="search a word or meaning" autocomplete="off" autocorrect="off" spellcheck="false"></div>
-    <p class="hint" id="lnote"></p>
-    <div class="lex"><table><thead id="lh"></thead><tbody id="lt"></tbody></table></div>
   </div>
 </section>
 </main>
 
 <footer>
   <p>dmnemonic by cypherpunk4096 · client engine GPL-3.0-or-later · backend MIT</p>
-  <p>SHA-512/256 and Ed25519 written inline and self-tested against RFC 8032 and algosdk vectors; the Shamir coven and the wallet file against this project's own vectors · <span id="build"></span></p>
 </footer>
 </div>
 
@@ -665,9 +684,10 @@ const wallets = () => { $$(".wb").forEach(b => { b.disabled = !wOk; }); $$(".ww"
 if (fails.length) {
 st.textContent = "self-test FAILED: " + fails.join(", "); st.className = sw.className = "chip is-bad";
 sw.textContent = "wallet file: off"; wWhy = "the self-test failed";
+$("#st-bad").hidden = false; $("#st-bad").textContent = "This browser failed the page's self-test, so making and opening keys is switched off. Try another browser.";
 } else {
 st.textContent = "self-test passed"; st.className = "chip is-good";
-$$("#go, #rgo, #sgo, #bgo").forEach(b => { b.disabled = false; });
+$$("#go, #rgo, #sgo, #bgo, #brgo").forEach(b => { b.disabled = false; });
 walletSelfTest().then(f => {
 wOk = !f.length; wWhy = f.join(", ").replace("wallet exception: ", "");
 sw.textContent = "wallet file: " + (wOk ? "self-tested" : "off"); sw.className = "chip is-" + (wOk ? "good" : /WebCrypto/.test(wWhy) ? "warn" : "bad");
@@ -679,8 +699,8 @@ const local = location.protocol === "file:";
 function netStatus() {
 const on = navigator.onLine, c = $("#st-net");
 c.textContent = "network: " + (on ? "online" : "offline"); c.className = "chip is-" + (on ? "warn" : "good");
-$("#st-why").textContent = local ? (on ? "For real funds, disconnect first." : "")
-: "Good for learning and testnet. For real funds, save the page and open it on a machine that is offline.";
+$("#st-why").textContent = local ? (on ? "For real money, disconnect from the network first." : "You are offline. Good.")
+: "Here it is for learning and small tests. For real money, save the page and open it offline.";
 }
 addEventListener("online", netStatus); addEventListener("offline", netStatus); netStatus();
 $("#st-ctx").textContent = "context: " + (local ? "local file" : "hosted page");
@@ -690,12 +710,13 @@ const hold = b => (secretsHeld.push(b), tools(), b);
 const held = {};                 // output node id -> { seed, pq }: the key shown there, for "Save as wallet file"
 let last = null, current = null, rv = null;
 const SECRET = "#brain, #brainsalt, #rin, #sin, #bin, #incant, #wp, #lq, .quiz input:not([type=file])", OFF = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore';
+const OUTS = ["#out", "#rout", "#sout", "#bout", "#oout", "#brout"];
 const shred = $("#shred"); shred.checked = false;      // off at every load; its state is kept nowhere
 const junk = n => hex(randomBytes(Math.min(n, 65536) + 1 >> 1)).padEnd(n, "x").slice(0, n);
 function wipe(el) { if (shred.checked && el.value) el.value = junk(el.value.length); el.value = ""; }
 let veiled = true, revealTimer = null, revealEnds = 0, armed = 0, skip = false, holdRaf = 0;
 const HOLD_MS = 900, holds = () => $$(".hold"), secs = () => +$("#veilsecs").value;
-const label = m => holds().forEach(b => { b.querySelector(".lbl").textContent = m || (b.closest(".gate") ? "Press and hold to reveal" : "Hold to reveal"); });
+const label = m => holds().forEach(b => { b.querySelector(".lbl").textContent = m || "Press and hold to reveal"; });
 const vault = [], lock = o => vault.push(o) - 1, DOTS = "••••••";
 const wordsOf = o => encode(o.b, o.lex, o.header), textOf = o => o.text || wordsOf(o).join(" ");
 function paint(el, open) {                      // el: a list of words, one word of it, or a line of text
@@ -716,7 +737,7 @@ $$("[data-v]").forEach(el => paint(el, !veiled && el.offsetParent));      // onl
 const disarm = () => { clearTimeout(armed); armed = 0; };
 function veilNow() { veiled = true; clearInterval(revealTimer); revealTimer = null; disarm(); applyVeil(); }
 function revealFor(seconds) {
-disarm(); veiled = false; applyVeil();
+disarm(); veiled = false; applyVeil(); document.dispatchEvent(new Event("shown"));
 revealEnds = Date.now() + seconds * 1000;
 const tick = () => {
 const left = Math.ceil((revealEnds - Date.now()) / 1000);
@@ -771,9 +792,9 @@ const cover = () => { unpeek(); veilNow(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) cover(); });
 addEventListener("blur", cover);                 // another window has the focus: it may be recording this one
 applyVeil();
-const OUT_INTRO = $("#out").innerHTML, OUTS = { reveal: "rout", coven: "sout", wallet: "oout" }, noteEl = document.createElement("p");
-noteEl.className = "hint";
-function note(m) { $("#" + (OUTS[$("section.on").id] || "out")).prepend(noteEl); noteEl.textContent = m; say(m); }
+const noteEl = document.createElement("p");
+noteEl.className = "ok";
+function note(m) { $("#main").prepend(noteEl); noteEl.textContent = m; say(m); }
 let clip = false, clipT = 0;     // clip: this page's copy of a phrase may still be in the clipboard
 let epoch = 0;
 function banish(reason, pressed) {
@@ -782,23 +803,22 @@ secretsHeld.forEach(b => { if (sh) for (let i = 0; i < 2; i++) { crypto.getRando
 secretsHeld.length = 0; for (const k in held) delete held[k];
 last = current = rv = null;
 $$(SECRET).forEach(wipe); $("#wf").value = "";
-["#out", "#rout", "#sout", "#bout", "#oout"].forEach(s => {
-$(s).replaceChildren();
-});
-stirClear();
-$("#out").innerHTML = OUT_INTRO; tongue(root.dataset.tongue); tools();
+OUTS.forEach(s => $(s).replaceChildren());
+$$("section").forEach(x => x.classList.remove("done")); step(1);
+stirClear(); tools();
 veilNow();
 const tell = more => { if (reason) note(reason + more); };
 if (clip && pressed && navigator.clipboard) {
 clearTimeout(clipT);
 navigator.clipboard.writeText("").then(() => { clip = false; tell(" The clipboard was cleared."); }, () => tell(" The clipboard was NOT cleared: copy something else over it."));
-} else tell(clip ? " The clipboard was NOT cleared: press Banish all." : "");
+} else tell(clip ? " The clipboard was NOT cleared: press Clear page." : "");
 }
-$("#banish").onclick = () => banish(shred.checked
-? "Shredded: key bytes and boxes were overwritten with random bytes, then cleared. Close this tab to finish the job."
-: "Banished. Key bytes were zeroed and the page cleared.", 1);
-shred.onchange = () => { tools(); note(shred.checked ? "Shred is on: Banish, and leaving the page, first overwrite the keys and boxes with random bytes. Close the tab afterwards to finish the job." : "Shred is off."); };
-function tools() { document.body.classList.toggle("busy", !!busy() || shred.checked); }
+const finish = () => { banish(); go("home", 1); banish(shred.checked
+? "Cleared and overwritten. Close this tab to finish the job."
+: "Cleared. The key is gone from this page.", 1); };
+$("#banish").onclick = finish;
+shred.onchange = () => { tools(); note(shred.checked ? "Shred is on: clearing or leaving the page first overwrites keys and boxes with random bytes." : "Shred is off."); };
+function tools() { document.body.classList.toggle("busy", !!busy()); $("#resume").hidden = !secretsHeld.length; $("#brainhold").hidden = !$("#brain").value; $("#sask").hidden = !!last; $("#shave").hidden = !last; }
 addEventListener("input", tools);
 const busy = () => secretsHeld.length || [...$$(SECRET)].some(e => e.value);
 let idle, idleWarn, warned = false;
@@ -806,7 +826,7 @@ function bump() {
 clearTimeout(idle); clearTimeout(idleWarn);
 if (warned) { warned = false; noteEl.remove(); }
 idleWarn = setTimeout(() => { if (busy()) { warned = true; note("Clearing in 30 s. Press a key or tap to keep."); } }, 27e4);
-idle = setTimeout(() => { warned = false; if (busy()) banish("Banished after 5 idle minutes."); }, 3e5);
+idle = setTimeout(() => { warned = false; if (busy()) banish("Cleared after 5 minutes without a touch."); }, 3e5);
 }
 ["pointerdown", "keydown", "wheel", "touchstart"].forEach(e => addEventListener(e, bump, { passive: true }));
 addEventListener("scroll", bump, { capture: true, passive: true }); bump();
@@ -818,45 +838,45 @@ if ("pub" in btn.dataset) { btn.textContent = "Copied"; return; }      // an add
 clip = true; btn.textContent = "Copied · clears in 30s"; say("Copied. The page will try to clear the clipboard in 30 seconds.");
 clearTimeout(clipT);
 clipT = setTimeout(() => navigator.clipboard.writeText("").then(() => { clip = false; btn.textContent = "Copy"; },
-() => { btn.textContent = "Clipboard NOT cleared: press Banish"; }), 3e4);
+() => { btn.textContent = "Clipboard NOT cleared: press Clear page"; }), 3e4);
 }
 document.addEventListener("click", e => {
 const t = e.target.closest("[data-copy],[data-c]"), w = e.target.closest(".wf .wb");
 if (t) copySecret(t, t.dataset.copy || textOf(vault[t.dataset.c]));
 if (w) saveWallet(w.closest(".wf"));
 });
-const tabs = [...$$("nav button")];
-$("nav").setAttribute("role", "tablist");
-tabs.forEach((b, i) => {
-const id = b.dataset.tab, s = $("#" + id);
-b.id = "t-" + id; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", id); b.setAttribute("aria-selected", !i); b.tabIndex = i ? -1 : 0;
-s.setAttribute("role", "tabpanel"); s.setAttribute("aria-labelledby", b.id); s.tabIndex = 0;
-b.onclick = () => {
-veilNow();
-tabs.forEach(x => { x.setAttribute("aria-selected", x === b); x.tabIndex = x === b ? 0 : -1; });
-$$("section").forEach(x => x.classList.toggle("on", x === s));
-drawLex();
-try { history.replaceState(null, "", "#" + id); } catch {}       // the tab's name only; a sandboxed frame refuses it
-};
-});
-$("nav").onkeydown = e => {
-const i = tabs.indexOf(document.activeElement), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-if (i < 0 || n == null) return;
-e.preventDefault(); const t = tabs[(n + tabs.length) % tabs.length]; t.focus(); t.click();
-};
-{ const t = tabs.find(b => "#" + b.dataset.tab === location.hash); if (t) t.click(); }
-let pqMode = false, brainMode = false, brainOk = false;
+const at = () => root.dataset.at || "home";
+let lastAt = "summon";
+function go(id, push) {
+if (![...$$("section")].some(x => x.id === id)) id = "home";
+veilNow(); noteEl.remove(); pickShut();
+if (at() !== "home" && at() !== "lore" && at() !== "grimoire") lastAt = at();
+root.dataset.at = id;
+$$("section").forEach(x => x.classList.toggle("on", x.id === id));
+tools(); drawLex(); scrollTo(0, 0);
+if (push) {
+try { history.pushState(null, "", id === "home" ? location.pathname + location.search : "#" + id); } catch {}   // a sandboxed frame refuses it
+focusTitle();
+}
+}
+function focusTitle() { const h = [...$$("section.on .ttl")].find(x => x.offsetParent); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab, 1); });
+addEventListener("popstate", () => go(location.hash.slice(1) || "home"));
+$("#resumego").onclick = () => go(lastAt, 1);
+function step(n) {
+const s = $("#summon"); s.dataset.step = n;
+s.querySelectorAll(".prog li").forEach((l, i) => { l.className = i + 1 < n ? "past" : i + 1 === n ? "here" : ""; if (i + 1 === n) l.setAttribute("aria-current", "step"); else l.removeAttribute("aria-current"); });
+}
+const toStep = n => { veilNow(); step(n); scrollTo(0, 0); focusTitle(); };
+let pqMode = false, brainOk = false;
 const ED_HINT = $("#modehint").textContent;
 function setMode(v) {
-pqMode = v === "pq"; brainMode = v === "brain";
+pqMode = v === "pq";
 $$("#mode button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v));
-$("#brainbox").hidden = !brainMode; document.body.classList.toggle("brain", brainMode); (brainMode ? $("#brainrow") : $("#mode").parentElement).append($("#go")); $("#incant").hidden = brainMode; $("#go").textContent = brainMode ? "Open brain wallet" : "Summon";
-if (!brainMode) { wipe($("#brain")); wipe($("#brainsalt")); tools(); }
-stirShow();
-$("#modehint").textContent = brainMode ? "Your key is worked out from a phrase you remember. The same phrase and detail always open the same Algorand account, here or in the Python tool. Nothing is stored." : pqMode ? "A post-quantum master phrase (Falcon-1024): the same 25-word form, different keys. Its address needs the helper, see Lore. Never import it into an ordinary wallet." : ED_HINT;
+$("#modehint").textContent = pqMode ? "For Algorand's Falcon-1024 accounts. This page makes the words; the address needs a separate helper, see How it works. Never put these words into an ordinary wallet." : ED_HINT;
 }
 $$("#mode button").forEach(b => b.onclick = () => setMode(b.dataset.v));
-function themeMode(t) { if (t === "brain") setMode("brain"); else if (brainMode) setMode("ed"); }
+function themeMode(t) { if (secretsHeld.length) return; if (t === "brain") go("remember", 1); else if (at() === "remember") go("home", 1); }
 function sigil(pubBytes) {
 const h = sha512(pubBytes), R = 78, C = 85, pts = [];
 for (let i = 0; i < 13; i++) { const a = (h[i] / 256) * 2 * Math.PI, r = R * (0.35 + 0.65 * (h[i + 13] / 255)); pts.push([C + r * Math.cos(a), C + r * Math.sin(a)]); }
@@ -874,35 +894,36 @@ const o = vault[id], n = o.header == null ? 25 : 26, from = n - (o.lex.bits === 
 return `<ol class="words" data-v="${id}">${Array.from({ length: n }, (_, i) => `<li${i < from ? "" : ' class="chk"'}><span class="w">${DOTS}${o.gloss ? "<small>•••</small>" : ""}</span>${i < from ? "" : '<span class="sr"> (checksum)</span>'}</li>`).join("")}</ol>`;
 }
 const hidden = o => `<div class="shard-text" data-v="${lock(o)}"><span class="w">${DOTS} ${DOTS}</span></div>`;
-const GATE = '<div class="panel gate"><button class="btn ghost hold" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Press and hold to reveal</span></button><p>First make sure nobody can see your screen. The words hide again on their own. To see one word only, press and hold that word.</p></div>';
+const GATE = `<div class="gate"><button class="btn hold" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Press and hold to reveal</span></button><p>Make sure nobody can see your screen. The words hide again by themselves.</p></div>`;
 function identity(payload, pq = false) {
 const d = describe(payload, pq), v = pq ? d.seedId : d.address, what = pq ? "seed id" : "address";
-return `<div class="who"><div class="sigil">${sigil(d.pub)}</div><div><p class="k">${pq ? "seed id · Falcon-1024 master phrase" : "receive address · ed25519 account"}</p>
+return `<div class="who"><div class="sigil">${sigil(d.pub)}</div><div><p class="k">${pq ? "Seed id of this Falcon phrase" : "Your address. It is safe to share: others send to it."}</p>
     <div class="row"><div class="addr">${v}</div><button class="btn ghost sm" data-pub data-copy="${v}">Copy ${what}</button></div></div></div>
-    ${pq ? `<div class="warn">A Falcon address needs key generation, which this page does not run: get it with the helper <code>tools/pqaddr</code> or <code>algokey</code>, as written in Lore. Never import this phrase into an ed25519 wallet such as Pera or Defly. An Algorand ed25519 address is the public key, so that key is public once the address is shown, shared or funded, and ed25519 does not stand against a quantum computer.</div>` : ""}`;
+    ${pq ? `<div class="warn">A Falcon address needs key generation, which this page does not run: get it with the helper <code>tools/pqaddr</code> or <code>algokey</code>, as written in How it works. Never import this phrase into an ed25519 wallet such as Pera or Defly. An Algorand ed25519 address is the public key, so that key is public once the address is shown, shared or funded, and ed25519 does not stand against a quantum computer.</div>` : ""}`;
 }
 const copyBtn = id => `<button class="btn ghost copy" data-c="${id}">Copy</button>`;
 const TSEG = $(".tseg").outerHTML;
 function twin(payload, header = null) {
 const part = (lex, hint, own) => { const id = lock({ b: payload, lex, header, gloss: !own }); return `<div class="${own ? "panel" : "t " + lex.name}">${own ? '<div class="row"><h2>Wallet words</h2></div>' : ""}${copyBtn(id)}${wordList(id)}<p class="hint">${hint}</p></div>`; };
-const chk = "The underlined word is the checksum.";
-return `<div class="twin">${GATE}${part(ALGORAND, chk, 1)}<div class="panel"><div class="row"><h2>In words of</h2>${TSEG}</div>${part(HELLFIRE, "The checksum is the last 44 bits: three words and part of a fourth. No wallet reads this form.")}${part(LUV, chk + " No wallet reads this form.")}${part(GRIMOIRE, chk + " No wallet reads this form.")}</div></div>`;
+const only = "Only dmnemonic reads these.";
+return `${GATE}<div class="twin">${part(ALGORAND, header == null ? "Every Algorand wallet reads these." : "This piece in plain words.", 1)}<div class="panel"><div class="row"><h2>Or in</h2>${TSEG}</div>${part(HELLFIRE, only)}${part(LUV, only)}${part(GRIMOIRE, only)}</div></div>`;
 }
-const saveBox = id => `<div class="panel wf" data-k="${id}"><h2>Save as wallet file</h2>
-  <p class="hint">Seals this key under a password and writes the file to your own disk, named by its address. Nothing is uploaded. The file is as strong as the password and no stronger. <b>This page cannot recover a lost password</b>: it keeps no copy and there is no other way in. More in Lore.</p>
-  <div class="quiz"><label>password, 12 characters or more<input type="password" ${OFF}></label><label>the same password again<input type="password" ${OFF}></label></div>
-  <div class="row"><button class="btn wb"${wOk ? "" : " disabled"}>Save as wallet file</button><span class="hint" role="status"></span><span class="err ww">${wOff()}</span></div></div>`;
-function show(id, msg, seed, pq, { mid = "", save = true, warn = false } = {}) {
+const saveBox = id => `<details class="wf" data-k="${id}"><summary>Save an encrypted copy on this computer</summary>
+  <p class="hint">The file opens here again with its password. <b>A lost password cannot be recovered</b>, so keep the paper too.</p>
+  <div class="quiz"><label>Password, 12 characters or more<input type="password" ${OFF}></label><label>The same password again<input type="password" ${OFF}></label></div>
+  <div class="row"><button class="btn wb"${wOk ? "" : " disabled"}>Save the file</button><span class="hint" role="status"></span><span class="err ww">${wOff()}</span></div></details>`;
+const NEXT = '<div class="row act"><button class="btn big" data-finish>Finish and clear the page</button></div>';
+document.addEventListener("click", e => { if (e.target.closest("[data-finish]")) finish(); });
+function show(id, msg, seed, pq, { save = true, warn = false } = {}) {
 held[id] = last = { seed, pq };
-veilNow();
-$("#" + id).innerHTML = `<p class="${warn ? "warn" : "ok"}">${esc(msg)}</p><div class="panel">${identity(seed, pq)}</div>${twin(seed)}<div class="twin${mid && save ? " even" : ""}">${mid}${save ? saveBox(id) : ""}</div>`;
-tongue(root.dataset.tongue); arrive(id);
+veilNow(); const el = $("#" + id);
+el.innerHTML = `<p class="${warn ? "warn" : "ok"}">${esc(msg)}</p><div class="panel">${identity(seed, pq)}</div><h2>Its words</h2>${twin(seed)}${save ? saveBox(id) : ""}${NEXT}`;
+el.closest("section").classList.add("done"); tongue(root.dataset.tongue); tools(); scrollTo(0, 0);
 say(msg);
 }
-const arrive = id => $("#" + id).scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 function fail(el, e) {
 const u = /^unknown/.test(e.message), m = u ? "Some words were not recognised. Suggestions are ready, hidden like the words." : e.message;
-$(el).innerHTML = `<p class="err">✗ ${esc(m)}</p>` + (u ? hidden({ text: e.message }) + "<p class=\"hint\">Press and hold the dots to read the suggestions.</p>" : "");
+$(el).innerHTML = `<p class="err">${esc(m)}</p>` + (u ? hidden({ text: e.message }) + "<p class=\"hint\">Press and hold the dots to read the suggestions.</p>" : "");
 say(m);
 }
 async function saveWallet(box) {
@@ -927,7 +948,7 @@ else {
 const u = URL.createObjectURL(new Blob([text], { type: "application/json" })), l = document.createElement("a");
 l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
-tell(`Written as ${name}. Find it on your disk and open it once on the Wallet file tab before you rely on it.`);
+tell(`Written as ${name}. Find it on your disk and open it here once before you rely on it.`);
 } catch (e) { tell(e.name === "AbortError" ? "Not saved." : "✗ " + e.message); }
 text = ""; btn.disabled = false;
 }
@@ -955,7 +976,7 @@ function stirFold() { const m = cat(stirPool, new Uint8Array(stirBuf.buffer)), h
 function stirShow() {
 const p = Math.min(1, stirN / STIR), box = $("#stir");
 box.style.setProperty("--p", p);
-box.lastChild.textContent = !stirN ? "Move your mouse or finger here to add your own randomness" : p < 1 ? `Keep moving: ${Math.floor(p * 100)}%` : brainMode ? "Your movement is in. Let the page pick 8 words." : "Your movement is in. Press Summon.";
+box.lastChild.textContent = p < 1 ? (stirN < 9 ? "Optional: move your mouse or finger here to add your own randomness" : `Keep moving: ${Math.floor(p * 100)}%`) : "Your movement is mixed in.";
 }
 function stirClear() { stirPool.fill(0); stirBuf.fill(0); stirAt = stirN = 0; stirShow(); }
 addEventListener("pointermove", e => {
@@ -968,34 +989,45 @@ if (stirN++ <= STIR) stirShow();
 }, { passive: true });
 const takeMoves = () => { if (!stirN) return null; stirFold(); const m = stirPool.slice(); stirClear(); return m; };
 $("#brainpick").onclick = () => {
-const m = takeMoves(); veilNow(); if (!current) { $("#out").innerHTML = OUT_INTRO; tongue(root.dataset.tongue); }
+const m = takeMoves(); veilNow();
 $("#brain").value = brainSuggest(TONGUES.find(l => l.name === root.dataset.tongue), m); if (m) m.fill(0);
-tools(); note("Eight random words are in the box. Press and hold to read them, and write them on paper.");
+$("#brout").replaceChildren(); tools(); note("Eight words are in the box. Reveal them and write them on paper.");
 };
 async function openBrain() {
-const b = $("#go"), p = $("#brain").value, s = $("#brainsalt").value;
+const b = $("#brgo"), p = $("#brain").value, s = $("#brainsalt").value;
 b.disabled = true;
 try {
 if (!brainOk) throw new Error("the brain wallet failed its self-test in this browser, so it stays off");
 const e0 = epoch, seed = await brainSeed(p, s, { tick: x => { if (e0 === epoch) b.textContent = `Working: ${Math.round(x * 100)}%`; } });
 if (e0 !== epoch) return seed.fill(0);          // cleared while it was working: show nothing
 banish(); current = hold(seed);
-show("out", "Your brain wallet is open. Compare the address with the one you wrote down: one wrong letter opens a different, empty account.", current, false);
-} catch (e) { fail("#out", e); arrive("out"); }
-finally { b.disabled = false; b.textContent = brainMode ? "Open brain wallet" : "Summon"; }
+show("brout", "Your account is open. Compare the address with the one you wrote down: one wrong letter opens a different, empty account.", current, false);
+} catch (e) { fail("#brout", e); }
+finally { b.disabled = false; b.textContent = "Open my account"; }
 }
+$("#brgo").onclick = openBrain;
 $("#go").onclick = () => {
-if (brainMode) return openBrain();
 const incantation = $("#incant").value, moves = takeMoves();
 banish();
 current = hold(gatherEntropy(32, incantation, moves)); if (moves) moves.fill(0);
 const q = quizPositions(encode(current, ALGORAND).length);
-show("out", "A new key is made. Reveal its words, write them on paper, then seal.", current, pqMode, { mid: `<div class="panel" id="seal">
-      <h2>Seal</h2>
-      <p class="hint">Write the phrase on paper. Then hide the words and type these three from your copy, in any tongue. This catches a missed or misspelled word before you rely on the backup.</p>
-      <div class="quiz">${q.map(p => `<label>word ${p + 1}<input type="text" data-pos="${p}" ${OFF}></label>`).join("")}</div>
-      <div class="row"><button class="btn" id="sealgo">Seal</button><span id="sealmsg" class="hint" role="status"></span></div>
-    </div>` });
+held.out = last = { seed: current, pq: pqMode };
+$("#out").innerHTML = `<div data-s="2"><h2 class="ttl">Write these words on paper</h2>
+      <p class="sub">Write one list, in order, with the numbers. Both lists are the same key. Whoever has the words has the money, so take no photo and no screenshot.</p>
+      ${twin(current)}
+      <div class="row act"><button class="btn big" id="wrote" disabled>I wrote them down</button><span class="hint" id="wrotehint">Reveal the words first.</span></div></div>
+    <div data-s="3" id="seal"><h2 class="ttl">Check your paper</h2>
+      <p class="sub">Type these three words from your copy, from either list.</p>
+      <div class="quiz">${q.map(p => `<label>Word ${p + 1}<input type="text" data-pos="${p}" ${OFF}></label>`).join("")}</div>
+      <div class="row act"><button class="btn big" id="sealgo">Check</button><button class="link" id="again">Show the words again</button></div><p id="sealmsg" class="hint" role="status"></p></div>
+    <div data-s="4"><h2 class="ttl">Your key is ready</h2>
+      <p class="sub">Your paper is correct. Write the ${pqMode ? "seed id" : "address"} on it too, and keep it where only you can reach it.</p>
+      <div class="panel">${identity(current, pqMode)}</div>${NEXT}
+      ${saveBox("out")}
+      <p><button class="link" data-tab="coven">Split this key among people you trust</button></p></div>`;
+tongue(root.dataset.tongue); tools(); toStep(2); say("A new key is made. Reveal its words and write them on paper.");
+$("#wrote").onclick = () => { toStep(3); $("#seal input").focus({ preventScroll: true }); };
+$("#again").onclick = () => toStep(2);
 $("#sealgo").onclick = () => {
 if (!current) return;
 const all = TONGUES.map(lex => [lex, encode(current, lex)]), inputs = [...$$("#seal input")];
@@ -1005,17 +1037,19 @@ return !w || !all.some(([lex, p]) => lex.lookup(w) === lex.lookup(p[+inp.dataset
 });
 $("#sealmsg").className = bad.length ? "err" : "ok";
 $("#sealmsg").textContent = bad.length
-? `Word ${bad.map(i => +i.dataset.pos + 1).join(", ")} does not match. Check your copy.`
-: "Sealed. Your backup matches. Banish the page when you are done.";
-if (!bad.length) { inputs.forEach(wipe); veilNow(); }
+? `Word ${bad.map(i => +i.dataset.pos + 1).join(", ")} does not match. Look at your paper again, or show the words again.`
+: "Your paper is correct.";
+if (!bad.length) { inputs.forEach(wipe); toStep(4); }
 };
 };
+document.addEventListener("shown", () => { const b = $("#wrote"); if (b && at() === "summon") { b.disabled = false; $("#wrotehint").textContent = ""; } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("#seal input")) $("#sealgo").click(); if (e.key === "Enter" && e.target.id === "wp") $("#ogo").click(); });
 function reveal() {
 const { payload, header, lex, legacy } = rv;
 const old = legacy ? " This is the old 22-word form, which has an 8-bit check only: compare the address, then rewrite it as the 25 words below." : "";
-if (header == null) return show("rout", `Valid ${lex.name} phrase.${old}`, payload, $("#rpq").checked, { warn: legacy });
-const m = `Valid coven shard #${header & 15} in the ${lex.name} tongue. Any ${((header >> 4) & 15) + 1} shards rebuild the key.${old}`;
-$("#rout").innerHTML = `<p class="ok">${m}</p>${twin(payload, header)}`; tongue(root.dataset.tongue); arrive("rout"); say(m);
+if (header == null) return show("rout", `These ${lex === ALGORAND ? "wallet" : lex.name} words are valid.${old}`, payload, $("#rpq").checked, { warn: legacy });
+const m = `This is piece ${header & 15} of a split key. Any ${((header >> 4) & 15) + 1} pieces bring the key back.${old}`;
+$("#rout").innerHTML = `<p class="ok">${m}</p>${twin(payload, header)}${NEXT}`; $("#reveal").classList.add("done"); tongue(root.dataset.tongue); scrollTo(0, 0); say(m);
 }
 $("#rgo").onclick = () => {
 try { rv = decode($("#rin").value); hold(rv.payload); wipe($("#rin")); reveal(); } catch (e) { rv = null; delete held.rout; fail("#rout", e); }
@@ -1026,32 +1060,32 @@ try {
 const box = $("#sin"); let key = last;
 if (box.value.trim()) {
 const { payload, header } = decode(box.value);
-if (header != null) throw new Error("That is already a shard. Paste the full phrase.");
+if (header != null) throw new Error("That is already one piece. Enter the full 25 words.");
 key = last = { seed: hold(payload), pq: $("#spq").checked }; wipe(box);
 }
-if (!key) throw new Error("Paste a phrase, or make or read a key on this page first.");
+if (!key) throw new Error("Enter the words of the key to split.");
 const lex = TONGUES.find(t => t.name === $("#st").value);
 const shards = covenSplit(key.seed, Number($("#sk").value), Number($("#sn").value)); shards.forEach(s => hold(s.y));
 const n = shards.length, k = ((shards[0].header >> 4) & 15) + 1;
-const m = `Coven of ${n}. Any ${k} rebuild the key. Write down the ${key.pq ? "seed id" : "address"} below before handing shards out: it is what you compare when you bind.`;
+const m = `The key is now ${n} pieces. Any ${k} of them bring it back. Give each to a different person, with the ${key.pq ? "seed id" : "address"} below so that the result can be checked.`;
 veilNow(); $("#sout").innerHTML = `<p class="ok">${m}</p><div class="panel">${identity(key.seed, key.pq)}</div>${GATE}` + shards.map(s => {
 const o = { b: s.y, lex, header: s.header };
-return `<div class="shard"><div class="row"><b>shard ${s.header & 15} of ${n}</b>${copyBtn(lock(o))}</div>${hidden(o)}</div>`;
-}).join("");
-arrive("sout"); say(m);
+return `<div class="shard"><div class="row"><b>Piece ${s.header & 15} of ${n}</b>${copyBtn(lock(o))}</div>${hidden(o)}</div>`;
+}).join("") + NEXT;
+$("#coven").classList.add("done"); tools(); scrollTo(0, 0); say(m);
 } catch (e) { fail("#sout", e); }
 };
 $("#bgo").onclick = () => {
 try {
 const box = $("#bin"), shards = box.value.split("\n").map(l => l.trim()).filter(l => l && !/^[—#⛧]/.test(l)).map((l, i) => {
-const d = decode(l); if (d.header == null) throw new Error(`Shard ${i + 1} is a full phrase, not a shard.`);
+const d = decode(l); if (d.header == null) throw new Error(`Line ${i + 1} is a whole key, not a piece.`);
 return { header: d.header, y: hold(d.payload) };
 });
 const secret = hold(covenBind(shards)), un = secret.unconfirmed;      // read before any copy: a copy does not carry it
 wipe(box);
 show("bout", un
-? "These shards give the key below, but nothing here checks that they come from one split: exactly the threshold was given. Compare the address with the one written down at split time. One more shard lets the page check it itself."
-: "The coven is bound. Every extra shard lies on the same curve as the rest.", secret, $("#bpq").checked, { warn: un });
+? "Here is the key, but the page could not check that these pieces belong together. Compare the address with the one written down when the key was split, or add one more piece."
+: "The key is back, and the pieces belong together.", secret, $("#bpq").checked, { warn: un });
 } catch (e) { fail("#bout", e); }
 };
 function drawLex() {
@@ -1064,4 +1098,4 @@ $("#lt").innerHTML = rows.map(([i, w, g, a]) => `<tr><td class="n">${i}</td><td 
 }
 $("#lq").oninput = drawLex;
 if (!fails.length) brainSelfTest().then(f => { brainOk = !f.length; });
-themeMode(root.dataset.theme);</script>
+go(location.hash.slice(1) || (root.dataset.theme === "brain" ? "remember" : "home")); step(1); stirShow();</script>

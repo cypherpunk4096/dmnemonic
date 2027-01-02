@@ -69,7 +69,7 @@ person who wrote it. Standard phrases do the first job well and leave the other 
 ## Quick start
 
 **In a browser:** open `dmnemonic.html` from disk, check that **self-test passed** is shown, and
-choose **Summon**. The page has eight themes: hellfire (the default), luv, brain, cypherpunk, algofi, terminal, paper
+choose **Make a new key**. The page has eight themes: hellfire (the default), luv, brain, cypherpunk, algofi, terminal, paper
 and ice. The hellfire and luv themes open with their own words and the others with demonic; a switch beside the
 phrase changes the words alone.
 
@@ -215,16 +215,16 @@ and references.
 | Known-answer self-test (RFC 8032 Ed25519, SHA-512/256, stored algosdk mnemonic and address vectors, grimoire, hellfire, PQ seed, AES-256-GCM and the wallet file, and this project's own coven vectors) runs at page load and before every CLI command that touches a key. Any failure stops the tool from creating or reading keys. The coven has no outside reference implementation behind it: algosdk has no Shamir sharing. | page, CLI |
 | Randomness only from the OS or browser CSPRNG. An incantation, or your mouse movement, is hashed into it and never replaces it. A [brain wallet](docs/BRAIN.md) is the exception: its key comes from your phrase. | both |
 | No network: the standalone page's Content-Security-Policy is `default-src 'none'`, it loads nothing from any host and uses no library. The hosted front page at dmnemonic.pythai.net is the one exception: it loads its three pictures from its own server. | page |
-| Hidden words are not in the page: dots stand in their place, and the words are worked out from the key only while shown. Revealing takes a **press and hold** and lasts for a countdown (15, 30 or 60 s). Holding one word shows that word alone. A change of tab or window hides everything. **Limit:** malware, a camera, or an extension reading the page while the words are shown still sees them. A **Seal** step checks three random words against your paper copy. | page |
-| **Banish** fills the key buffers the page holds with zeros and clears the page, and also runs after 5 idle minutes. | page |
+| Hidden words are not in the page: dots stand in their place, and the words are worked out from the key only while shown. Revealing takes a **press and hold** and lasts for a countdown (30 s, 1 or 2 minutes). Holding one word shows that word alone. A change of tab or window hides everything. **Limit:** malware, a camera, or an extension reading the page while the words are shown still sees them. A **Check** step checks three random words against your paper copy. | page |
+| **Clear page** fills the key buffers the page holds with zeros and clears the page, and also runs after 5 idle minutes. | page |
 | **Shred**, a switch that is off by default. When on, the page overwrites key buffers and input boxes before clearing them, using your own processor. **Limit:** a browser cannot overwrite strings it has already copied internally (text that was in an input box, on screen, or on the clipboard), so Shred lowers what is left in memory and does not promise none. Closing the browser, or shutting down a live system, is the stronger step. | page |
-| Clipboard: after a **Copy** the page tries to clear the clipboard 30 s later. A browser only allows that while the page is focused and, in Firefox and Safari, shortly after a click or key press, so the page clears the copy only when the browser lets it and **says so when it cannot**. Then clear it yourself: copy something else. The idle Banish cannot clear the clipboard. Clipboard history tools keep their own copies in any case. | page |
+| Clipboard: after a **Copy** the page tries to clear the clipboard 30 s later. A browser only allows that while the page is focused and, in Firefox and Safari, shortly after a click or key press, so the page clears the copy only when the browser lets it and **says so when it cannot**. Then clear it yourself: copy something else. The idle clear cannot clear the clipboard. Clipboard history tools keep their own copies in any case. | page |
 | Secrets are read from standard input, not from arguments, so they stay out of the process list and shell history. An argument still works and prints a warning. | CLI |
 | The wallet file is sealed with a password (PBKDF2-HMAC-SHA-512, 600,000 rounds; AES-256-GCM) and written only to your own disk. See its limits in [docs/WALLET.md](docs/WALLET.md). | page, CLI |
 | Inputs disable autocomplete and spellcheck, since some browsers send spellcheck text off-device. | page |
 | PQ entropy is passed to the helper on stdin, never in argv. The helper never prints the private key. | `tools/pqaddr` |
 | Status chips show self-test, network and local-versus-hosted state. | page |
-| Mobile layout: 44 px touch targets, 16 px inputs (no iOS zoom), sticky tabs and a bottom toolbar clear of the safe area. | page |
+| Mobile layout: 44 px touch targets, 16 px inputs (no iOS zoom), a top bar that stays in view, one full-width button for each step. | page |
 
 ## Repository layout
 

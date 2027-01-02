@@ -1,6 +1,6 @@
 # The brain wallet
 
-The **brain** theme opens the Summon tab on **Brain**: a key worked out from a phrase, each time, and stored nowhere.
+The **brain** theme opens **Use a phrase from memory**: a key worked out from a phrase, each time, and stored nowhere.
 The same phrase and detail give the same Algorand account in the page and in `dmnemonic.py brain`.
 
 ```
