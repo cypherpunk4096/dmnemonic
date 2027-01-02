@@ -69,7 +69,7 @@ person who wrote it. Standard phrases do the first job well and leave the other 
 ## Quick start
 
 **In a browser:** open `dmnemonic.html` from disk, check that **self-test passed** is shown, and
-choose **Summon**. The page has seven themes: hellfire (the default), luv, cypherpunk, algofi, terminal, paper
+choose **Summon**. The page has eight themes: hellfire (the default), luv, brain, cypherpunk, algofi, terminal, paper
 and ice. The hellfire and luv themes open with their own words and the others with demonic; a switch beside the
 phrase changes the words alone.
 
@@ -213,9 +213,9 @@ and references.
 | safeguard | where |
 |---|---|
 | Known-answer self-test (RFC 8032 Ed25519, SHA-512/256, stored algosdk mnemonic and address vectors, grimoire, hellfire, PQ seed, AES-256-GCM and the wallet file, and this project's own coven vectors) runs at page load and before every CLI command that touches a key. Any failure stops the tool from creating or reading keys. The coven has no outside reference implementation behind it: algosdk has no Shamir sharing. | page, CLI |
-| Randomness only from the OS or browser CSPRNG. An incantation is hashed into it and never replaces it. | both |
+| Randomness only from the OS or browser CSPRNG. An incantation, or your mouse movement, is hashed into it and never replaces it. A [brain wallet](docs/BRAIN.md) is the exception: its key comes from your phrase. | both |
 | No network: the standalone page's Content-Security-Policy is `default-src 'none'`, it loads nothing from any host and uses no library. The hosted front page at dmnemonic.pythai.net is the one exception: it loads its three pictures from its own server. | page |
-| Words blurred by default. Revealing them takes a **press and hold** and lasts only for a countdown (15, 30 or 60 s). Holding one word peeks at that word alone. When the page is hidden (another tab, a minimised window) everything blurs again. **Limit:** a window that loses focus but stays visible, for example beside another window or on a second screen, may stay revealed until the countdown ends, so hide the words yourself. A **Seal** step checks three random words against your paper copy. | page |
+| Hidden words are not in the page: dots stand in their place, and the words are worked out from the key only while shown. Revealing takes a **press and hold** and lasts for a countdown (15, 30 or 60 s). Holding one word shows that word alone. A change of tab or window hides everything. **Limit:** malware, a camera, or an extension reading the page while the words are shown still sees them. A **Seal** step checks three random words against your paper copy. | page |
 | **Banish** fills the key buffers the page holds with zeros and clears the page, and also runs after 5 idle minutes. | page |
 | **Shred**, a switch that is off by default. When on, the page overwrites key buffers and input boxes before clearing them, using your own processor. **Limit:** a browser cannot overwrite strings it has already copied internally (text that was in an input box, on screen, or on the clipboard), so Shred lowers what is left in memory and does not promise none. Closing the browser, or shutting down a live system, is the stronger step. | page |
 | Clipboard: after a **Copy** the page tries to clear the clipboard 30 s later. A browser only allows that while the page is focused and, in Firefox and Safari, shortly after a click or key press, so the page clears the copy only when the browser lets it and **says so when it cannot**. Then clear it yourself: copy something else. The idle Banish cannot clear the clipboard. Clipboard history tools keep their own copies in any case. | page |
@@ -233,7 +233,8 @@ dmnemonic.py            CLI and translator (Python, standard library only)
 dmnemonic.html          standalone offline page (built)
 src/core.js             browser engine: SHA-512/256, Ed25519, packing, coven, self-test
 src/ui.html             page markup, styles and UI logic
-src/head.html           search and sharing metadata for the standalone page
+src/brain.js            the brain wallet (docs/BRAIN.md)
+src/head.html           theme colour and favicon; search and sharing data is on the landing page only
 src/flipdeck.html       the logo on the hosted front page: three pictures on a card that turns (a reusable template)
 assets/                 favicon, Apple touch icon, sharing card and their renderer
 assets/hero/            the three flip-deck pictures, the share picture, and hero.json naming them
@@ -257,6 +258,7 @@ LICENSE*                dual license: GPL-3.0-or-later (client side), MIT (backe
 | [docs/WALLET.md](docs/WALLET.md) | the wallet file: its format field by field, what it protects against and what it does not |
 | [docs/HELLFIRE.md](docs/HELLFIRE.md) | the third tongue of 4,096 words, and tongues made from books with `tools/hellfire.py` |
 | [docs/LUV.md](docs/LUV.md) | the luv tongue: its 64 roots and 32 endings, and what it is not |
+| [docs/BRAIN.md](docs/BRAIN.md) | The brain wallet: its rule, its dangers, and movement as randomness |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Algorand PQ accounts in practice, and a technical survey of Falcon with references |
 | [docs/LORE.md](docs/LORE.md) | how mnemonics came to be, the two tongues, all 64 roots and 32 endings with sources, the coven, the sigil |
 | [docs/SPEC.md](docs/SPEC.md) | the format, precise enough to implement, with test vectors |

@@ -74,7 +74,7 @@ Choose the reading **before** you summon, because it decides how the phrase may 
 An **incantation** is optional. Any text you type is hashed into the system randomness. It can add
 entropy but never replace it, so a memorable phrase is safe to add and useless on its own.
 
-The page shows the words blurred. When nobody can see your screen, press and hold **Hold to reveal** for about a second. The words stay visible for the time you chose (15, 30 or 60 seconds), then blur again. To copy one word at a time, press and hold just that word: it shows only while your finger or mouse button is down. Switching to another tab or minimising the window blurs everything at once. A window that stays visible behind or beside another one may not blur until the countdown ends, so tap **Hold to reveal** again to hide the words before you turn away.
+The page shows dots in place of the words. When nobody can see your screen, press and hold **Hold to reveal** for about a second. The words stay visible for the time you chose (15, 30 or 60 seconds), then hide again. To copy one word at a time, press and hold just that word: it shows only while your finger or mouse button is down. Switching to another tab or minimising the window blurs everything at once. A window that stays visible behind or beside another one may not blur until the countdown ends, so tap **Hold to reveal** again to hide the words before you turn away.
 
 For this ceremony, write the words by hand. Do not use **Copy**: the page can clear the clipboard only when the browser lets it, and says so when it cannot.
 

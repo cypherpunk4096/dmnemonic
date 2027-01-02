@@ -109,5 +109,21 @@
       },
       "sealed": "jl++wNSgffTiGF3VeEW1hN8PnAYvywsxB/YElaR0Faye8xjhCx5FyjzfwZBlWD6J"
     }
+  },
+  "brain": {
+    "quick": {
+      "phrase": "  Karibuhome abundantriver shambabloom\nbelovedsong ZAWADIPEARL harambeecircle honeybread timelessdawn ",
+      "detail": "Café 1",
+      "n": 1024,
+      "seed": "60804036f0a8db1170843d13bc1f9d871d183fe2f7a7f43ffe571642ef43071e",
+      "address": "FW3C2FPGOHTXMWWRXJ5PWM64YGSL3EJSACVQEZRSTM5LGEFJDC6SKEGOHE"
+    },
+    "full": {
+      "phrase": "  Karibuhome abundantriver shambabloom\nbelovedsong ZAWADIPEARL harambeecircle honeybread timelessdawn ",
+      "detail": "Café 1",
+      "n": 131072,
+      "seed": "b5bcffad28016b6f2ac7eeeaf41ad0d1c4c46c8d664d3d4e28c4ebe61440e8c8",
+      "address": "GKRYFOY4TCBSEWCLGYYFA6KDKW37DBH4AMMLFJ2CQRMCQDZBS3ZWRRDWIE"
+    }
   }
 }

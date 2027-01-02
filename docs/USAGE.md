@@ -195,14 +195,15 @@ Open `dmnemonic.html` from disk. It loads nothing from any host and uses no libr
 
 Controls on every tab. The reveal, Banish and Shred controls appear once there is a key or a typed secret on the page:
 
-- **Hold to reveal**: words are blurred by default. Press and hold the button (or hold Space or Enter on it) for about a second to show them. A countdown runs for the time set in **for** (15, 30 or 60 s), then they blur again. Tap the button during the countdown to hide them at once.
+- **Hold to reveal**: words are hidden by default, and a hidden word is not in the page at all: dots stand in its place. Press and hold any reveal button (or hold Space or Enter on it) for about a second. A countdown runs for 15, 30 or 60 s, then they hide again. Tap the button during the countdown to hide them at once.
 - **Peek**: press and hold a single word or shard to see just that one while you hold it.
-- Switching tabs or minimising the window blurs everything again at once. A window that only loses focus and stays visible (beside another window, on a second screen) may stay revealed until the countdown ends: hide the words yourself before you look away.
+- Everything hides again at once when you change tab, minimise the window, or give another window the focus.
 - **Banish all**: fills the key bytes with zeros and clears the page. It also runs after 5 idle minutes.
 - **Shred**: a switch, off by default. When it is on, the page overwrites key buffers and the input boxes before it clears them, using your own processor (nothing is sent anywhere). Limit: a browser cannot overwrite strings it has already copied internally, such as text that was typed, shown or copied, so some of it can stay in memory until the browser is closed. Shred makes less of it stay; it does not make none.
 - **Copy** buttons put text on the clipboard. The page tries to clear it 30 seconds later, and clears it only when the browser lets it: the page must still be focused, and Firefox and Safari also want a recent click or key press. When it cannot clear the clipboard the page says so; copy something else to push the phrase out. The idle Banish cannot clear the clipboard. A clipboard manager keeps its own history whatever the page does.
-- **Theme**: seven themes. **hellfire** is the default; **luv**, **cypherpunk**, **algofi**, **terminal**, **paper** and **ice** are the others. The theme also picks the tongue shown first: hellfire and luv show their own words, the rest show demonic. A theme changes nothing about the key.
-- **Tongue switch** (hellfire, luv, demonic): changes the words without changing the theme. It never lifts the blur.
+- **Theme**: eight themes. **hellfire** is the default; **luv**, **brain**, **cypherpunk**, **algofi**, **terminal**, **paper** and **ice** are the others. The theme also picks the tongue shown first: hellfire and luv show their own words, brain shows luv and opens the [brain wallet](BRAIN.md), the rest show demonic. A theme changes nothing about the key.
+- **Tongue switch** (hellfire, luv, demonic): changes the words without changing the theme. It never uncovers a hidden word.
+- **Movement**: moving the mouse or a finger adds your own randomness on top of the browser's. Optional; see [BRAIN.md](BRAIN.md).
 
 ### The wallet file
 
@@ -238,30 +239,12 @@ Environment variables read by `build.py`:
 
 | variable | default | what it sets |
 |---|---|---|
-| `DMNEMONIC_ORIGIN` | `https://deltaverse.pythai.net` | the site the page belongs to: canonical, Open Graph and JSON-LD URLs |
-| `DMNEMONIC_SITE` | `<origin>/dmnemonic` | the page's own address, when it is not under the origin |
-| `DMNEMONIC_OG` | `<origin>/gfx/og-dmnemonic.png` | the address of the share picture |
-| `DMNEMONIC_SITE_OUT` | unset | a folder to write the site into: `index.html` with the flip deck, `dmnemonic.html`, the three pictures, the share cards `og-dmnemonic.png` and `share.jpg`, and `SHA256SUMS.txt` ([ops/README.md](../ops/README.md)) |
+| `DMNEMONIC_SITE_OUT` | unset | a folder to write the site into: `index.html` with the flip deck, `dmnemonic.html`, the three pictures and `SHA256SUMS.txt` ([ops/README.md](../ops/README.md)) |
 | `DMNEMONIC_PERMAWEB` | unset | set to `1` to stop the build when a file is over the permaweb's free size |
 
-Changing the first three changes the bytes of `dmnemonic.html` and so its hash. Build once more with none of
-them set before committing, so the tracked file and `dist/SHA256SUMS` stay the usual ones.
-
-The standalone page also gets the search and sharing head from `src/head.html`: description,
-canonical URL, Open Graph and Twitter cards, JSON-LD (`WebApplication`, `SoftwareSourceCode`,
-`BreadcrumbList`), theme colours, the SVG favicon and the Apple touch icon (both inlined as data
-URIs, which the page's CSP allows). URLs point at `https://deltaverse.pythai.net/dmnemonic` by
-default: that is the canonical address written into the repository's `dmnemonic.html`. The page's own site,
-`https://dmnemonic.pythai.net/`, is built with `DMNEMONIC_SITE` and names itself as canonical
-([ops/README.md](../ops/README.md)). Set `DMNEMONIC_ORIGIN` to host it elsewhere:
-
-```sh
-DMNEMONIC_ORIGIN=https://example.org ./build.py
-```
-
-The sharing card is served separately, at `<origin>/gfx/og-dmnemonic.png`. Its sources are in
-`assets/`: `favicon.svg`, `og.html`, and `render.py`, which re-renders `og-dmnemonic.png` and
-`apple-touch-icon.png` (development only; it needs Playwright).
+The page carries no search or sharing data, no link and no address of ours: that all lives on the landing page,
+`ops/landing.html`. The build stops if `dmnemonic.html`, the file people save, holds a link or a web address. The share
+card's source is `assets/og.html`; `assets/render.py` renders it (development only; it needs Playwright).
 
 ## Mobile
 

@@ -1,8 +1,7 @@
 # dmnemonic.pythai.net
 
 The page, served as it is. `index.html` is the page with the logo, three pictures on a card that turns; `dmnemonic.html` is the
-plain page with no pictures, the file to save and carry offline. Beside them are the three pictures, the share cards
-`og-dmnemonic.png` and `share.jpg`, and `SHA256SUMS.txt`. The two HTML files are different files with different hashes: that is expected. Static files
+plain page with no pictures, the file to save and carry offline. Beside them are the three pictures and `SHA256SUMS.txt`. The two HTML files are different files with different hashes: that is expected. Static files
 on the PYTHAI server, two Apache sites in this folder, certificate by certbot.
 
 | file here | port | what it does |
@@ -24,39 +23,36 @@ Headers on the HTTPS site:
   target, no base, no framing. `index.html` loads its three pictures from this server and nothing else.
   **Limit:** a content policy does not stop a page from navigating away, so it is not a defence against a changed
   page; HTTPS and the saved, hash-checked file are.
-- `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`.
+- `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`,
+  `Cross-Origin-Opener-Policy: same-origin`, and a `Permissions-Policy` that refuses camera, microphone, screen capture,
+  location, device ports and reading the clipboard.
+- `Cache-Control: no-store` on the HTML: no browser or proxy keeps a copy of the page.
+- `X-Robots-Tag: noindex`: search and sharing belong to the landing page, and `/og-dmnemonic.png` redirects to its card.
+
+**The access log** holds the time, method, path, result and size of each request. It does not hold the visitor's address,
+browser, referring page, or anything after a `?`. Keys and words never reach the server, so they cannot be in any log.
 
 ```bash
-DMNEMONIC_SITE=https://dmnemonic.pythai.net/ DMNEMONIC_OG=https://dmnemonic.pythai.net/og-dmnemonic.png \
-  DMNEMONIC_SITE_OUT=/tmp/dmnemonic-site python3 build.py     # the folder: 8 files
+DMNEMONIC_SITE_OUT=/tmp/dmnemonic-site python3 build.py     # the folder: 6 files
 # copy the folder's files to /var/www/dmnemonic/
-python3 build.py          # then build again without them, so the file in the repository is the usual one
 git status --short dmnemonic.html dist/     # must print nothing: the tracked page is unchanged
 sha256sum /tmp/dmnemonic-site/dmnemonic.html dmnemonic.html    # compare the two; see below
 ```
 
 **The file to save must be the repository's file.** A visitor who saves `dmnemonic.html` from the site should be
 able to compare it with the hash published in the repository (`dist/SHA256SUMS`). So before copying the folder,
-compare the two hashes printed by the last line above. If they are the same, publish. If they differ, the build
-wrote the site's address into the saved file: copy the repository's `dmnemonic.html` over the folder's one and make
-`SHA256SUMS.txt` again (`cd /tmp/dmnemonic-site && sha256sum * > SHA256SUMS.txt` after removing the old one),
-so that there is one `dmnemonic.html` in the world and one hash for it. `index.html` is a different file and has
+compare the two hashes printed by the last line above: they must be the same. `index.html` is a different file and has
 its own line in `SHA256SUMS.txt`.
 
-**Known limits of the share data** (they affect link previews and crawlers, not keys): built as above, `index.html`
-still names DELTAVERSE as its site in the share and search data, because those lines follow `DMNEMONIC_ORIGIN`.
-That is decided in `build.py` and `src/head.html`, not here.
-
 The folder holds `index.html` (the page with the flip deck of three pictures, `src/flipdeck.html`), the three
-pictures, `share.jpg`, `dmnemonic.html` (the plain page, no pictures: the file to save and carry offline) and
+pictures, `dmnemonic.html` (the plain page, no pictures: the file to save and carry offline) and
 `SHA256SUMS.txt`. The site's header lets the page load pictures from its own address only (`img-src 'self' data:`).
 So `index.html` does make three requests, all to this server, for its pictures; the saved `dmnemonic.html` makes none.
 
 ## The same folder on the permaweb, under a name minted at overlord_overlord.ar.io
 
 The two HTML files are over Turbo's free size (106,496 bytes) since 2027-01-02, so uploading them is paid. Set
-`DMNEMONIC_PERMAWEB=1` to have the build stop at a file over that size. Build it with
-`DMNEMONIC_SITE=https://dmnemonic_overlord.ar.io/` (and `DMNEMONIC_OG` to match), then at
+`DMNEMONIC_PERMAWEB=1` to have the build stop at a file over that size. Build it, then at
 <https://overlord_overlord.ar.io/?edit=dmnemonic>: sign in with the wallet (one signature), mint the name
 `dmnemonic` under **overlord** if it is not yours yet, choose the folder, publish. The page then opens at
 `https://dmnemonic_overlord.ar.io/`. Publishing is permanent, and minting and pointing a name are the wallet

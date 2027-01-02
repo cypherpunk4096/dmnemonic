@@ -22,8 +22,11 @@ ROUNDS = d.WALLET_ROUNDS_MIN
 DRIVER = r"""
 ;(async () => {
   const fs = require("node:fs"), inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-  const T = { dmnemonic: ALGORAND, demonic: GRIMOIRE, hellfire: HELLFIRE, luv: LUV }, out = { selfTest: selfTest(), walletSelfTest: await walletSelfTest(), cases: [] };
+  const T = { dmnemonic: ALGORAND, demonic: GRIMOIRE, hellfire: HELLFIRE, luv: LUV }, out = { selfTest: selfTest(), walletSelfTest: await walletSelfTest(), brainSelfTest: await brainSelfTest(), brain: [], cases: [] };
   const refuses = f => { try { f(); return false; } catch (e) { return e.message; } };
+  for (const [p, s, n] of inp.brain) out.brain.push(hex(await brainSeed(p, s, { N: n })));
+  out.brainWeak = []; for (const p of inp.weak) try { await brainSeed(p, "", { N: 16 }); out.brainWeak.push(false); } catch (e) { out.brainWeak.push(true); }
+  out.suggest = [GRIMOIRE, HELLFIRE, LUV].map(l => brainSuggest(l, new Uint8Array(64).fill(7)));
   for (const c of inp.cases) {
     const seed = unhex(c.seed), r = { phrases: {}, read: {}, shards: {}, numbered: {} };
     for (const [name, lex] of Object.entries(T)) {
@@ -65,7 +68,7 @@ def engine_from_src():
         json.dumps(d.LUV_ROOTS), json.dumps(d.LUV_ENDINGS))
     core = (ROOT / "src/core.js").read_text(encoding="utf-8")
     assert core.count("/*@@VECTORS@@*/") == 1
-    return data + core.replace("/*@@VECTORS@@*/", json.dumps(d.VECTORS)) + "\n" + (ROOT / "src/wallet.js").read_text(encoding="utf-8")
+    return data + core.replace("/*@@VECTORS@@*/", json.dumps(d.VECTORS)) + "\n" + (ROOT / "src/wallet.js").read_text(encoding="utf-8") + "\n" + (ROOT / "src/brain.js").read_text(encoding="utf-8")
 
 
 def numbered(words):
@@ -99,15 +102,26 @@ class Twins(unittest.TestCase):
                 c["wallet"] = {"pq": pq, "password": pw, "salt": salt.hex(), "nonce": nonce.hex(), "rounds": ROUNDS,
                                "file": d.wallet_seal(seed, pq, pw, salt, nonce, ROUNDS)}
             cases.append(c)
+        full = d.VECTORS["brain"]["full"]
+        brain = [[full["phrase"], full["detail"], full["n"]], ["\u00c9t\u00e9 \u0130stanbul \uff26\uff35\uff2c\uff2c \u03a3\u03a3\u03a3 one two\tthree\r\nfour\u00a0five", " \u212b ", 1024]]
+        brain += [[d.brain_suggest(lex), secrets.token_hex(4), 1024] for lex in (d.GRIMOIRE, d.HELLFIRE, d.LUV)]
+        weak = ["", "correct horse battery staple", "one one one one one one one two", "to be or not to be that is", " a b c d e f g "]
         with tempfile.TemporaryDirectory() as t:
             t = pathlib.Path(t)
             (t / "engine.js").write_text(engine + DRIVER, encoding="utf-8")
-            (t / "in.json").write_text(json.dumps({"cases": cases}), encoding="utf-8")
+            (t / "in.json").write_text(json.dumps({"cases": cases, "brain": brain, "weak": weak}), encoding="utf-8")
             run = subprocess.run([NODE, str(t / "engine.js"), str(t / "in.json"), str(t / "out.json")], capture_output=True, text=True, timeout=900)
             self.assertEqual(run.returncode, 0, run.stderr[-2000:])
             out = json.loads((t / "out.json").read_text(encoding="utf-8"))
         self.assertEqual(out["selfTest"], [], "the page engine's own self-test")
         self.assertEqual(out["walletSelfTest"], [], "the page engine's wallet self-test")
+        self.assertEqual(out["brainSelfTest"], [])
+        self.assertEqual(out["brain"], [d.brain_seed(*b).hex() for b in brain]); self.assertEqual(out["brain"][0], full["seed"])
+        self.assertTrue(all(out["brainWeak"]))
+        for w in weak:
+            with self.assertRaises(d.PhraseError): d.brain_seed(w)
+        for words, lex in zip(out["suggest"], (d.GRIMOIRE, d.HELLFIRE, d.LUV)):
+            self.assertEqual((len(words.split()), set(words.split()) <= set(lex.words)), (8, True))
         self.assertEqual(len(out["cases"]), keys)
         for c, r in zip(cases, out["cases"]):
             seed = bytes.fromhex(c["seed"])

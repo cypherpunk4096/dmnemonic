@@ -168,3 +168,4 @@ master, 2026-12-31).
   changes nothing in the phrase or shard formats above.
 - **2027-01-02, luv.** A tongue of 2,048 words over the same numbers as the wallet phrase (§2). It adds a wordlist and
   changes no format.
+- **2027-01-02, brain v1.** A key derived from a phrase with scrypt ([BRAIN.md](BRAIN.md)). No phrase format changes.

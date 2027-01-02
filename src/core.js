@@ -270,11 +270,11 @@ function covenBind(shards) {
   secret.unconfirmed = pts.length === k;
   return secret;
 }
-function gatherEntropy(n, incantation) {
-  const raw = randomBytes(n);
-  if (!incantation) return raw;
+function gatherEntropy(n, incantation, moves) {      // moves: 64 bytes hashed from pointer movement, or nothing
+  const raw = randomBytes(n), enc = new TextEncoder();
+  if (!incantation && !moves) return raw;
   // Extra input is hashed into the browser's randomness; it can never weaken it.
-  const mix = cat(raw, new TextEncoder().encode("\0incantation\0" + incantation)), out = sha512(mix).slice(0, n);
+  const mix = cat(raw, enc.encode(incantation ? "\0incantation\0" + incantation : ""), enc.encode(moves ? "\0movement\0" : ""), moves || new Uint8Array(0)), out = sha512(mix).slice(0, n);
   raw.fill(0); mix.fill(0);
   return out;
 }

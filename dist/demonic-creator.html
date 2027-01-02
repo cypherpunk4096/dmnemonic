@@ -6,15 +6,15 @@
   WITHOUT ANY WARRANTY; see LICENSE-GPL-3.0. Client-side component.
 -->
 <title>dmnemonic Creator</title>
-<style>:root{--bg:#170806;--panel:#24100b;--well:#0f0504;--line:#4f2517;--edge:#b0603c;--ink:#ffeee0;--muted:#dcb29b;--fill:#ffb02e;--on:#1c0a00;--bad:#ff9d8c;--acc:#ffc45c;--ok:#8fd6ff;--pb:1px solid #6b2f1c;--r:0px; --rule:linear-gradient(90deg,#ffe08a,#ffb02e 12%,#e2491b 45%,#6b2f1c 80%);--glow:radial-gradient(70% 330px at 30% -60px,rgba(226,73,27,.3),transparent); --head:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif;--body:var(--head);--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;color-scheme:dark} [data-theme=luv]{--bg:#0b0712;--panel:#150d22;--well:#0b0614;--line:#33244f;--edge:#8f6fc0;--ink:#f7f2f9;--muted:#c3b3d2;--fill:#e3b25f;--on:#1a0f05;--bad:#ff8fae;--acc:#f5d689;--ok:#3ff0b0;--pb:1px solid #33244f;--r:14px; --rule:linear-gradient(90deg,#ff006e,#8338ec 40%,#e3b25f 75%,transparent);--glow:radial-gradient(60% 350px at 75% -80px,rgba(255,0,110,.24),transparent),radial-gradient(60% 350px at 15% -80px,rgba(131,56,236,.3),transparent); --head:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} [data-theme=cypherpunk]{--bg:#08070d;--panel:#14111f;--well:#0c0a14;--line:#2e2748;--edge:#8068b4;--ink:#ecebf5;--muted:#a9a4c4;--fill:#c58cff;--on:#08070d;--bad:#f09aa6;--acc:#c58cff;--ok:#6fe7f0;--pb:3px double #5b3f8a;--r:3px;--rule:linear-gradient(#5b3f8a,#5b3f8a);--glow:none} [data-theme=algofi]{--bg:#101317;--panel:#191d23;--well:#0c0f13;--line:#2b313a;--edge:#75829a;--ink:#e8ebef;--muted:#a4acb8;--fill:#74a9ff;--on:#04101f;--bad:#f09aa6;--acc:#74a9ff;--ok:#6ee7a8;--pb:1px solid #465160;--r:8px;--rule:linear-gradient(#465160,#465160);--glow:none;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} @media(prefers-color-scheme:light){[data-theme=algofi]{--bg:#f2f4f6;--panel:#fff;--well:#eef1f5;--line:#d5d9df;--edge:#76808e;--ink:#171b21;--muted:#4d5562;--fill:#0b4fc4;--on:#fff;--bad:#a3212f;--acc:#0b4fc4;--ok:#116b33;--pb:1px solid #98a2af;color-scheme:light}} [data-theme=terminal]{--bg:#000;--panel:#010c04;--well:#000;--line:#0f4a22;--edge:#1f9d45;--ink:#33ff66;--muted:#22c55e;--fill:#33ff66;--on:#000;--bad:#ff8f8f;--acc:#b6ffc8;--ok:#ffd75e;--pb:1px solid #1f9d45;--rule:linear-gradient(#1f9d45,#1f9d45);--glow:none;--head:var(--mono)} [data-theme=paper]{--bg:#f3f5f8;--panel:#fff;--well:#eef0f5;--line:#cfd6e2;--edge:#6f7b90;--ink:#131a26;--muted:#566074;--fill:#3a2fb8;--on:#fff;--bad:#8f2f3c;--acc:#3a2fb8;--ok:#0b6a56;--pb:1px solid #8f9bb0;--r:3px;--rule:linear-gradient(#131a26,#131a26);--glow:none;color-scheme:light} [data-theme=ice]{--bg:#02050b;--panel:#08121e;--well:#01040a;--line:#133549;--edge:#2f89a8;--ink:#dff6ff;--muted:#93b7ca;--fill:#59e6ff;--on:#00131c;--bad:#ff62ad;--acc:#59e6ff;--ok:#7dffc8;--pb:1px solid #1c6f8c;--r:3px;--rule:linear-gradient(90deg,#59e6ff,#133549);--glow:none;--head:var(--mono)} *{box-sizing:border-box} html{-webkit-text-size-adjust:100%;scroll-padding-top:80px} body{margin:0;background:var(--glow) no-repeat var(--bg);color:var(--ink);font:17px/1.55 var(--body)} .wrap{max-width:1160px;margin:0 auto;padding:24px 24px 72px} header{display:flex;gap:16px 40px;align-items:center;margin-bottom:20px} .head{flex:1 1 0;min-width:0;position:relative} h1{display:flex;align-items:center;gap:.3em;font:600 clamp(30px,3.7vw,46px)/1.1 var(--head);letter-spacing:-.01em;margin:0} [data-theme=luv] :is(h1,h2,h3,dt){font-weight:500} h1 svg{width:.9em;height:.9em;flex:none;fill:none;stroke:var(--fill);stroke-width:4;stroke-linejoin:round} h1 .heart{display:none;fill:#ff006e;stroke:none} [data-theme=luv] h1 .heart{display:block}[data-theme=luv] h1 .star{display:none} .lede{font-size:20px;line-height:1.4;margin:8px 0 12px} .status{display:flex;flex-wrap:wrap;gap:2px 18px} .chip{font-size:14px;color:var(--muted)} .chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px} .chip.is-good{color:var(--ok)} .chip.is-bad{color:var(--bad)} .chip.is-warn{color:var(--acc)} #st-why{font-size:14px;color:var(--muted);margin:6px 0 0} .pick{position:absolute;right:0;top:0;z-index:9} #tb::after{content:"";display:inline-block;margin-left:9px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle} .pick ul{position:absolute;top:100%;right:0;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--edge);border-radius:var(--r)} .pick li .btn{width:100%;border:0;text-align:left} .pick [aria-pressed=true]::after{content:" ✓"} .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;background:var(--bg);margin-bottom:20px;padding-bottom:2px} .bar::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--rule)} nav{display:flex;gap:28px} nav button{font:17px var(--body);background:none;color:var(--muted);border:0;border-bottom:4px solid transparent;padding:10px 0 8px;cursor:pointer;white-space:nowrap} nav button:hover{color:var(--ink)} nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--fill)} :focus-visible{outline:2px solid var(--acc);outline-offset:2px} nav :focus-visible{outline-offset:-3px} .js section{display:none}.js section.on{display:block} html:not(.js) :is(.bar,.pick,.tseg){display:none} .panel{background:var(--panel);border:var(--pb);padding:22px 24px;border-radius:var(--r);margin-bottom:16px;min-width:0} h2{font:600 24px/1.2 var(--head);margin:0 0 8px;text-wrap:balance} h3,.k{font:600 18px/1.3 var(--head);margin:24px 0 6px} .k{font:15px var(--body);color:var(--muted);margin:0} p{max-width:70ch;text-wrap:pretty} .panel>:last-child{margin-bottom:0} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .row h2{margin:0} label{color:var(--muted);font-size:15px} input,textarea,select{font:16px var(--mono);background:var(--well);color:var(--ink);border:1px solid var(--edge);border-radius:min(var(--r),8px);padding:8px 10px;max-width:100%} ::placeholder{color:var(--muted);opacity:1} textarea{width:100%;min-height:110px;resize:vertical} textarea+.row{margin-top:10px} input[type=number]{width:70px} input[type=text]{flex:1 1 220px;min-width:0} .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px} .ck input{width:20px;height:20px;flex:none;accent-color:var(--fill)} .btn{font:600 17px var(--body);color:var(--on);background:var(--fill);border:0;padding:10px 24px;border-radius:min(var(--r),22px);cursor:pointer} [data-theme=luv] .btn{border-radius:22px} .btn.ghost{background:none;color:var(--ink);border:1px solid var(--edge);font-weight:400} .btn.sm{font-size:15px;padding:6px 14px} .btn:disabled{opacity:.4;cursor:not-allowed} .seg{display:inline-flex;border:1px solid var(--edge);border-radius:min(var(--r),22px);overflow:hidden} .seg button{font:16px var(--body);background:none;color:var(--muted);border:0;padding:8px 14px;cursor:pointer} .seg button[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:600} .seg button:focus-visible{outline-offset:-3px} .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 40px;margin:28px 0 0;padding:0;list-style:none;counter-reset:s} .steps li{counter-increment:s;color:var(--muted);font-size:16px} .steps b{display:block;font:600 20px/1.3 var(--head);color:var(--ink)} .steps b::before{content:counter(s) ". ";color:var(--acc)} .show{margin-top:30px} .show dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px 24px;margin:14px 0 0} .show dt{font:600 clamp(21px,2.5vw,31px)/1.15 var(--head);color:var(--acc)} .show dd{margin:3px 0 0;color:var(--muted);font-size:15px;max-width:24ch} [data-tongue=demonic] .t:not(.demonic),[data-tongue=luv] .t:not(.luv),[data-tongue=hellfire] .t:not(.hellfire){display:none} .who{display:flex;gap:24px;align-items:center} .who>div:last-child{flex:1 1 0;min-width:0} .addr{flex:1 1 300px;font:600 clamp(15px,2vw,20px)/1.4 var(--mono);overflow-wrap:anywhere;color:var(--acc)} .twin{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px} .twin.even{grid-template-columns:repeat(2,minmax(0,1fr))} .twin .panel{position:relative} .twin .copy{position:absolute;right:24px;top:20px} .twin .hint{font-size:15px;margin:12px 0 0} .twin .row{min-height:44px;margin-bottom:8px} ol.words{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:0 14px;counter-reset:w} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))} ol.words li{counter-increment:w;font:16px/1.35 var(--mono);border-bottom:1px solid var(--line);padding:7px 0 7px 28px;position:relative;min-width:0;overflow-wrap:anywhere} ol.words li::before{content:counter(w);position:absolute;left:0;color:var(--muted);font-size:13px;top:9px} ol.words li small{display:block;font:14px/1.3 var(--body);color:var(--muted)} ol.words li.chk{border-bottom:3px solid var(--acc)} .t ol.words li{color:var(--ok)} .veiled :is(ol.words li,.shard-text),.veiled :is(textarea,#incant):not(:focus,:placeholder-shown){filter:blur(7px);transition:filter .12s} .veiled :is(ol.words li,.shard-text){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer} .veiled .peek.peek,.veiled ol.words li::before{filter:none} .hint{color:var(--muted);font-size:16px} .err{color:var(--bad);font-weight:600} .ok{color:var(--ok);font-weight:600} .shard{font:15px var(--mono);background:var(--well);border:1px solid var(--line);padding:10px 14px;margin:8px 0;overflow-wrap:anywhere;border-radius:min(var(--r),8px)} .shard b{font-family:var(--body);color:var(--acc)} .sigil svg{width:120px;height:120px;display:block} .bits{font:14px var(--mono);overflow-x:auto;background:var(--well);padding:12px;border:1px solid var(--line);white-space:pre} table{border-collapse:collapse;width:100%;font-size:16px} td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left} th{position:sticky;top:0;background:var(--panel)} td.m{font-family:var(--mono);font-size:15px;color:var(--ok)} td.n,td.m+td+td{color:var(--muted)} .lex{max-height:60vh;overflow:auto;margin-top:12px} .warn{border-left:3px solid var(--fill);padding:8px 12px;background:color-mix(in srgb,var(--fill) 8%,transparent);margin:12px 0} .quiz{align-items:end;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0} #seal .quiz{grid-template-columns:repeat(3,minmax(0,1fr))} .quiz label{display:grid;gap:4px} .quiz input{width:100%} .toolbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0} .busy .toolbar{display:flex} .toolbar .btn{font-size:16px;padding-inline:14px} footer{color:var(--muted);font-size:14px;margin-top:40px} .copy{margin-left:auto} button,.btn,select,input:not([type=checkbox]){min-height:44px;touch-action:manipulation} .hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} .hold .fill{position:absolute;inset:0;background:color-mix(in srgb,var(--fill) 30%,transparent);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none} .hold .lbl{position:relative;font-variant-numeric:tabular-nums} .hold.on{border-color:var(--acc)} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} a{color:var(--acc)}a,code{overflow-wrap:anywhere} footer p{margin:6px 0;max-width:none} @media(max-width:900px){.twin{grid-template-columns:minmax(0,1fr)}.show dl{grid-template-columns:1fr 1fr}} @media(max-width:720px){ html{scroll-padding:70px 0 100px} .wrap{padding:16px 16px 40px} .busy .wrap{padding-bottom:150px} header{display:grid;grid-template-columns:minmax(0,1fr);gap:16px} h1{font-size:25px;min-height:44px}h1 svg{width:0;margin-right:-.3em} .twin .copy{right:16px;top:14px} .twin.even{grid-template-columns:minmax(0,1fr)} .lede{font-size:18px} .bar{display:contents} nav{position:sticky;top:0;z-index:5;background:var(--bg);overflow-x:auto;margin:0 -16px 16px;padding:env(safe-area-inset-top,0px) 16px 0;gap:24px;scrollbar-width:none;border-bottom:2px solid var(--line)} nav::-webkit-scrollbar{display:none} nav button{flex:0 0 auto} .toolbar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--edge)} .toolbar .hold{flex:1 1 100%} .toolbar>:not(.hold,.sr){flex:1 1 auto} .seg{display:flex;width:100%}.seg button{flex:1 1 0;padding-inline:6px} #go,#rgo,#sgo,#bgo,#ogo{flex:1 1 100%} .panel{padding:16px} .steps{grid-template-columns:1fr;gap:14px} ol.words{grid-template-columns:repeat(2,minmax(0,1fr))} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .t ol.words li{font-size:15px} .sigil svg{width:76px;height:76px}.who{gap:14px;align-items:flex-start} } @media(prefers-reduced-motion:reduce){*{transition:none!important}} </style>
-<script>!function(d,t){try{t=(/[?&]theme=(\w+)/.exec(location.search)||[])[1]||localStorage.getItem("cypherpunk.style")}catch(e){}d.dataset.theme=/^(luv|cypherpunk|algofi|terminal|paper|ice)$/.test(t)?t:"hellfire"}(document.documentElement)</script>
+<style>:root{--bg:#170806;--panel:#24100b;--well:#0f0504;--line:#4f2517;--edge:#b0603c;--ink:#ffeee0;--muted:#dcb29b;--fill:#ffb02e;--on:#1c0a00;--bad:#ff9d8c;--acc:#ffc45c;--ok:#8fd6ff;--pb:1px solid #6b2f1c;--r:0px; --rule:linear-gradient(90deg,#ffe08a,#ffb02e 12%,#e2491b 45%,#6b2f1c 80%);--glow:radial-gradient(70% 330px at 30% -60px,rgba(226,73,27,.3),transparent); --head:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif;--body:var(--head);--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;color-scheme:dark} [data-theme=luv]{--bg:#0b0712;--panel:#150d22;--well:#0b0614;--line:#33244f;--edge:#8f6fc0;--ink:#f7f2f9;--muted:#c3b3d2;--fill:#e3b25f;--on:#1a0f05;--bad:#ff8fae;--acc:#f5d689;--ok:#3ff0b0;--pb:1px solid #33244f;--r:14px; --rule:linear-gradient(90deg,#ff006e,#8338ec 40%,#e3b25f 75%,transparent);--glow:radial-gradient(60% 350px at 75% -80px,rgba(255,0,110,.24),transparent),radial-gradient(60% 350px at 15% -80px,rgba(131,56,236,.3),transparent); --head:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} [data-theme=brain]{--bg:#121417;--panel:#1c1f24;--well:#0c0e10;--line:#363b43;--edge:#8b7f8a;--ink:#f6eef0;--muted:#bdb4ba;--fill:#f4a6b4;--on:#2a0d14;--bad:#ffa08a;--acc:#ffc2cb;--ok:#8be0e6;--pb:1px solid #4a434b;--r:10px; --rule:linear-gradient(90deg,#f4a6b4,#8b5f6c 45%,#8be0e6 80%,transparent);--glow:radial-gradient(50% 320px at 35% -70px,rgba(244,166,180,.2),transparent),radial-gradient(40% 300px at 80% -90px,rgba(139,224,230,.14),transparent);--head:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} [data-theme=cypherpunk]{--bg:#08070d;--panel:#14111f;--well:#0c0a14;--line:#2e2748;--edge:#8068b4;--ink:#ecebf5;--muted:#a9a4c4;--fill:#c58cff;--on:#08070d;--bad:#f09aa6;--acc:#c58cff;--ok:#6fe7f0;--pb:3px double #5b3f8a;--r:3px;--rule:linear-gradient(#5b3f8a,#5b3f8a);--glow:none} [data-theme=algofi]{--bg:#101317;--panel:#191d23;--well:#0c0f13;--line:#2b313a;--edge:#75829a;--ink:#e8ebef;--muted:#a4acb8;--fill:#74a9ff;--on:#04101f;--bad:#f09aa6;--acc:#74a9ff;--ok:#6ee7a8;--pb:1px solid #465160;--r:8px;--rule:linear-gradient(#465160,#465160);--glow:none;--head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif} @media(prefers-color-scheme:light){[data-theme=algofi]{--bg:#f2f4f6;--panel:#fff;--well:#eef1f5;--line:#d5d9df;--edge:#76808e;--ink:#171b21;--muted:#4d5562;--fill:#0b4fc4;--on:#fff;--bad:#a3212f;--acc:#0b4fc4;--ok:#116b33;--pb:1px solid #98a2af;color-scheme:light}} [data-theme=terminal]{--bg:#000;--panel:#010c04;--well:#000;--line:#0f4a22;--edge:#1f9d45;--ink:#33ff66;--muted:#22c55e;--fill:#33ff66;--on:#000;--bad:#ff8f8f;--acc:#b6ffc8;--ok:#ffd75e;--pb:1px solid #1f9d45;--rule:linear-gradient(#1f9d45,#1f9d45);--glow:none;--head:var(--mono)} [data-theme=paper]{--bg:#f3f5f8;--panel:#fff;--well:#eef0f5;--line:#cfd6e2;--edge:#6f7b90;--ink:#131a26;--muted:#566074;--fill:#3a2fb8;--on:#fff;--bad:#8f2f3c;--acc:#3a2fb8;--ok:#0b6a56;--pb:1px solid #8f9bb0;--r:3px;--rule:linear-gradient(#131a26,#131a26);--glow:none;color-scheme:light} [data-theme=ice]{--bg:#02050b;--panel:#08121e;--well:#01040a;--line:#133549;--edge:#2f89a8;--ink:#dff6ff;--muted:#93b7ca;--fill:#59e6ff;--on:#00131c;--bad:#ff62ad;--acc:#59e6ff;--ok:#7dffc8;--pb:1px solid #1c6f8c;--r:3px;--rule:linear-gradient(90deg,#59e6ff,#133549);--glow:none;--head:var(--mono)} *{box-sizing:border-box} html{-webkit-text-size-adjust:100%;scroll-padding-top:80px} body{margin:0;background:var(--glow) no-repeat var(--bg);color:var(--ink);font:17px/1.55 var(--body)} .wrap{max-width:1160px;margin:0 auto;padding:24px 24px 72px} header{display:flex;gap:16px 40px;align-items:center;margin-bottom:20px} .head{flex:1 1 0;min-width:0;position:relative} h1{display:flex;align-items:center;gap:.3em;font:600 clamp(30px,3.7vw,46px)/1.1 var(--head);letter-spacing:-.01em;margin:0} [data-theme=luv] :is(h1,h2,h3,dt){font-weight:500} h1 svg{width:.9em;height:.9em;flex:none;fill:none;stroke:var(--fill);stroke-width:4;stroke-linejoin:round} h1 .mind{display:none}h1 .heart{display:none;fill:#ff006e;stroke:none} [data-theme=luv] h1 .heart,[data-theme=brain] h1 .mind{display:block}:is([data-theme=luv],[data-theme=brain]) h1 .star{display:none} .lede{font-size:20px;line-height:1.4;margin:8px 0 12px} .status{display:flex;flex-wrap:wrap;gap:2px 18px} .chip{font-size:14px;color:var(--muted)} .chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px} .chip.is-good{color:var(--ok)} .chip.is-bad{color:var(--bad)} .chip.is-warn{color:var(--acc)} #st-why{font-size:14px;color:var(--muted);margin:6px 0 0} .pick{position:absolute;right:0;top:0;z-index:9} #tb::after{content:"";display:inline-block;margin-left:9px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle} .pick ul{position:absolute;top:100%;right:0;z-index:9;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--edge);border-radius:var(--r)} .pick li .btn{width:100%;border:0;text-align:left} .pick [aria-pressed=true]::after{content:" ✓"} .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;background:var(--bg);margin-bottom:20px;padding-bottom:2px} .bar::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--rule)} nav{display:flex;gap:28px} nav button{font:17px var(--body);background:none;color:var(--muted);border:0;border-bottom:4px solid transparent;padding:10px 0 8px;cursor:pointer;white-space:nowrap} nav button:hover{color:var(--ink)} nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--fill)} :focus-visible{outline:2px solid var(--acc);outline-offset:2px} nav :focus-visible{outline-offset:-3px} .js section{display:none}.js section.on{display:block} html:not(.js) :is(.bar,.pick,.tseg){display:none} .panel{background:var(--panel);border:var(--pb);padding:22px 24px;border-radius:var(--r);margin-bottom:16px;min-width:0} h2{font:600 24px/1.2 var(--head);margin:0 0 8px;text-wrap:balance} h3,.k{font:600 18px/1.3 var(--head);margin:24px 0 6px} .k{font:15px var(--body);color:var(--muted);margin:0} p{max-width:70ch;text-wrap:pretty} .panel>:last-child{margin-bottom:0} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .row h2{margin:0} label{color:var(--muted);font-size:15px} input,textarea,select{font:16px var(--mono);background:var(--well);color:var(--ink);border:1px solid var(--edge);border-radius:min(var(--r),8px);padding:8px 10px;max-width:100%} ::placeholder{color:var(--muted);opacity:1} textarea{width:100%;min-height:110px;resize:vertical} textarea+.row{margin-top:10px} input[type=number]{width:70px} input[type=text]{flex:1 1 220px;min-width:0} .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px} .ck input{width:20px;height:20px;flex:none;accent-color:var(--fill)} .btn{font:600 17px var(--body);color:var(--on);background:var(--fill);border:0;padding:10px 24px;border-radius:min(var(--r),22px);cursor:pointer} [data-theme=luv] .btn{border-radius:22px} .btn.ghost{background:none;color:var(--ink);border:1px solid var(--edge);font-weight:400} .btn.sm{font-size:15px;padding:6px 14px} .btn:disabled{opacity:.4;cursor:not-allowed} .seg{display:inline-flex;border:1px solid var(--edge);border-radius:min(var(--r),22px);overflow:hidden} .seg button{font:16px var(--body);background:none;color:var(--muted);border:0;padding:8px 14px;cursor:pointer} .seg button[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:600} .seg button:focus-visible{outline-offset:-3px} .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 40px;margin:28px 0 0;padding:0;list-style:none;counter-reset:s} .steps li{counter-increment:s;color:var(--muted);font-size:16px} .steps b{display:block;font:600 20px/1.3 var(--head);color:var(--ink)} .steps b::before{content:counter(s) ". ";color:var(--acc)} .show{margin-top:30px} .show dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px 24px;margin:14px 0 0} .show dt{font:600 clamp(21px,2.5vw,31px)/1.15 var(--head);color:var(--acc)} .show dd{margin:3px 0 0;color:var(--muted);font-size:15px;max-width:24ch} [data-tongue=demonic] .t:not(.demonic),[data-tongue=luv] .t:not(.luv),[data-tongue=hellfire] .t:not(.hellfire){display:none} .who{display:flex;gap:24px;align-items:center} .who>div:last-child{flex:1 1 0;min-width:0} .addr{flex:1 1 300px;font:600 clamp(15px,2vw,20px)/1.4 var(--mono);overflow-wrap:anywhere;color:var(--acc)} .twin{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px} .twin.even{grid-template-columns:repeat(2,minmax(0,1fr))} .twin .panel{position:relative} .twin .copy{position:absolute;right:24px;top:20px} .twin .hint{font-size:15px;margin:12px 0 0} .twin .row{min-height:44px;margin-bottom:8px} ol.words{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:0 14px;counter-reset:w} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))} ol.words li{counter-increment:w;font:16px/1.35 var(--mono);border-bottom:1px solid var(--line);padding:7px 0 7px 28px;position:relative;min-width:0;overflow-wrap:anywhere} ol.words li::before{content:counter(w);position:absolute;left:0;color:var(--muted);font-size:13px;top:9px} ol.words li small{display:block;font:14px/1.3 var(--body);color:var(--muted)} ol.words li.chk{border-bottom:3px solid var(--acc)} .t ol.words li{color:var(--ok)} .veiled :is(textarea,#incant):not(:focus,:placeholder-shown){-webkit-text-security:disc;color:transparent;text-shadow:none;background:repeating-linear-gradient(-45deg,var(--well) 0 8px,var(--line) 8px 10px)} .veiled :is(ol.words li,.shard-text){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer} .w{pointer-events:none} .veiled :is(ol.words li,.shard-text):not(.peek) .w{opacity:.55} [hidden]{display:none!important} .brainbox{display:grid;gap:8px;margin-top:13px}.brainbox textarea{min-height:76px}.brain .steps{display:none}.brainbox label{display:grid;gap:3px;font-size:16px} .stir{position:relative;display:grid;place-items:center;min-height:76px;margin-top:13px;padding:8px 13px;border:1px dashed var(--edge2,var(--line));background:var(--well);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;overflow:hidden} .stir i{position:absolute;inset:0;background:var(--fill);opacity:.28;transform:scaleX(var(--p,0));transform-origin:0 0} .stir span{position:relative} .gate{display:flex;align-items:center;gap:12px 24px;grid-column:1/-1;border-color:var(--fill)} .gate .hold{flex:0 0 auto;font-size:20px;font-weight:600;min-height:60px;min-width:310px;border:2px solid var(--fill)} .gate p{margin:0;color:var(--muted);font-size:16px} #out,#rout,#sout,#bout,#oout{scroll-margin-top:-12px} @media print{ol.words,.shard-text,textarea,input,.sigil{display:none!important}} .hint{color:var(--muted);font-size:16px} .err{color:var(--bad);font-weight:600} .ok{color:var(--ok);font-weight:600} .shard{font:15px var(--mono);background:var(--well);border:1px solid var(--line);padding:10px 14px;margin:8px 0;overflow-wrap:anywhere;border-radius:min(var(--r),8px)} .shard b{font-family:var(--body);color:var(--acc)} .sigil svg{width:84px;height:84px;display:block} .who{margin:-8px 0} .bits{font:14px var(--mono);overflow-x:auto;background:var(--well);padding:12px;border:1px solid var(--line);white-space:pre} table{border-collapse:collapse;width:100%;font-size:16px} td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left} th{position:sticky;top:0;background:var(--panel)} td.m{font-family:var(--mono);font-size:15px;color:var(--ok)} td.n,td.m+td+td{color:var(--muted)} .lex{max-height:60vh;overflow:auto;margin-top:12px} .warn{border-left:3px solid var(--fill);padding:8px 12px;background:color-mix(in srgb,var(--fill) 8%,transparent);margin:12px 0} .quiz{align-items:end;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0} #seal .quiz{grid-template-columns:repeat(3,minmax(0,1fr))} .quiz label{display:grid;gap:4px} .quiz input{width:100%} .toolbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0} .busy .toolbar{display:flex} .toolbar .btn{font-size:16px;padding-inline:14px} footer{color:var(--muted);font-size:14px;margin-top:40px} .copy{margin-left:auto} button,.btn,select,input:not([type=checkbox]){min-height:44px;touch-action:manipulation} .hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} .hold .fill{position:absolute;inset:0;background:color-mix(in srgb,var(--fill) 30%,transparent);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none} .hold .lbl{position:relative;font-variant-numeric:tabular-nums} .hold.on{border-color:var(--acc)} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} a{color:var(--acc)}a,code{overflow-wrap:anywhere} footer p{margin:6px 0;max-width:none} @media(max-width:900px){.twin{grid-template-columns:minmax(0,1fr)}.show dl{grid-template-columns:1fr 1fr}} @media(max-width:720px){ html{scroll-padding:70px 0 100px} .wrap{padding:16px 16px 40px} .busy .wrap{padding-bottom:150px} header{display:grid;grid-template-columns:minmax(0,1fr);gap:16px} h1{font-size:25px;min-height:44px}h1 svg{width:0;margin-right:-.3em} .twin .copy{right:16px;top:14px} .twin.even{grid-template-columns:minmax(0,1fr)} .lede{font-size:18px} .bar{display:contents} nav{position:sticky;top:0;z-index:5;background:var(--bg);overflow-x:auto;margin:0 -16px 16px;padding:env(safe-area-inset-top,0px) 16px 0;gap:24px;scrollbar-width:none;border-bottom:2px solid var(--line)} nav::-webkit-scrollbar{display:none} nav button{flex:0 0 auto} .toolbar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--edge)} .toolbar .hold{flex:1 1 100%} .toolbar>:not(.hold,.sr){flex:1 1 auto} .seg{display:flex;width:100%}.seg button{flex:1 1 0;padding-inline:6px} #go,#rgo,#sgo,#bgo,#ogo{flex:1 1 100%} .panel{padding:16px} .steps{grid-template-columns:1fr;gap:14px} .gate{display:grid;justify-content:stretch}.gate .hold{min-width:0} ol.words{grid-template-columns:repeat(2,minmax(0,1fr))} .t ol.words{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .t ol.words li{font-size:15px} .sigil svg{width:76px;height:76px}.who{gap:14px;align-items:flex-start} } @media(prefers-reduced-motion:reduce){*{transition:none!important}} </style>
+<script>!function(d,t){d.translate=!1;d.classList.add("notranslate");try{t=(/[?&]theme=(\w+)/.exec(location.search)||[])[1]||localStorage.getItem("cypherpunk.style")}catch(e){}d.dataset.theme=/^(luv|brain|cypherpunk|algofi|terminal|paper|ice)$/.test(t)?t:"hellfire"}(document.documentElement)</script>
 <script>document.documentElement.classList.add("js")</script>
 
 <div class="wrap">
 <header>
   
   <div class="head">
-    <h1><svg class="star" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M32 56 17.900 12.600 54.800 39.400H9.200L46.100 12.600Z"/></svg><svg class="heart" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90C50 90 6 62 6 35 6 18 20 7 34 7 42 7 47 12 50 18 53 12 58 7 66 7 80 7 94 18 94 35 94 62 50 90 50 90Z"/></svg>dmnemonic Creator</h1>
+    <h1><svg class="mind" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-4-6-15-5-16 3-8 1-11 10-6 15-5 6-2 15 6 16 1 8 12 10 16 4zM32 12c4-6 15-5 16 3 8 1 11 10 6 15 5 6 2 15-6 16-1 8-12 10-16 4M32 12v38M16 30c5-3 9 0 9 5M48 30c-5-3-9 0-9 5"/></svg><svg class="star" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M32 56 17.900 12.600 54.800 39.400H9.200L46.100 12.600Z"/></svg><svg class="heart" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90C50 90 6 62 6 35 6 18 20 7 34 7 42 7 47 12 50 18 53 12 58 7 66 7 80 7 94 18 94 35 94 62 50 90 50 90Z"/></svg>dmnemonic Creator</h1>
     <div class="pick"><button class="btn ghost sm" id="tb" aria-expanded="false" aria-controls="tl">Theme</button><ul id="tl" hidden></ul></div>
     <p class="lede">Make an Algorand key and keep it as words worth remembering.</p>
     <noscript><p class="warn">dmnemonic Creator makes keys with JavaScript, entirely on your device. Turn JavaScript on to use it. Everything below explains how it works.</p></noscript>
@@ -38,7 +38,7 @@
   <button data-tab="lore">Lore</button>
 </nav>
 <div class="toolbar">
-  <button class="btn ghost hold" id="veil" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Hold to reveal</span></button>
+  <button class="btn ghost hold" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Hold to reveal</span></button>
   <select id="veilsecs" aria-label="Reveal time"><option value="15">15 s<option value="30" selected>30 s<option value="60">60 s</select>
   <button class="btn ghost" id="banish">Banish all</button>
   <label class="ck"><input type="checkbox" role="switch" id="shred" autocomplete="off"> Shred</label>
@@ -55,16 +55,25 @@
       <div class="seg" id="mode" role="group" aria-label="Key type">
         <button aria-pressed="true" data-v="ed">Account</button>
         <button aria-pressed="false" data-v="pq">Quantum</button>
+        <button aria-pressed="false" data-v="brain">Brain</button>
       </div>
-      <input type="text" id="incant" aria-label="Optional incantation" placeholder="incantation, optional: extra entropy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <input type="text" id="incant" aria-label="Optional incantation" placeholder="incantation, optional: extra entropy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore>
       <button class="btn" id="go" disabled>Summon</button>
     </div>
     <p class="hint" id="modehint">An ordinary Algorand account (ed25519). Its 25 wallet words open it in Pera, Defly, goal and algosdk.</p>
+    <div class="brainbox" id="brainbox" hidden>
+      <label>Brain phrase: 8 words or more<textarea id="brain" rows="2" placeholder=" " autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea></label>
+      <label>Personal detail, optional: you must remember it too<input type="text" id="brainsalt" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></label>
+      <div class="row" id="brainrow"><button class="btn ghost" id="brainpick">Pick 8 random words for me</button><button class="btn ghost hold" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Hold to reveal</span></button></div>
+      <p class="warn">Anyone who guesses the phrase owns the account, and programs try lyrics, quotes, verses and jokes all day long. Let the page pick the words, and keep one copy on paper: memory fails, and nobody can reset it.</p>
+    </div>
+    <div class="stir" id="stir"><i aria-hidden="true"></i><span>Move your mouse or finger here to add your own randomness</span></div>
+    <p class="hint">Optional. Your browser's secure generator always makes the key; movement is hashed in on top, never used alone, never shown or kept.</p>
   </div>
   <div id="out">
     <ol class="steps">
       <li><b>Summon</b>256 random bits from your own browser become a key. Nothing is sent anywhere.</li>
-      <li><b>Reveal and write</b>The words stay blurred until you press and hold. Write them on paper.</li>
+      <li><b>Reveal and write</b>The words stay hidden until you press and hold. Write them on paper.</li>
       <li><b>Seal</b>Type three words back from your copy. Then Banish all wipes the page.</li>
     </ol>
     <div class="show">
@@ -81,7 +90,7 @@
   <div class="panel">
     <h2>Address from a phrase</h2>
     <p class="hint">Paste a phrase to get its <b>receive address</b> (ed25519 accounts) and the same key in the other tongues. A Falcon master phrase gives its seed id; its address needs the helper. Any tongue: 25 words, or a 26-word coven shard. Unique prefixes work (4+ letters for dmnemonic, 6+ for the others), and typos get a suggestion.</p>
-    <textarea id="rin" aria-label="Phrase to reveal" placeholder="paste a phrase" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <textarea id="rin" aria-label="Phrase to reveal" placeholder="paste a phrase" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea>
     <div class="row"><button class="btn" id="rgo" disabled>Show address</button><label class="ck"><input type="checkbox" id="rpq"> post-quantum master phrase</label></div>
     <div id="rout"></div>
   </div>
@@ -91,7 +100,7 @@
   <div class="panel">
     <h2>Split into a coven</h2>
     <p class="hint">Shamir secret sharing over GF(256). The key becomes <i>n</i> shards. Any <i>k</i> of them rebuild it, and fewer than <i>k</i> reveal nothing at all. Give each shard to a different keeper in a different place. Leave the box empty to split the key last made or read here.</p>
-    <textarea id="sin" aria-label="Phrase to split" placeholder="a 25-word phrase in any tongue" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <textarea id="sin" aria-label="Phrase to split" placeholder="a 25-word phrase in any tongue" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></textarea>
     <div class="row">
       <label for="sk">threshold</label><input type="number" id="sk" value="3" min="2" max="15">
       <label for="sn">shards</label><input type="number" id="sn" value="5" min="2" max="15">
@@ -104,7 +113,7 @@
   <div class="panel">
     <h2>Bind the coven</h2>
     <p class="hint">One shard per line, in any tongue and any order. Exactly <i>k</i> shards rebuild a key but cannot be checked against each other: compare the address with the one written down at split time. With one shard more the page checks them itself, and shards from two covens are caught.</p>
-    <textarea id="bin" aria-label="Shards, one per line" placeholder="shards, one per line" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="min-height:140px"></textarea>
+    <textarea id="bin" aria-label="Shards, one per line" placeholder="shards, one per line" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore style="min-height:140px"></textarea>
     <div class="row"><button class="btn" id="bgo" disabled>Bind</button><label class="ck"><input type="checkbox" id="bpq"> post-quantum master phrase</label></div>
     <div id="bout"></div>
   </div>
@@ -116,7 +125,7 @@
     <p class="hint">Choose a <code>.dmnemonic-wallet.json</code> file from your own disk and type its password. The file is read inside this page and nothing is uploaded: it works from the saved page (<code>file://</code>) with the network off. The address shows at once; the phrases stay veiled. To make a file, use <b>Save as wallet file</b> under a key made or read here.</p>
     <div class="quiz">
       <label>wallet file<input type="file" id="wf" accept=".json,application/json"></label>
-      <label>password<input type="password" id="wp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
+      <label>password<input type="password" id="wp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore></label>
     </div>
     <div class="row"><button class="btn wb" id="ogo" disabled>Open</button><span class="err ww"></span></div>
     <div id="oout"></div>
@@ -158,12 +167,14 @@ address     = SHA-512/256("PQA" ‖ "f1" ‖ salt ‖ pk)</div>
     <ul>
       <li>Known-answer self-test at load (RFC 8032 Ed25519, SHA-512/256, Algorand mnemonic and address from algosdk; grimoire, hellfire, luv, coven and wallet-file vectors of this project). If any check fails, every button that makes or reads keys stays disabled.</li>
       <li>Randomness comes only from <code>crypto.getRandomValues</code>. An incantation is hashed into it and can never replace it.</li>
-      <li>Words are blurred by default, and so is a box of pasted words once you leave it. Revealing takes a deliberate press and hold, and they blur again when the timer runs out. Holding one word peeks at that word alone. Boxes turn off autocomplete, autocorrect and spellcheck, since some browsers send spellcheck text to a server, and are emptied once read.</li>
+      <li>A hidden word is not in the page: dots stand in its place, and the words are worked out from the key only while you reveal them. A screenshot, a saved page or a browser extension finds nothing before that. They hide again when the timer runs out, when you change tab or when the window loses focus. Holding one word shows that word alone.</li>
+      <li>The page asks browsers and writing helpers not to translate, complete, correct or spell-check what is here, since some of them send text to a server. Printing leaves the words out. Boxes are emptied once read.</li>
       <li>Keys, phrases and passwords are never sent anywhere and never put in browser storage, the address bar or the page title. The one thing stored is the name of the theme you pick.</li>
+      <li>What no page can stop: malware, a key logger, a camera, or an extension that reads the page while the words are shown. For real funds use the saved page on an offline machine.</li>
       <li>Banish zeroes the key bytes and clears the page. It runs on its own after 5 idle minutes, when you leave the page, and when the browser brings the page back from its history. Shred overwrites key buffers twice and boxes once with random bytes first. A browser may keep its own copies of text until the tab is closed, so closing the tab finishes the job.</li>
       <li>The address sigil is drawn from the public key, so showing it reveals nothing secret.</li>
     </ul>
-    <div class="warn">Wallets only understand the dmnemonic tongue. Keep a way to translate back: the saved file, the Python tool, or a printed grimoire table. Anyone with any of the phrases, or with <i>k</i> shards, owns the account. This code has not had an external audit. Read it: <a href="https://github.com/cypherpunk4096/dmnemonic" rel="noopener">github.com/cypherpunk4096/dmnemonic</a>.</div>
+    <div class="warn">Wallets only understand the dmnemonic tongue. Keep a way to translate back: the saved file, the Python tool, or a printed grimoire table. Anyone with any of the phrases, or with <i>k</i> shards, owns the account. This code has not had an external audit. </div>
   </div>
 </section>
 
@@ -177,7 +188,7 @@ address     = SHA-512/256("PQA" ‖ "f1" ‖ salt ‖ pk)</div>
 </main>
 
 <footer>
-  <p>Source code: <a href="https://github.com/cypherpunk4096/dmnemonic" rel="noopener">github.com/cypherpunk4096/dmnemonic</a> · client engine GPL-3.0-or-later · backend MIT</p>
+  <p>dmnemonic by cypherpunk4096 · client engine GPL-3.0-or-later · backend MIT</p>
   <p>SHA-512/256 and Ed25519 written inline and self-tested against RFC 8032 and algosdk vectors; the Shamir coven and the wallet file against this project's own vectors · <span id="build"></span></p>
 </footer>
 </div>
@@ -423,15 +434,15 @@ const secret = at(0);
 secret.unconfirmed = pts.length === k;
 return secret;
 }
-function gatherEntropy(n, incantation) {
-const raw = randomBytes(n);
-if (!incantation) return raw;
-const mix = cat(raw, new TextEncoder().encode("\0incantation\0" + incantation)), out = sha512(mix).slice(0, n);
+function gatherEntropy(n, incantation, moves) {      // moves: 64 bytes hashed from pointer movement, or nothing
+const raw = randomBytes(n), enc = new TextEncoder();
+if (!incantation && !moves) return raw;
+const mix = cat(raw, enc.encode(incantation ? "\0incantation\0" + incantation : ""), enc.encode(moves ? "\0movement\0" : ""), moves || new Uint8Array(0)), out = sha512(mix).slice(0, n);
 raw.fill(0); mix.fill(0);
 return out;
 }
 const unhex = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
-const VECTORS = {"sha512_256_abc":"53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23","accounts":[{"seed":"9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60","pub":"d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a","address":"25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE","dmnemonic":"crisp sheriff solution ten remove object chair enhance future rather biology era myth image swap crash coffee scatter buffalo depart day twist advance about unfair","demonic":"cernunloch aetherfinn thelemator rubedovash azothlir babalonmor dagdahael tuathrin imbasrin goetiapra imbolcquor annwnroth zacarrin sluacor albedoyth cernunquor manannbal umbrazael brigidgoth machator machamor paimoncarn draoifael draoizael vassagogal"},{"seed":"4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb","pub":"3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c","address":"HVABPQ7IIOEVVEVXBKTU2G36XSOJQLGPF3CJNDGAZVK7CKXUMYGA6EOE6Y","dmnemonic":"praise case eternal verb combine issue reject senior match element poem rail believe small provide private network hammer edit term panther puppy tag abstract bone","demonic":"tetrafinn morriganxas annwnfinn astarothrin manannlir fomorsul azothkiel umbraloch vorsgvex geisloch aglawyr goetiakiel imbolcdun thelemazael sigilkiel tetraxas iadvex ceothar geisquor rubedozor hekasseth sigilmael rubedobal draoikiel lughcor"}],"coven":{"seed":"9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60","k":3,"n":5,"coeffs":["202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f","404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"],"shards":["dagdanach fiachloch geismor lilitvash albedokiel fomorbal zorgemor dagdator nuadavash awenrin cernunseth dagdapra tuathpra awenpra ceocor albedoroth awenmael morriganbal dubhlir manannfinn fiachvex baelvex astarothcarn draoikiel draoimor thelemacor","dagdaroth babalonvex babalonkiel caoinquor vorsgtor nuadazor tuathpra annwnrin manannlir cernunsul caoincarn tetrahael baelseth paimonkiel fiachthar umbrator imbolcyth ogamvex vassagovex babalonxas nuadasul brigidmael mananntor ourobwyr draoizael belialkiel","dagdazael iadvex lughdrim nemetonpra gohovex paimonloch awenpra annwnfinn annwnfinn fiachsul qliphmael babalonlir lilithael nuadanach dagdathar umbrahael fomorxas sidhevex anamcor tetrawyr mananndun rubedotor badbtor ourobmor draoimor vorsgrin","dagdathar manannneth nigredoquor aglasul nemetonbal hekasdun lumennach qliphloch mananntor athamethar zacarneth samhainzael fiachpra nigredolir iadsul qliphwyr umbrafinn nemetonvex hekaswyr hekasnach vorsgbal azothpra fiachyth albedothar draoimor umbrasul","dagdadun morriganneth nemetonfael iadrin awenxas imbaszael abraxnach qliphdun annwnsul rubedothar beltanloch fiachroth macharoth imbolcbal gohosul qliphmor abraxlir filivex brigidrin sigilmor gohoxas fomorrin dagdayth albedocarn draoizael morriganhael"]},"quantum":{"source":"go-algorand cmd/algokey/pq_test.go TestPQGenerateUsesMnemonicSizedEntropy","scheme":"f1","entropy":"0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20","dmnemonic":"dizzy army link gate asthma dragon expect arch pave deal always baby category age post bid actual good minimum script demand shy abstract ability move","demonic":"dubhnach samhainmor zorgemael cailleachroth samhainmael dubhmael awenroth ogamwyr abraxfinn machanach sidhecarn beltangal dagdanach sidhevex tetradun imbolcmael draoivash caoinzael gohogal umbragoth machaneth aethercarn draoikiel draoinach zacarvex","falcon_seed":"ff681836d409831e7a16231bfcf1fca8e0a27b17a2389ff76ce1a7232af4609a","pq_address":"ZEJ4BLG3XWAUUZQGCEDJLYIC6D2NCWHRSX5DJMDPE54PXXR7G3PCQTARXU","salt":5},"hellfire":{"words":4096,"first":"gehennaash","last":"devnullobsidian","id":"661d30ed9304cad079971e4ed4b5bbe95605894dbe4303b14f4443bc5f71db93","phrases":["marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible azazelroast tamisraember sheolblaze","lazasear ereshfume tapanaflicker agniobsidian nirayasteam duzakhscald atarpitch azazelflare niflhelbrand tophetspark tartarussizzle chinvatpyre molechmagma muspellsizzle duzakhcenser maliklantern diyucrucible kurcrackle niflhelsoot surtrbroil vaitarhaze duatpyre abaddonglow surtrflicker rauravascorch"],"shard":{"header":291,"payload":"a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019","phrase":"abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot seraphflare vaitarhaze malikash"},"old22":"marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible","old23":"abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot"},"luv":{"words":2048,"first":"shambaluv","last":"preciousfield","id":"425d859608bfa0fe4be68ef0fca66b78f08b6954d3fc0f7625c69c676954942e","phrases":["karibukiss timelessdawn infinitehome givinghaven radiantjewel belovedluv zawadipearl bountywine prosperwine tenderfeast neemabread plentybloom cherishwine orcharddance generouscircle karibubread utajirisong starlitseed rafikigold jamiihome jamiiluv reflectvow shambafield shambaseed gesturespring","kindreddawn pamojabridge plentydawn dropletwine utajirijewel meadowhand radiantwell starlitkiss sonnetriver abundantkiss embracepath tenderwell neemarain infiniteseed devotedwell kindredbridge adoreriver cornucopiaroot abundantbread givingpromise darlingwish devotedcrown givingsong shambawell amanidance"],"shard":{"header":291,"payload":"a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019","phrase":"zawadiseed adoreriver amanilight treasurefeast serenaderiver reflectkiss lavishfeast plentydawn plentydawn ubuntuhand caringcrown belovedjewel preciouspearl mavunoheart zawadiroot starlitpearl meadowbridge upendoriver granarydance kindredpath utajirirain givinghome tumainihome eternalluv shambaluv sonnetwine"}},"aes_256_gcm":{"source":"The Galois/Counter Mode of Operation (McGrew and Viega), test cases 13 and 16","case13_tag":"530f8afbc74536b9a963b4f1c4cb738b","case16":{"key":"feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308","nonce":"cafebabefacedbaddecaf888","plain":"d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39","aad":"feedfacedeadbeeffeedfacedeadbeefabaddad2","sealed":"522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b"}},"wallet":{"seed":"9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60","password":"dmnemonic test password","salt":"07070707070707070707070707070707","nonce":"090909090909090909090909","rounds":100000,"name":"25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE.dmnemonic-wallet.json","file":{"format":"dmnemonic-wallet","version":1,"kind":"algorand-ed25519","address":"25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE","kdf":{"name":"PBKDF2","hash":"SHA-512","iterations":100000,"salt":"BwcHBwcHBwcHBwcHBwcHBw=="},"cipher":{"name":"AES-256-GCM","nonce":"CQkJCQkJCQkJCQkJ"},"sealed":"jl++wNSgffTiGF3VeEW1hN8PnAYvywsxB/YElaR0Faye8xjhCx5FyjzfwZBlWD6J"}}};
+const VECTORS = {"sha512_256_abc":"53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23","accounts":[{"seed":"9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60","pub":"d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a","address":"25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE","dmnemonic":"crisp sheriff solution ten remove object chair enhance future rather biology era myth image swap crash coffee scatter buffalo depart day twist advance about unfair","demonic":"cernunloch aetherfinn thelemator rubedovash azothlir babalonmor dagdahael tuathrin imbasrin goetiapra imbolcquor annwnroth zacarrin sluacor albedoyth cernunquor manannbal umbrazael brigidgoth machator machamor paimoncarn draoifael draoizael vassagogal"},{"seed":"4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb","pub":"3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c","address":"HVABPQ7IIOEVVEVXBKTU2G36XSOJQLGPF3CJNDGAZVK7CKXUMYGA6EOE6Y","dmnemonic":"praise case eternal verb combine issue reject senior match element poem rail believe small provide private network hammer edit term panther puppy tag abstract bone","demonic":"tetrafinn morriganxas annwnfinn astarothrin manannlir fomorsul azothkiel umbraloch vorsgvex geisloch aglawyr goetiakiel imbolcdun thelemazael sigilkiel tetraxas iadvex ceothar geisquor rubedozor hekasseth sigilmael rubedobal draoikiel lughcor"}],"coven":{"seed":"9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60","k":3,"n":5,"coeffs":["202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f","404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"],"shards":["dagdanach fiachloch geismor lilitvash albedokiel fomorbal zorgemor dagdator nuadavash awenrin cernunseth dagdapra tuathpra awenpra ceocor albedoroth awenmael morriganbal dubhlir manannfinn fiachvex baelvex astarothcarn draoikiel draoimor thelemacor","dagdaroth babalonvex babalonkiel caoinquor vorsgtor nuadazor tuathpra annwnrin manannlir cernunsul caoincarn tetrahael baelseth paimonkiel fiachthar umbrator imbolcyth ogamvex vassagovex babalonxas nuadasul brigidmael mananntor ourobwyr draoizael belialkiel","dagdazael iadvex lughdrim nemetonpra gohovex paimonloch awenpra annwnfinn annwnfinn fiachsul qliphmael babalonlir lilithael nuadanach dagdathar umbrahael fomorxas sidhevex anamcor tetrawyr mananndun rubedotor badbtor ourobmor draoimor vorsgrin","dagdathar manannneth nigredoquor aglasul nemetonbal hekasdun lumennach qliphloch mananntor athamethar zacarneth samhainzael fiachpra nigredolir iadsul qliphwyr umbrafinn nemetonvex hekaswyr hekasnach vorsgbal azothpra fiachyth albedothar draoimor umbrasul","dagdadun morriganneth nemetonfael iadrin awenxas imbaszael abraxnach qliphdun annwnsul rubedothar beltanloch fiachroth macharoth imbolcbal gohosul qliphmor abraxlir filivex brigidrin sigilmor gohoxas fomorrin dagdayth albedocarn draoizael morriganhael"]},"quantum":{"source":"go-algorand cmd/algokey/pq_test.go TestPQGenerateUsesMnemonicSizedEntropy","scheme":"f1","entropy":"0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20","dmnemonic":"dizzy army link gate asthma dragon expect arch pave deal always baby category age post bid actual good minimum script demand shy abstract ability move","demonic":"dubhnach samhainmor zorgemael cailleachroth samhainmael dubhmael awenroth ogamwyr abraxfinn machanach sidhecarn beltangal dagdanach sidhevex tetradun imbolcmael draoivash caoinzael gohogal umbragoth machaneth aethercarn draoikiel draoinach zacarvex","falcon_seed":"ff681836d409831e7a16231bfcf1fca8e0a27b17a2389ff76ce1a7232af4609a","pq_address":"ZEJ4BLG3XWAUUZQGCEDJLYIC6D2NCWHRSX5DJMDPE54PXXR7G3PCQTARXU","salt":5},"hellfire":{"words":4096,"first":"gehennaash","last":"devnullobsidian","id":"661d30ed9304cad079971e4ed4b5bbe95605894dbe4303b14f4443bc5f71db93","phrases":["marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible azazelroast tamisraember sheolblaze","lazasear ereshfume tapanaflicker agniobsidian nirayasteam duzakhscald atarpitch azazelflare niflhelbrand tophetspark tartarussizzle chinvatpyre molechmagma muspellsizzle duzakhcenser maliklantern diyucrucible kurcrackle niflhelsoot surtrbroil vaitarhaze duatpyre abaddonglow surtrflicker rauravascorch"],"shard":{"header":291,"payload":"a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019","phrase":"abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot seraphflare vaitarhaze malikash"},"old22":"marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible","old23":"abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot"},"luv":{"words":2048,"first":"shambaluv","last":"preciousfield","id":"425d859608bfa0fe4be68ef0fca66b78f08b6954d3fc0f7625c69c676954942e","phrases":["karibukiss timelessdawn infinitehome givinghaven radiantjewel belovedluv zawadipearl bountywine prosperwine tenderfeast neemabread plentybloom cherishwine orcharddance generouscircle karibubread utajirisong starlitseed rafikigold jamiihome jamiiluv reflectvow shambafield shambaseed gesturespring","kindreddawn pamojabridge plentydawn dropletwine utajirijewel meadowhand radiantwell starlitkiss sonnetriver abundantkiss embracepath tenderwell neemarain infiniteseed devotedwell kindredbridge adoreriver cornucopiaroot abundantbread givingpromise darlingwish devotedcrown givingsong shambawell amanidance"],"shard":{"header":291,"payload":"a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019","phrase":"zawadiseed adoreriver amanilight treasurefeast serenaderiver reflectkiss lavishfeast plentydawn plentydawn ubuntuhand caringcrown belovedjewel preciouspearl mavunoheart zawadiroot starlitpearl meadowbridge upendoriver granarydance kindredpath utajirirain givinghome tumainihome eternalluv shambaluv sonnetwine"}},"aes_256_gcm":{"source":"The Galois/Counter Mode of Operation (McGrew and Viega), test cases 13 and 16","case13_tag":"530f8afbc74536b9a963b4f1c4cb738b","case16":{"key":"feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308","nonce":"cafebabefacedbaddecaf888","plain":"d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39","aad":"feedfacedeadbeeffeedfacedeadbeefabaddad2","sealed":"522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b"}},"brain":{"quick":{"phrase":"  Karibuhome abundantriver shambabloom\nbelovedsong ZAWADIPEARL harambeecircle honeybread timelessdawn ","detail":"Caf\u00e9 1","n":1024,"seed":"60804036f0a8db1170843d13bc1f9d871d183fe2f7a7f43ffe571642ef43071e","address":"FW3C2FPGOHTXMWWRXJ5PWM64YGSL3EJSACVQEZRSTM5LGEFJDC6SKEGOHE"},"full":{"phrase":"  Karibuhome abundantriver shambabloom\nbelovedsong ZAWADIPEARL harambeecircle honeybread timelessdawn ","detail":"Caf\u00e9 1","n":131072,"seed":"b5bcffad28016b6f2ac7eeeaf41ad0d1c4c46c8d664d3d4e28c4ebe61440e8c8","address":"GKRYFOY4TCBSEWCLGYYFA6KDKW37DBH4AMMLFJ2CQRMCQDZBS3ZWRRDWIE"}},"wallet":{"seed":"9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60","password":"dmnemonic test password","salt":"07070707070707070707070707070707","nonce":"090909090909090909090909","rounds":100000,"name":"25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE.dmnemonic-wallet.json","file":{"format":"dmnemonic-wallet","version":1,"kind":"algorand-ed25519","address":"25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE","kdf":{"name":"PBKDF2","hash":"SHA-512","iterations":100000,"salt":"BwcHBwcHBwcHBwcHBwcHBw=="},"cipher":{"name":"AES-256-GCM","nonce":"CQkJCQkJCQkJCQkJ"},"sealed":"jl++wNSgffTiGF3VeEW1hN8PnAYvywsxB/YElaR0Faye8xjhCx5FyjzfwZBlWD6J"}}};
 function selfTest() {
 const fails = [], ok = (name, cond) => { if (!cond) fails.push(name); };
 const abc = new TextEncoder().encode("abc");
@@ -566,18 +577,72 @@ ok("wallet open", hex(o.seed) === v.seed && o.pq === false && o.address === f.ad
 ok("wallet refuses", await refuses(() => walletOpen({ ...f, address: "A" + f.address.slice(1) }, v.password)));
 } catch (e) { fails.push("wallet exception: " + e.message); }
 return fails;
+}
+const BRAIN_N = 1 << 17, BRAIN_WORDS = 8;
+const brainText = s => s.normalize("NFKD").replace(/[A-Z]/g, c => c.toLowerCase()).replace(/[ \t\r\n]+/g, " ").replace(/^ | $/g, "");
+async function scrypt(pass, salt, N, r, len, tick) {
+if (!globalThis.crypto || !crypto.subtle) throw new Error("this browser gives the page no WebCrypto here, so it cannot open a brain wallet");
+const base = await crypto.subtle.importKey("raw", pass, "PBKDF2", false, ["deriveBits"]);
+const pb = async (s, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: s, iterations: 1 }, base, n * 8));
+const W = 32 * r, b = await pb(salt, 4 * W), dv = new DataView(b.buffer);
+const V = new Uint32Array(W * N), X = new Uint32Array(W), Y = new Uint32Array(W), z = new Uint32Array(16), x = new Uint32Array(16);
+for (let i = 0; i < W; i++) X[i] = dv.getUint32(4 * i, true);
+const mix = () => {                                  // BlockMix with Salsa20/8, X to X
+for (let i = 0; i < 16; i++) z[i] = X[W - 16 + i];
+for (let k = 0; k < 2 * r; k++) {
+for (let i = 0; i < 16; i++) x[i] = z[i] ^= X[16 * k + i];
+let [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15] = x, t;
+for (let i = 0; i < 4; i++) {
+t = a0 + a12 | 0; a4 ^= t << 7 | t >>> 25; t = a4 + a0 | 0; a8 ^= t << 9 | t >>> 23; t = a8 + a4 | 0; a12 ^= t << 13 | t >>> 19; t = a12 + a8 | 0; a0 ^= t << 18 | t >>> 14;
+t = a5 + a1 | 0; a9 ^= t << 7 | t >>> 25; t = a9 + a5 | 0; a13 ^= t << 9 | t >>> 23; t = a13 + a9 | 0; a1 ^= t << 13 | t >>> 19; t = a1 + a13 | 0; a5 ^= t << 18 | t >>> 14;
+t = a10 + a6 | 0; a14 ^= t << 7 | t >>> 25; t = a14 + a10 | 0; a2 ^= t << 9 | t >>> 23; t = a2 + a14 | 0; a6 ^= t << 13 | t >>> 19; t = a6 + a2 | 0; a10 ^= t << 18 | t >>> 14;
+t = a15 + a11 | 0; a3 ^= t << 7 | t >>> 25; t = a3 + a15 | 0; a7 ^= t << 9 | t >>> 23; t = a7 + a3 | 0; a11 ^= t << 13 | t >>> 19; t = a11 + a7 | 0; a15 ^= t << 18 | t >>> 14;
+t = a0 + a3 | 0; a1 ^= t << 7 | t >>> 25; t = a1 + a0 | 0; a2 ^= t << 9 | t >>> 23; t = a2 + a1 | 0; a3 ^= t << 13 | t >>> 19; t = a3 + a2 | 0; a0 ^= t << 18 | t >>> 14;
+t = a5 + a4 | 0; a6 ^= t << 7 | t >>> 25; t = a6 + a5 | 0; a7 ^= t << 9 | t >>> 23; t = a7 + a6 | 0; a4 ^= t << 13 | t >>> 19; t = a4 + a7 | 0; a5 ^= t << 18 | t >>> 14;
+t = a10 + a9 | 0; a11 ^= t << 7 | t >>> 25; t = a11 + a10 | 0; a8 ^= t << 9 | t >>> 23; t = a8 + a11 | 0; a9 ^= t << 13 | t >>> 19; t = a9 + a8 | 0; a10 ^= t << 18 | t >>> 14;
+t = a15 + a14 | 0; a12 ^= t << 7 | t >>> 25; t = a12 + a15 | 0; a13 ^= t << 9 | t >>> 23; t = a13 + a12 | 0; a14 ^= t << 13 | t >>> 19; t = a14 + a13 | 0; a15 ^= t << 18 | t >>> 14;
+}
+z[0] += a0; z[1] += a1; z[2] += a2; z[3] += a3; z[4] += a4; z[5] += a5; z[6] += a6; z[7] += a7;
+z[8] += a8; z[9] += a9; z[10] += a10; z[11] += a11; z[12] += a12; z[13] += a13; z[14] += a14; z[15] += a15;
+Y.set(z, (k & 1 ? r + (k >> 1) : k >> 1) * 16);
+}
+X.set(Y);
+};
+try {
+for (let i = 0; i < 2 * N; i++) {
+if (tick && !(i & 8191)) { tick(i / (2 * N)); await new Promise(f => setTimeout(f)); }   // lets the page breathe
+if (i < N) V.set(X, W * i);
+else { const j = W * (X[W - 16] & N - 1); for (let k = 0; k < W; k++) X[k] ^= V[j + k]; }
+mix();
+}
+for (let i = 0; i < W; i++) dv.setUint32(4 * i, X[i], true);
+return await pb(b, len);
+} finally { [V, X, Y, z, x, b].forEach(a => a.fill(0)); }
+}
+async function brainSeed(phrase, detail, opts = {}) {
+const t = brainText(phrase), w = t.split(" "), e = new TextEncoder();
+if (w.length < BRAIN_WORDS || new Set(w).size < BRAIN_WORDS - 1) throw new Error(`a brain phrase needs at least ${BRAIN_WORDS} words, nearly all different; this one is too easy to guess`);
+const p = e.encode(t);
+try { return await scrypt(p, e.encode("dmnemonic/brain/v1\0" + brainText(detail || "")), opts.N || BRAIN_N, 8, 32, opts.tick); } finally { p.fill(0); }
+}
+function brainSuggest(lex, moves) {
+const b = gatherEntropy(32, "", moves), w = Array.from({ length: BRAIN_WORDS }, (_, i) => lex.words[(b[2 * i] << 8 | b[2 * i + 1]) & lex.words.length - 1]);
+b.fill(0); return new Set(w).size < BRAIN_WORDS ? brainSuggest(lex) : w.join(" ");
+}
+async function brainSelfTest() {
+try { const v = VECTORS.brain.quick; return hex(await brainSeed(v.phrase, v.detail, { N: v.n })) === v.seed ? [] : ["brain"]; } catch (e) { return ["brain exception: " + e.message]; }
 }</script>
 <script>"use strict";
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-$("#build").textContent = "engine 87d3afd2ab46";
+$("#build").textContent = "engine 3b61c47b92ae";
 const say = m => { $("#say").textContent = m; };
 const root = document.documentElement, tb = $("#tb"), tl = $("#tl");
 function theme(t, keep) {
 root.dataset.theme = t; tb.textContent = t; tb.setAttribute("aria-label", "Theme: " + t);
 tl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.textContent === t));
 const m = $("meta[name=theme-color]"); if (m) m.content = getComputedStyle(root).getPropertyValue("--bg").trim();
-tongue({ luv: "luv", hellfire: "hellfire" }[t] || "demonic");
+tongue({ luv: "luv", brain: "luv", hellfire: "hellfire" }[t] || "demonic");
 if (keep) try { localStorage.setItem("cypherpunk.style", t); } catch {}
 }
 function tongue(t) {
@@ -585,11 +650,11 @@ root.dataset.tongue = t; $("#st").value = t;
 $$(".tseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
 drawLex();
 }
-addEventListener("click", e => { const b = e.target.closest(".tseg button"); if (b) tongue(b.dataset.t); });
-tl.innerHTML = ["hellfire", "luv", "cypherpunk", "algofi", "terminal", "paper", "ice"].map(t => `<li><button class="btn ghost sm">${t}</button>`).join("");
+addEventListener("click", e => { const b = e.target.closest(".tseg button"); if (b) { tongue(b.dataset.t); applyVeil(); } });
+tl.innerHTML = ["hellfire", "luv", "brain", "cypherpunk", "algofi", "terminal", "paper", "ice"].map(t => `<li><button class="btn ghost sm">${t}</button>`).join("");
 const pickShut = focus => { tl.hidden = true; tb.setAttribute("aria-expanded", "false"); if (focus) tb.focus(); };
 tb.onclick = () => { tl.hidden = !tl.hidden; tb.setAttribute("aria-expanded", !tl.hidden); if (!tl.hidden) tl.querySelector("[aria-pressed=true]").focus(); };
-tl.onclick = e => { if (e.target.tagName === "BUTTON") { theme(e.target.textContent, 1); pickShut(1); } };
+tl.onclick = e => { if (e.target.tagName === "BUTTON") { theme(e.target.textContent, 1); themeMode(root.dataset.theme); pickShut(1); } };
 addEventListener("click", e => { if (!e.target.closest(".pick")) pickShut(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !tl.hidden) pickShut(1); });
 theme(root.dataset.theme);
@@ -624,16 +689,29 @@ const secretsHeld = [];          // every key-bearing buffer we create, overwrit
 const hold = b => (secretsHeld.push(b), tools(), b);
 const held = {};                 // output node id -> { seed, pq }: the key shown there, for "Save as wallet file"
 let last = null, current = null, rv = null;
-const SECRET = "#rin, #sin, #bin, #incant, #wp, #lq, .quiz input:not([type=file])", OFF = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+const SECRET = "#brain, #brainsalt, #rin, #sin, #bin, #incant, #wp, #lq, .quiz input:not([type=file])", OFF = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false" data-lpignore="true" data-1p-ignore';
 const shred = $("#shred"); shred.checked = false;      // off at every load; its state is kept nowhere
 const junk = n => hex(randomBytes(Math.min(n, 65536) + 1 >> 1)).padEnd(n, "x").slice(0, n);
 function wipe(el) { if (shred.checked && el.value) el.value = junk(el.value.length); el.value = ""; }
 let veiled = true, revealTimer = null, revealEnds = 0, armed = 0, skip = false, holdRaf = 0;
-const HOLD_MS = 900, vb = $("#veil"), vlbl = $("#veil .lbl"), secs = () => +$("#veilsecs").value;
+const HOLD_MS = 900, holds = () => $$(".hold"), secs = () => +$("#veilsecs").value;
+const label = m => holds().forEach(b => { b.querySelector(".lbl").textContent = m || (b.closest(".gate") ? "Press and hold to reveal" : "Hold to reveal"); });
+const vault = [], lock = o => vault.push(o) - 1, DOTS = "••••••";
+const wordsOf = o => encode(o.b, o.lex, o.header), textOf = o => o.text || wordsOf(o).join(" ");
+function paint(el, open) {                      // el: a list of words, one word of it, or a line of text
+const list = el.closest("[data-v]"), o = vault[list.dataset.v]; if (!o) return;
+if (list.tagName !== "OL") { list.firstChild.textContent = open ? textOf(o) : DOTS + " " + DOTS; return; }
+const all = [...list.children], words = open ? wordsOf(o) : 0;
+(el === list ? all : [el]).forEach(li => {
+const w = open && words[all.indexOf(li)];
+li.firstChild.innerHTML = !open ? DOTS + (o.gloss ? "<small>•••</small>" : "") : o.gloss ? `${halves(o.lex, w)}<small>${esc(glossOf(o.lex, o.lex.lookup(w)).replace(/ \([^)]*\)/g, ""))}</small>` : w;
+});
+}
 function applyVeil() {
 document.body.classList.toggle("veiled", veiled);
-vb.classList.toggle("on", !veiled);
-if (veiled) vlbl.textContent = "Hold to reveal";
+holds().forEach(b => b.classList.toggle("on", !veiled));
+if (veiled) label();
+$$("[data-v]").forEach(el => paint(el, !veiled && el.offsetParent));      // only what is on show: not the other tongues
 }
 const disarm = () => { clearTimeout(armed); armed = 0; };
 function veilNow() { veiled = true; clearInterval(revealTimer); revealTimer = null; disarm(); applyVeil(); }
@@ -643,48 +721,55 @@ revealEnds = Date.now() + seconds * 1000;
 const tick = () => {
 const left = Math.ceil((revealEnds - Date.now()) / 1000);
 if (left <= 0) return veilNow();
-vlbl.textContent = `Hide · ${left}s`;
+label(`Hide now · ${left} s`);
 };
 clearInterval(revealTimer); tick(); revealTimer = setInterval(tick, 250);
 }
-function holdBegin(e) {
+function holdBegin(e, b) {
 bump(); skip = !veiled;
 if (!veiled) return veilNow();               // a tap while visible hides at once
-if (e.type === "pointerdown" && e.cancelable) e.preventDefault();
+if (e.type === "pointerdown") { if (e.button) return; if (e.cancelable) e.preventDefault(); b.focus({ preventScroll: true }); b.addEventListener("pointerleave", holdEnd, { once: true }); }
+disarm(); label("Keep holding…");
 const start = performance.now();
 const step = now => {
 const p = Math.min(1, (now - start) / HOLD_MS);
-vb.style.setProperty("--p", p);
+b.style.setProperty("--p", p);
 if (p < 1) { holdRaf = requestAnimationFrame(step); return; }
-vb.style.setProperty("--p", 0); holdRaf = 0; skip = true;
+b.style.setProperty("--p", 0); holdRaf = 0; skip = true;
 revealFor(secs());
 };
 cancelAnimationFrame(holdRaf); holdRaf = requestAnimationFrame(step);
 }
-function holdEnd() { cancelAnimationFrame(holdRaf); holdRaf = 0; vb.style.setProperty("--p", 0); setTimeout(() => { skip = false; }, 300); }
-vb.addEventListener("pointerdown", holdBegin);
-["pointerup", "pointerleave", "pointercancel"].forEach(t => vb.addEventListener(t, holdEnd));
-vb.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { if (e.repeat) e.preventDefault(); else holdBegin(e); } });
-vb.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") holdEnd(); });
-vb.addEventListener("contextmenu", e => e.preventDefault());
-vb.addEventListener("click", () => {
+function holdEnd() {
+if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = 0; label(); }
+holds().forEach(b => b.style.setProperty("--p", 0)); setTimeout(() => { skip = false; }, 300);
+}
+const onHold = (type, f) => document.addEventListener(type, e => { const b = e.target.closest && e.target.closest(".hold"); if (b) f(e, b); });
+onHold("pointerdown", holdBegin);
+["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, holdEnd));
+onHold("keydown", (e, b) => { if (e.key === " " || e.key === "Enter") { if (e.repeat) e.preventDefault(); else holdBegin(e, b); } });
+onHold("keyup", e => { if (e.key === " " || e.key === "Enter") holdEnd(); });
+onHold("contextmenu", e => e.preventDefault());
+onHold("click", () => {
 if (skip) { skip = false; return; }
 if (!veiled) return veilNow();
 if (armed) return revealFor(secs());
-vlbl.textContent = "Press again to reveal"; say("Press again to reveal the words.");
+label("Press again to reveal"); say("Press again to reveal the words.");
 armed = setTimeout(() => { armed = 0; applyVeil(); }, 3000);
 });
 let peeking = null;
-const unpeek = () => { if (peeking) { peeking.classList.remove("peek"); peeking = null; } };
+const unpeek = () => { if (peeking) { const p = peeking; peeking = null; p.classList.remove("peek"); if (veiled && p.isConnected) paint(p, false); } };
 document.addEventListener("pointerdown", e => {
 const t = e.target.closest("ol.words li, .shard-text");
 if (!t || !veiled) return;
-peeking = t; t.classList.add("peek"); bump();
+peeking = t; t.classList.add("peek"); paint(t, true); bump();
 });
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, unpeek));
 document.addEventListener("pointerout", e => { if (peeking && e.target === peeking && !peeking.contains(e.relatedTarget)) unpeek(); });
 document.addEventListener("contextmenu", e => { if (e.target.closest(".veiled ol.words li, .veiled .shard-text")) e.preventDefault(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { unpeek(); veilNow(); } });
+const cover = () => { unpeek(); veilNow(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) cover(); });
+addEventListener("blur", cover);                 // another window has the focus: it may be recording this one
 applyVeil();
 const OUT_INTRO = $("#out").innerHTML, OUTS = { reveal: "rout", coven: "sout", wallet: "oout" }, noteEl = document.createElement("p");
 noteEl.className = "hint";
@@ -692,16 +777,15 @@ function note(m) { $("#" + (OUTS[$("section.on").id] || "out")).prepend(noteEl);
 let clip = false, clipT = 0;     // clip: this page's copy of a phrase may still be in the clipboard
 let epoch = 0;
 function banish(reason, pressed) {
-const sh = shred.checked; epoch++;
+const sh = shred.checked; epoch++; unpeek(); veilNow(); vault.length = 0;
 secretsHeld.forEach(b => { if (sh) for (let i = 0; i < 2; i++) { crypto.getRandomValues(b); b.fill(0); } b.fill(0); });
 secretsHeld.length = 0; for (const k in held) delete held[k];
 last = current = rv = null;
 $$(SECRET).forEach(wipe); $("#wf").value = "";
 ["#out", "#rout", "#sout", "#bout", "#oout"].forEach(s => {
-const el = $(s);
-if (sh) el.querySelectorAll("li, .shard-text, [data-copy]").forEach(n => { if (n.dataset.copy) n.dataset.copy = junk(n.dataset.copy.length); else n.textContent = junk(n.textContent.length); });
-el.replaceChildren();
+$(s).replaceChildren();
 });
+stirClear();
 $("#out").innerHTML = OUT_INTRO; tongue(root.dataset.tongue); tools();
 veilNow();
 const tell = more => { if (reason) note(reason + more); };
@@ -737,8 +821,8 @@ clipT = setTimeout(() => navigator.clipboard.writeText("").then(() => { clip = f
 () => { btn.textContent = "Clipboard NOT cleared: press Banish"; }), 3e4);
 }
 document.addEventListener("click", e => {
-const t = e.target.closest("[data-copy]"), w = e.target.closest(".wf .wb");
-if (t) copySecret(t, t.dataset.copy);
+const t = e.target.closest("[data-copy],[data-c]"), w = e.target.closest(".wf .wb");
+if (t) copySecret(t, t.dataset.copy || textOf(vault[t.dataset.c]));
 if (w) saveWallet(w.closest(".wf"));
 });
 const tabs = [...$$("nav button")];
@@ -748,6 +832,7 @@ const id = b.dataset.tab, s = $("#" + id);
 b.id = "t-" + id; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", id); b.setAttribute("aria-selected", !i); b.tabIndex = i ? -1 : 0;
 s.setAttribute("role", "tabpanel"); s.setAttribute("aria-labelledby", b.id); s.tabIndex = 0;
 b.onclick = () => {
+veilNow();
 tabs.forEach(x => { x.setAttribute("aria-selected", x === b); x.tabIndex = x === b ? 0 : -1; });
 $$("section").forEach(x => x.classList.toggle("on", x === s));
 drawLex();
@@ -760,13 +845,18 @@ if (i < 0 || n == null) return;
 e.preventDefault(); const t = tabs[(n + tabs.length) % tabs.length]; t.focus(); t.click();
 };
 { const t = tabs.find(b => "#" + b.dataset.tab === location.hash); if (t) t.click(); }
-let pqMode = false;
+let pqMode = false, brainMode = false, brainOk = false;
 const ED_HINT = $("#modehint").textContent;
-$$("#mode button").forEach(b => b.onclick = () => {
-pqMode = b.dataset.v === "pq";
-$$("#mode button").forEach(x => x.setAttribute("aria-pressed", x === b));
-$("#modehint").textContent = pqMode ? "A post-quantum master phrase (Falcon-1024): the same 25-word form, different keys. Its address needs the helper, see Lore. Never import it into an ordinary wallet." : ED_HINT;
-});
+function setMode(v) {
+pqMode = v === "pq"; brainMode = v === "brain";
+$$("#mode button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v));
+$("#brainbox").hidden = !brainMode; document.body.classList.toggle("brain", brainMode); (brainMode ? $("#brainrow") : $("#mode").parentElement).append($("#go")); $("#incant").hidden = brainMode; $("#go").textContent = brainMode ? "Open brain wallet" : "Summon";
+if (!brainMode) { wipe($("#brain")); wipe($("#brainsalt")); tools(); }
+stirShow();
+$("#modehint").textContent = brainMode ? "Your key is worked out from a phrase you remember. The same phrase and detail always open the same Algorand account, here or in the Python tool. Nothing is stored." : pqMode ? "A post-quantum master phrase (Falcon-1024): the same 25-word form, different keys. Its address needs the helper, see Lore. Never import it into an ordinary wallet." : ED_HINT;
+}
+$$("#mode button").forEach(b => b.onclick = () => setMode(b.dataset.v));
+function themeMode(t) { if (t === "brain") setMode("brain"); else if (brainMode) setMode("ed"); }
 function sigil(pubBytes) {
 const h = sha512(pubBytes), R = 78, C = 85, pts = [];
 for (let i = 0; i < 13; i++) { const a = (h[i] / 256) * 2 * Math.PI, r = R * (0.35 + 0.65 * (h[i + 13] / 255)); pts.push([C + r * Math.cos(a), C + r * Math.sin(a)]); }
@@ -779,22 +869,24 @@ return `<svg viewBox="0 0 170 170" role="img" aria-label="address sigil"><circle
     ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--ok)"/>`).join("")}</svg>`;
 }
 const halves = (lex, w) => { const i = lex.lookup(w), r = (lex === HELLFIRE ? HELL_ROOTS[i >> 6] : (lex === LUV ? LUV_ROOTS : ROOTS)[i >> 5])[0]; return r + "<wbr>" + w.slice(r.length); };
-function wordList(words, lex, withGloss) {
-const from = words.length - (lex.bits === 12 ? 3 : 1);
-return `<ol class="words">${words.map((w, i) => `<li${i < from ? "" : ' class="chk"'}>${withGloss ? halves(lex, w) : w}${i < from ? "" : '<span class="sr"> (checksum)</span>'}${withGloss ? `<small>${esc(glossOf(lex, lex.lookup(w)).replace(/ \([^)]*\)/g, ""))}</small>` : ""}</li>`).join("")}</ol>`;
+function wordList(id) {
+const o = vault[id], n = o.header == null ? 25 : 26, from = n - (o.lex.bits === 12 ? 3 : 1);
+return `<ol class="words" data-v="${id}">${Array.from({ length: n }, (_, i) => `<li${i < from ? "" : ' class="chk"'}><span class="w">${DOTS}${o.gloss ? "<small>•••</small>" : ""}</span>${i < from ? "" : '<span class="sr"> (checksum)</span>'}</li>`).join("")}</ol>`;
 }
+const hidden = o => `<div class="shard-text" data-v="${lock(o)}"><span class="w">${DOTS} ${DOTS}</span></div>`;
+const GATE = '<div class="panel gate"><button class="btn ghost hold" aria-describedby="veilhint"><span class="fill" aria-hidden="true"></span><span class="lbl">Press and hold to reveal</span></button><p>First make sure nobody can see your screen. The words hide again on their own. To see one word only, press and hold that word.</p></div>';
 function identity(payload, pq = false) {
 const d = describe(payload, pq), v = pq ? d.seedId : d.address, what = pq ? "seed id" : "address";
 return `<div class="who"><div class="sigil">${sigil(d.pub)}</div><div><p class="k">${pq ? "seed id · Falcon-1024 master phrase" : "receive address · ed25519 account"}</p>
     <div class="row"><div class="addr">${v}</div><button class="btn ghost sm" data-pub data-copy="${v}">Copy ${what}</button></div></div></div>
     ${pq ? `<div class="warn">A Falcon address needs key generation, which this page does not run: get it with the helper <code>tools/pqaddr</code> or <code>algokey</code>, as written in Lore. Never import this phrase into an ed25519 wallet such as Pera or Defly. An Algorand ed25519 address is the public key, so that key is public once the address is shown, shared or funded, and ed25519 does not stand against a quantum computer.</div>` : ""}`;
 }
-const copyBtn = text => `<button class="btn ghost copy" data-copy="${esc(text)}">Copy</button>`;
+const copyBtn = id => `<button class="btn ghost copy" data-c="${id}">Copy</button>`;
 const TSEG = $(".tseg").outerHTML;
 function twin(payload, header = null) {
-const part = (lex, hint, own) => { const w = encode(payload, lex, header); return `<div class="${own ? "panel" : "t " + lex.name}">${own ? '<div class="row"><h2>Wallet words</h2></div>' : ""}${copyBtn(w.join(" "))}${wordList(w, lex, !own)}<p class="hint">${hint}</p></div>`; };
+const part = (lex, hint, own) => { const id = lock({ b: payload, lex, header, gloss: !own }); return `<div class="${own ? "panel" : "t " + lex.name}">${own ? '<div class="row"><h2>Wallet words</h2></div>' : ""}${copyBtn(id)}${wordList(id)}<p class="hint">${hint}</p></div>`; };
 const chk = "The underlined word is the checksum.";
-return `<div class="twin">${part(ALGORAND, chk, 1)}<div class="panel"><div class="row"><h2>In words of</h2>${TSEG}</div>${part(HELLFIRE, "The checksum is the last 44 bits: three words and part of a fourth. No wallet reads this form.")}${part(LUV, chk + " No wallet reads this form.")}${part(GRIMOIRE, chk + " No wallet reads this form.")}</div></div>`;
+return `<div class="twin">${GATE}${part(ALGORAND, chk, 1)}<div class="panel"><div class="row"><h2>In words of</h2>${TSEG}</div>${part(HELLFIRE, "The checksum is the last 44 bits: three words and part of a fourth. No wallet reads this form.")}${part(LUV, chk + " No wallet reads this form.")}${part(GRIMOIRE, chk + " No wallet reads this form.")}</div></div>`;
 }
 const saveBox = id => `<div class="panel wf" data-k="${id}"><h2>Save as wallet file</h2>
   <p class="hint">Seals this key under a password and writes the file to your own disk, named by its address. Nothing is uploaded. The file is as strong as the password and no stronger. <b>This page cannot recover a lost password</b>: it keeps no copy and there is no other way in. More in Lore.</p>
@@ -802,13 +894,15 @@ const saveBox = id => `<div class="panel wf" data-k="${id}"><h2>Save as wallet f
   <div class="row"><button class="btn wb"${wOk ? "" : " disabled"}>Save as wallet file</button><span class="hint" role="status"></span><span class="err ww">${wOff()}</span></div></div>`;
 function show(id, msg, seed, pq, { mid = "", save = true, warn = false } = {}) {
 held[id] = last = { seed, pq };
+veilNow();
 $("#" + id).innerHTML = `<p class="${warn ? "warn" : "ok"}">${esc(msg)}</p><div class="panel">${identity(seed, pq)}</div>${twin(seed)}<div class="twin${mid && save ? " even" : ""}">${mid}${save ? saveBox(id) : ""}</div>`;
-tongue(root.dataset.tongue);
+tongue(root.dataset.tongue); arrive(id);
 say(msg);
 }
+const arrive = id => $("#" + id).scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 function fail(el, e) {
-const u = /^unknown/.test(e.message), m = u ? "Some words were not recognised. Suggestions are shown, veiled like the words." : e.message;
-$(el).innerHTML = `<p class="err">✗ ${esc(m)}</p>` + (u ? `<p class="shard-text">${esc(e.message)}</p>` : "");
+const u = /^unknown/.test(e.message), m = u ? "Some words were not recognised. Suggestions are ready, hidden like the words." : e.message;
+$(el).innerHTML = `<p class="err">✗ ${esc(m)}</p>` + (u ? hidden({ text: e.message }) + "<p class=\"hint\">Press and hold the dots to read the suggestions.</p>" : "");
 say(m);
 }
 async function saveWallet(box) {
@@ -855,12 +949,48 @@ const pos = new Set(); const r = randomBytes(16); let i = 0;
 while (pos.size < 3) pos.add(r[i++] % len);
 return [...pos].sort((a, b) => a - b);
 }
+const STIR = 256, stirBuf = new Float64Array(96), stirPool = new Uint8Array(64);
+let stirAt = 0, stirN = 0, stirLast = 0, stirXY = "";
+function stirFold() { const m = cat(stirPool, new Uint8Array(stirBuf.buffer)), h = sha512(m); stirPool.set(h); h.fill(0); m.fill(0); stirBuf.fill(0); stirAt = 0; }
+function stirShow() {
+const p = Math.min(1, stirN / STIR), box = $("#stir");
+box.style.setProperty("--p", p);
+box.lastChild.textContent = !stirN ? "Move your mouse or finger here to add your own randomness" : p < 1 ? `Keep moving: ${Math.floor(p * 100)}%` : brainMode ? "Your movement is in. Let the page pick 8 words." : "Your movement is in. Press Summon.";
+}
+function stirClear() { stirPool.fill(0); stirBuf.fill(0); stirAt = stirN = 0; stirShow(); }
+addEventListener("pointermove", e => {
+const now = performance.now(), xy = e.clientX + "," + e.clientY;
+if (!e.isTrusted || xy === stirXY || now - stirLast < 8) return;      // a real, new place, not a repeat
+stirXY = xy; stirLast = now;
+stirBuf[stirAt++] = e.clientX; stirBuf[stirAt++] = e.clientY; stirBuf[stirAt++] = now;
+if (stirAt === stirBuf.length) stirFold();
+if (stirN++ <= STIR) stirShow();
+}, { passive: true });
+const takeMoves = () => { if (!stirN) return null; stirFold(); const m = stirPool.slice(); stirClear(); return m; };
+$("#brainpick").onclick = () => {
+const m = takeMoves(); veilNow(); if (!current) { $("#out").innerHTML = OUT_INTRO; tongue(root.dataset.tongue); }
+$("#brain").value = brainSuggest(TONGUES.find(l => l.name === root.dataset.tongue), m); if (m) m.fill(0);
+tools(); note("Eight random words are in the box. Press and hold to read them, and write them on paper.");
+};
+async function openBrain() {
+const b = $("#go"), p = $("#brain").value, s = $("#brainsalt").value;
+b.disabled = true;
+try {
+if (!brainOk) throw new Error("the brain wallet failed its self-test in this browser, so it stays off");
+const e0 = epoch, seed = await brainSeed(p, s, { tick: x => { if (e0 === epoch) b.textContent = `Working: ${Math.round(x * 100)}%`; } });
+if (e0 !== epoch) return seed.fill(0);          // cleared while it was working: show nothing
+banish(); current = hold(seed);
+show("out", "Your brain wallet is open. Compare the address with the one you wrote down: one wrong letter opens a different, empty account.", current, false);
+} catch (e) { fail("#out", e); arrive("out"); }
+finally { b.disabled = false; b.textContent = brainMode ? "Open brain wallet" : "Summon"; }
+}
 $("#go").onclick = () => {
-const incantation = $("#incant").value;
+if (brainMode) return openBrain();
+const incantation = $("#incant").value, moves = takeMoves();
 banish();
-current = hold(gatherEntropy(32, incantation));
+current = hold(gatherEntropy(32, incantation, moves)); if (moves) moves.fill(0);
 const q = quizPositions(encode(current, ALGORAND).length);
-show("out", "A new key. Write the words on paper, then seal.", current, pqMode, { mid: `<div class="panel" id="seal">
+show("out", "A new key is made. Reveal its words, write them on paper, then seal.", current, pqMode, { mid: `<div class="panel" id="seal">
       <h2>Seal</h2>
       <p class="hint">Write the phrase on paper. Then hide the words and type these three from your copy, in any tongue. This catches a missed or misspelled word before you rely on the backup.</p>
       <div class="quiz">${q.map(p => `<label>word ${p + 1}<input type="text" data-pos="${p}" ${OFF}></label>`).join("")}</div>
@@ -885,7 +1015,7 @@ const { payload, header, lex, legacy } = rv;
 const old = legacy ? " This is the old 22-word form, which has an 8-bit check only: compare the address, then rewrite it as the 25 words below." : "";
 if (header == null) return show("rout", `Valid ${lex.name} phrase.${old}`, payload, $("#rpq").checked, { warn: legacy });
 const m = `Valid coven shard #${header & 15} in the ${lex.name} tongue. Any ${((header >> 4) & 15) + 1} shards rebuild the key.${old}`;
-$("#rout").innerHTML = `<p class="ok">${m}</p>${twin(payload, header)}`; tongue(root.dataset.tongue); say(m);
+$("#rout").innerHTML = `<p class="ok">${m}</p>${twin(payload, header)}`; tongue(root.dataset.tongue); arrive("rout"); say(m);
 }
 $("#rgo").onclick = () => {
 try { rv = decode($("#rin").value); hold(rv.payload); wipe($("#rin")); reveal(); } catch (e) { rv = null; delete held.rout; fail("#rout", e); }
@@ -904,11 +1034,11 @@ const lex = TONGUES.find(t => t.name === $("#st").value);
 const shards = covenSplit(key.seed, Number($("#sk").value), Number($("#sn").value)); shards.forEach(s => hold(s.y));
 const n = shards.length, k = ((shards[0].header >> 4) & 15) + 1;
 const m = `Coven of ${n}. Any ${k} rebuild the key. Write down the ${key.pq ? "seed id" : "address"} below before handing shards out: it is what you compare when you bind.`;
-$("#sout").innerHTML = `<p class="ok">${m}</p><div class="panel">${identity(key.seed, key.pq)}</div>` + shards.map(s => {
-const t = encode(s.y, lex, s.header).join(" ");
-return `<div class="shard"><div class="row"><b>shard ${s.header & 15} of ${n}</b>${copyBtn(t)}</div><div class="shard-text">${esc(t)}</div></div>`;
+veilNow(); $("#sout").innerHTML = `<p class="ok">${m}</p><div class="panel">${identity(key.seed, key.pq)}</div>${GATE}` + shards.map(s => {
+const o = { b: s.y, lex, header: s.header };
+return `<div class="shard"><div class="row"><b>shard ${s.header & 15} of ${n}</b>${copyBtn(lock(o))}</div>${hidden(o)}</div>`;
 }).join("");
-say(m);
+arrive("sout"); say(m);
 } catch (e) { fail("#sout", e); }
 };
 $("#bgo").onclick = () => {
@@ -932,4 +1062,6 @@ $("#lnote").textContent = own ? "2,048 words, each standing for one wallet word.
 $("#lh").innerHTML = `<tr><th>#</th><th>word</th><th>meaning</th>${own ? "<th>wallet word</th>" : ""}</tr>`;
 $("#lt").innerHTML = rows.map(([i, w, g, a]) => `<tr><td class="n">${i}</td><td class="m">${w}</td><td>${esc(g)}</td>${own ? `<td class="m">${a}</td>` : ""}</tr>`).join("") || `<tr><td colspan="4">No word matches.</td></tr>`;
 }
-$("#lq").oninput = drawLex;</script>
+$("#lq").oninput = drawLex;
+if (!fails.length) brainSelfTest().then(f => { brainOk = !f.length; });
+themeMode(root.dataset.theme);</script>

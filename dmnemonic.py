@@ -1006,6 +1006,31 @@ def wallet_open(text, password):
 # ed25519/Algorand values come from RFC 8032 and algosdk, not from this file)
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Brain wallet: the key is worked out from a phrase, every time, and kept nowhere (docs/BRAIN.md)
+# ---------------------------------------------------------------------------
+
+BRAIN_N, BRAIN_WORDS = 1 << 17, 8
+
+
+def brain_text(s):
+    """NFKD, A-Z to a-z, runs of space, tab and line ends to one space, ends trimmed: the page does exactly this."""
+    s = re.sub("[A-Z]", lambda m: m.group().lower(), unicodedata.normalize("NFKD", s))
+    return re.sub("[ \t\r\n]+", " ", s).strip(" ")
+
+
+def brain_seed(phrase, detail="", n=BRAIN_N):
+    text = brain_text(phrase); words = text.split(" ")
+    if len(words) < BRAIN_WORDS or len(set(words)) < BRAIN_WORDS - 1:
+        raise PhraseError(f"a brain phrase needs at least {BRAIN_WORDS} words, nearly all different; this one is too easy to guess")
+    return hashlib.scrypt(text.encode(), salt=b"dmnemonic/brain/v1\0" + brain_text(detail).encode(), n=n, r=8, p=1, maxmem=1 << 28, dklen=32)
+
+
+def brain_suggest(lex):
+    """Words drawn at random from one tongue: 11 or 12 bits each."""
+    return " ".join(secrets.SystemRandom().sample(lex.words, BRAIN_WORDS))
+
+
 VECTORS = {
     "sha512_256_abc": "53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23",
     "accounts": [
@@ -1092,6 +1117,10 @@ VECTORS = {
             "aad": "feedfacedeadbeeffeedfacedeadbeefabaddad2",
             "sealed": "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b"
         }
+    },
+    "brain": {
+        "quick": {"phrase": "  Karibuhome abundantriver shambabloom\nbelovedsong ZAWADIPEARL harambeecircle honeybread timelessdawn ", "detail": "Caf\u00e9 1", "n": 1024, "seed": "60804036f0a8db1170843d13bc1f9d871d183fe2f7a7f43ffe571642ef43071e", "address": "FW3C2FPGOHTXMWWRXJ5PWM64YGSL3EJSACVQEZRSTM5LGEFJDC6SKEGOHE"},
+        "full": {"phrase": "  Karibuhome abundantriver shambabloom\nbelovedsong ZAWADIPEARL harambeecircle honeybread timelessdawn ", "detail": "Caf\u00e9 1", "n": 131072, "seed": "b5bcffad28016b6f2ac7eeeaf41ad0d1c4c46c8d664d3d4e28c4ebe61440e8c8", "address": "GKRYFOY4TCBSEWCLGYYFA6KDKW37DBH4AMMLFJ2CQRMCQDZBS3ZWRRDWIE"},
     },
     "wallet": {
         "seed": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
@@ -1208,6 +1237,8 @@ def self_test():
         # one refusal here (the label is bound in); the wrong password and lowered rounds are in tests/, since
         # each try costs a full key derivation and this runs before every command
         ok("wallet refuses", refuses(wallet_open, dict(wv["file"], address="A" + wv["file"]["address"][1:]), wv["password"]))
+        bv = VECTORS["brain"]["quick"]
+        ok("brain", brain_seed(bv["phrase"], bv["detail"], bv["n"]).hex() == bv["seed"])
         r1, r2 = secrets.token_bytes(64), secrets.token_bytes(64)
         ok("CSPRNG", r1 != r2 and len(set(r1)) > 16)
     except Exception as e:  # any crash is a failure, never a pass
@@ -1373,6 +1404,22 @@ def cmd_reveal(a):
         print("  (if this is a post-quantum master phrase, add --pq)")
 
 
+def cmd_brain(a):
+    if a.suggest:
+        print(brain_suggest(LEXICONS[a.suggest]))
+        _warn("These words are the key. Learn them, keep one copy on paper, and use them once: dmnemonic.py brain")
+        return
+    if sys.stdin.isatty():
+        phrase = _hidden("brain phrase (typing is hidden): "); detail = _hidden("personal detail, if you used one (Enter for none): ")
+    else:
+        phrase, _, detail = sys.stdin.read().partition("\n\n")      # a blank line sets the detail apart
+    seed = brain_seed(phrase, detail)
+    print("brain wallet"); _print_identity(seed)
+    if a.show_phrase:
+        print("\n" + render(encode(seed, ALGORAND), ALGORAND))
+    _warn("Anyone who guesses the phrase owns this account. One wrong letter opens a different, empty one: compare the address.")
+
+
 def cmd_translate(a):
     dec = decode(_read_phrase(a.phrase))
     payload, header, lex = dec
@@ -1524,6 +1571,11 @@ def main(argv=None):
     s.add_argument("phrase", nargs="*", help=on_stdin)
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
     s.set_defaults(fn=cmd_reveal)
+
+    s = sub.add_parser("brain", help="work out a key from a phrase you remember (on stdin, never as an argument); see docs/BRAIN.md")
+    s.add_argument("--suggest", nargs="?", const="luv", choices=["demonic", "hellfire", "luv"], metavar="TONGUE", help="print 8 random words to learn (demonic, hellfire or luv) and stop")
+    s.add_argument("--show-phrase", action="store_true", help="also print the 25 wallet words")
+    s.set_defaults(fn=cmd_brain)
 
     s = sub.add_parser("translate", help="convert between the tongues (phrase on stdin)")
     s.add_argument("phrase", nargs="*", help=on_stdin)

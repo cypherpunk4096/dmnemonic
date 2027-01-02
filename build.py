@@ -10,15 +10,12 @@
   dist/SHA256SUMS              the hashes of those two; check with: sha256sum -c dist/SHA256SUMS
   ~/DeltaVerse/pages/dmnemonic.html   standalone copy inside the DeltaVerse site, only with --deltaverse
 
-These files are the same bytes whatever the environment holds: the addresses in them are the defaults below.
-The site folder (DMNEMONIC_SITE_OUT) is the only output that follows DMNEMONIC_ORIGIN, DMNEMONIC_SITE and
-DMNEMONIC_OG, and only in its index.html; the dmnemonic.html in that folder is the repository's file.
+These files are the same bytes whatever the environment holds. The site folder (DMNEMONIC_SITE_OUT) adds index.html,
+the same page with the logo.
 """
 import argparse, base64, hashlib, html, json, os, pathlib, re, sys, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent
-DEFAULT_ORIGIN = "https://deltaverse.pythai.net"
-SEO_TITLE = "dmnemonic Creator: Algorand seed phrases and post-quantum keys"
 ARTIFACT_TITLE = "<title>dmnemonic Creator</title>"
 LOGO_MARK = "<!--@@LOGO@@-->"      # the site's front page gets the flip deck here; the saved page keeps its drawn mark
 JS_MARK = '<script>document.documentElement.classList.add("js")</script>'
@@ -28,19 +25,13 @@ FREE = 107520 - 1024            # Turbo's free size for one signed item, less ro
 HELP = """\
 environment (all optional):
   DMNEMONIC_SITE_OUT  a folder to write the site into: index.html with the flip deck, dmnemonic.html (the
-                      repository's file, byte for byte), the pictures, the share cards and SHA256SUMS.txt.
+                      repository's file, byte for byte), the pictures and SHA256SUMS.txt.
                       A file over %d bytes is named; it is no problem for a website.
   DMNEMONIC_PERMAWEB  set to 1 to stop the build at such a file: over that size an upload to Arweave is paid
-  DMNEMONIC_ORIGIN    the site the folder's index.html belongs to (default %s)
-  DMNEMONIC_SITE      that page's own address (default <origin>/dmnemonic)
-  DMNEMONIC_OG        the address of its share picture (default <origin>/gfx/og-dmnemonic.png)
-
-The three address variables change the folder's index.html and nothing else, so they are refused without
-DMNEMONIC_SITE_OUT. dmnemonic.html, dist/ and the --deltaverse copy never depend on the environment.
 
 limits: the build reads and writes UTF-8 whatever the locale says. It checks that every marker in src/ is
 filled exactly as often as expected; it does not run the page. tests/ and a browser do that.
-""" % (FREE, DEFAULT_ORIGIN)
+""" % FREE
 
 
 def die(msg):
@@ -245,18 +236,6 @@ def seal_policy(doc, what):
 
 
 # ---- inputs -------------------------------------------------------------------------------------------------
-_URL = re.compile(r"https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~/%+-]*)?")
-
-
-def env_url(name, default):
-    v = os.environ.get(name)
-    if v is None:
-        return default
-    if not _URL.fullmatch(v):
-        die(f"{name}={v!r} is not a plain http(s) address (letters, digits and . _ ~ / % + - only): it is written into the page as it is")
-    return v
-
-
 def engine_text():
     sys.path.insert(0, str(ROOT))
     import dmnemonic as d
@@ -271,7 +250,7 @@ def engine_text():
         ("LUV_ROOTS", pairs(d.LUV_ROOTS)), ("LUV_ENDINGS", pairs(d.LUV_ENDINGS))))
     core = fill(read(ROOT / "src/core.js"), "/*@@VECTORS@@*/", js_json(d.VECTORS), "src/core.js")
     # wallet.js comes after core.js in the same script: it uses describe, randomBytes, hex, unhex and VECTORS from there
-    engine = squeeze_js(data + core + "\n" + read(ROOT / "src/wallet.js"))
+    engine = squeeze_js(data + core + "\n" + read(ROOT / "src/wallet.js") + "\n" + read(ROOT / "src/brain.js"))
     if "</script" in engine.lower() or "/*@@" in engine:
         die("the engine holds '</script' or an unfilled marker")
     return engine
@@ -296,41 +275,27 @@ def build_fragment():
     return ui, version
 
 
-def seo_head(site, origin, og_image):
-    """src/head.html with its addresses filled in. Used by the standalone page only."""
-    seo = read(ROOT / "src/head.html")
+def page_head():
+    """src/head.html with the favicon filled in."""
     favicon = read(ROOT / "assets/favicon.svg").replace("\n", "").replace('"', "'")
-    must = {"@@SITE@@": site, "@@OG_IMAGE@@": og_image,
-            "@@FAVICON_SVG@@": "data:image/svg+xml," + urllib.parse.quote(favicon, safe=" /:=';,")}
-    may = {"@@ORIGIN@@": lambda: origin,      # not in head.html today; filled if a later head uses them
-           "@@APPLE_ICON@@": lambda: "data:image/png;base64," + base64.b64encode((ROOT / "assets/apple-touch-icon.png").read_bytes()).decode()}
-    for k, v in must.items():
-        seo = fill(seo, k, v, "src/head.html", times=None)
-    for k, v in may.items():
-        if k in seo:
-            seo = seo.replace(k, v())
-    left = sorted(set(re.findall(r"@@[A-Z_]+@@", seo)))
-    if left or "@@" in seo:
-        die(f"src/head.html: marker(s) the build has no value for: {', '.join(left) or '@@'}")
-    return seo
+    return fill(read(ROOT / "src/head.html"), "@@FAVICON_SVG@@", "data:image/svg+xml," + urllib.parse.quote(favicon, safe=" /:=';,"), "src/head.html")
 
 
-def document(fragment, seo, deck=None):
+def document(fragment, deck=None):
     """The standalone document. With a deck (the site's index.html) the page may load pictures from its own address."""
     end = fragment.find("</style>")
     if end < 0:
         die("src/ui.html: no </style> to end the head at")
     end += len("</style>")
     head, body = fragment[:end], fragment[end:]
-    # The artifact keeps its short name; the standalone page gets a search title and the SEO head.
-    head = fill(head, ARTIFACT_TITLE, f"<title>{SEO_TITLE}</title>\n{seo}", "src/ui.html head")
+    head = fill(head, ARTIFACT_TITLE, ARTIFACT_TITLE + "\n" + page_head(), "src/ui.html head")
     body = fill(body, LOGO_MARK, deck or "", "src/ui.html body")
     img = "'self' data:" if deck is not None else "data:"
     # script-src lists the hash of each script in this very file, so a script that is not one of them does not run.
     # style-src stays 'unsafe-inline': the page sets style attributes. Limit: a policy written in the file guards
     # the page as delivered; it cannot tell a changed file from the real one. The hash in dist/SHA256SUMS does that.
     doc = f"""<!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -382,16 +347,15 @@ def main():
         sys.stdout.reconfigure(errors="backslashreplace")          # a path the terminal cannot show must not stop the build
 
     site_out = os.environ.get("DMNEMONIC_SITE_OUT")
-    addressed = [k for k in ("DMNEMONIC_ORIGIN", "DMNEMONIC_SITE", "DMNEMONIC_OG") if k in os.environ]
-    if addressed and not site_out:
-        die(f"{', '.join(addressed)} set without DMNEMONIC_SITE_OUT. dmnemonic.html and dist/ always carry the default "
-            "addresses, so that the file has one hash; the address variables shape the site folder's index.html only.")
     if site_out == "":
         die("DMNEMONIC_SITE_OUT is set but empty")
 
     fragment, version = build_fragment()
-    # The repository's page: always the default addresses, so its hash does not depend on who built it or for where.
-    standalone = document(fragment, seo_head(DEFAULT_ORIGIN + "/dmnemonic", DEFAULT_ORIGIN, DEFAULT_ORIGIN + "/gfx/og-dmnemonic.png"))
+    standalone = document(fragment)
+    # The file people save is clean: no link, no address of ours, nothing to load. (The w3.org name is SVG's, not a link.)
+    for bad in ("<a ", "pythai.net", "github.com", "http://", "https://", " src="):
+        if bad in standalone.replace("http://www.w3.org/2000/svg", ""):
+            die(f"dmnemonic.html must carry no link or address: found {bad!r}")
     outs = {"dmnemonic.html": standalone.encode("utf-8"), "dist/demonic-creator.html": fragment.replace(LOGO_MARK, "").encode("utf-8")}
     # Names in SHA256SUMS are paths from the repository's top, so "sha256sum -c dist/SHA256SUMS" run there checks both.
     outs["dist/SHA256SUMS"] = "".join(f"{hashlib.sha256(b).hexdigest()}  {n}\n" for n, b in outs.items()).encode()
@@ -414,8 +378,6 @@ def main():
     # The folder's index.html may load pictures from its own address and nothing else (img-src 'self' data:).
     if site_out and not args.check:
         out = pathlib.Path(site_out); out.mkdir(parents=True, exist_ok=True)
-        origin = env_url("DMNEMONIC_ORIGIN", DEFAULT_ORIGIN)
-        site, og = env_url("DMNEMONIC_SITE", origin + "/dmnemonic"), env_url("DMNEMONIC_OG", origin + "/gfx/og-dmnemonic.png")
         try:
             hero = json.loads(read(ROOT / "assets/hero/hero.json"))["images"]
             pics = [{"src": h["file"], "alt": h["alt"]} for h in hero]
@@ -423,13 +385,11 @@ def main():
             die(f"assets/hero/hero.json: {e!r}")
         if len(pics) < 1 or any(not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", p["src"]) or not isinstance(p["alt"], str) for p in pics):
             die("assets/hero/hero.json: each picture needs a plain file name (no folder) and an alt text")
-        index = document(fragment, seo_head(site, origin, og), flipdeck(pics))
+        index = document(fragment, flipdeck(pics))
         files = {"index.html": index.encode("utf-8"),
                  "dmnemonic.html": outs["dmnemonic.html"]}       # the repository's file, so there is one hash for it
         for p in pics:
             files[p["src"]] = (ROOT / "assets/hero" / p["src"]).read_bytes()
-        files["og-dmnemonic.png"] = (ROOT / "assets/og-dmnemonic.png").read_bytes()
-        files["share.jpg"] = (ROOT / "assets/hero/share.jpg").read_bytes()
         files["SHA256SUMS.txt"] = "".join(f"{hashlib.sha256(b).hexdigest()}  {n}\n" for n, b in sorted(files.items())).encode()
         for n, b in files.items():
             write(out / n, b, False)
