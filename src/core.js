@@ -65,6 +65,9 @@ const gloss = i => `${ROOTS[i >> 5][1]} · ${SUFFIXES[i & 31][1]}`;
 // Hellfire: 64 roots x 64 endings = 4096 words, 12 bits a word. See docs/HELLFIRE.md.
 const HELLFIRE_WORDS = HELL_ROOTS.flatMap(([r]) => HELL_ENDINGS.map(([s]) => r + s));
 const hellGloss = i => `${HELL_ROOTS[i >> 6][1]} · ${HELL_ENDINGS[i & 63][1]}`;
+// LUV: 64 roots x 32 endings = 2048 words over the wallet phrase's own numbers. See docs/LUV.md.
+const LUV_WORDS = LUV_ROOTS.flatMap(([r]) => LUV_ENDINGS.map(([s]) => r + s));
+const luvGloss = i => `${LUV_ROOTS[i >> 5][1]} · ${LUV_ENDINGS[i & 31][1]}`;
 function makeLexicon(name, words, prefixMin) {
   const index = new Map(words.map((w, i) => [w, i])), counts = new Map();
   for (const w of words) for (let n = prefixMin; n < w.length; n++) counts.set(w.slice(0, n), (counts.get(w.slice(0, n)) || 0) + 1);
@@ -83,8 +86,9 @@ function lev(a, b) {
 const ALGORAND = makeLexicon("dmnemonic", ALGORAND_WORDS, 4);
 const GRIMOIRE = makeLexicon("demonic", GRIMOIRE_WORDS, 6);
 const HELLFIRE = makeLexicon("hellfire", HELLFIRE_WORDS, 6);
-const TONGUES = [ALGORAND, GRIMOIRE, HELLFIRE];
-const glossOf = (lex, i) => lex === HELLFIRE ? hellGloss(i) : gloss(i);
+const LUV = makeLexicon("luv", LUV_WORDS, 6);
+const TONGUES = [ALGORAND, GRIMOIRE, HELLFIRE, LUV];
+const glossOf = (lex, i) => (lex === HELLFIRE ? hellGloss : lex === LUV ? luvGloss : gloss)(i);
 
 // Algorand 11-bit little-endian packing
 function to11(data) {
@@ -305,6 +309,11 @@ function selfTest() {
     { const sh = decode(hf.shard.phrase); ok("hellfire shard", sh.header === hf.shard.header && hex(sh.payload) === hf.shard.payload && sh.legacy === false && encode(sh.payload, HELLFIRE, sh.header).join(" ") === hf.shard.phrase); }
     { const o = decode(hf.old22); ok("hellfire old 22-word form", hex(o.payload) === VECTORS.accounts[0].seed && o.header === null && o.legacy === true && o.lex === HELLFIRE); }
     { const o = decode(hf.old23); ok("hellfire old 23-word shard", hex(o.payload) === hf.shard.payload && o.header === hf.shard.header && o.legacy === true); }
+    // luv: fixed phrases and one shard, the same literals dmnemonic.py checks
+    const lv = VECTORS.luv, old = new Set([...ALGORAND_WORDS, ...GRIMOIRE_WORDS, ...HELLFIRE_WORDS]);
+    ok("luv list", new Set(LUV_WORDS).size === 2048 && LUV_WORDS[0] === lv.first && LUV_WORDS[2047] === lv.last && !LUV_WORDS.some(w => old.has(w)));
+    VECTORS.accounts.forEach((v, i) => { const b = decode(lv.phrases[i]); ok("luv", encode(unhex(v.seed), LUV).join(" ") === lv.phrases[i] && hex(b.payload) === v.seed && b.lex === LUV && b.header === null); });
+    { const sh = decode(lv.shard.phrase); ok("luv shard", sh.header === lv.shard.header && hex(sh.payload) === lv.shard.payload); }
     ok("numbered layout", hex(decode(hf.phrases[0].split(" ").map((w, i) => `${i + 1}. ${w}`).join("\n")).payload) === VECTORS.accounts[0].seed);
     const refuses = f => { try { f(); return false; } catch (e) { return true; } };
     const c = VECTORS.coven, shards = covenSplit(unhex(c.seed), c.k, c.n, c.coeffs.map(unhex));

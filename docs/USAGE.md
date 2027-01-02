@@ -54,14 +54,14 @@ One global option comes before the command: `--lexicon FILE` loads a wordlist ma
 makes the `corpus` tongue available ([HELLFIRE.md](HELLFIRE.md)).
 
 The tongues: `dmnemonic` (Algorand's words, what wallets read), `demonic` (the grimoire), `hellfire` (4,096
-words, 25 to a phrase, a 44-bit checksum) and `corpus` (your own wordlist, with `--lexicon`).
+words, 25 to a phrase, a 44-bit checksum), `luv` (2,048 words of abundance and sharing, [LUV.md](LUV.md)) and `corpus` (your own wordlist, with `--lexicon`).
 
 ### summon: create a new key
 
 ```sh
 ./dmnemonic.py summon                       # ordinary Algorand account, both tongues
 ./dmnemonic.py summon --gloss               # add the meaning of each demonic word
-./dmnemonic.py summon --tongue demonic      # print one tongue: dmnemonic | demonic | hellfire | corpus
+./dmnemonic.py summon --tongue demonic      # print one tongue: dmnemonic | demonic | hellfire | luv | corpus
 ./dmnemonic.py summon --tongue all          # all three built-in tongues; the default, both, is dmnemonic and demonic
 ./dmnemonic.py summon --quantum             # post-quantum Falcon-1024 master phrase
 ./dmnemonic.py summon --incantation -       # mix extra text into the randomness; typed unseen
@@ -94,7 +94,7 @@ A 26-word coven shard is recognised and reported as a shard.
 
 ```sh
 ./dmnemonic.py translate                    # to the other tongue; the phrase is read from stdin
-./dmnemonic.py translate --to dmnemonic     # explicit target: dmnemonic | demonic | hellfire | corpus
+./dmnemonic.py translate --to dmnemonic     # explicit target: dmnemonic | demonic | hellfire | luv | corpus
 ./dmnemonic.py translate --gloss            # with meanings
 ./dmnemonic.py translate --oneline          # one line, ready to paste into a wallet
 ```
@@ -112,7 +112,7 @@ crisp sheriff solution ten remove object chair enhance future rather biology era
 
 ```sh
 ./dmnemonic.py split -k 3 -n 5                    # 3-of-5, in the phrase's own tongue; the phrase is read from stdin
-./dmnemonic.py split -k 2 -n 3 --tongue demonic   # choose the shard tongue: dmnemonic | demonic | hellfire | corpus
+./dmnemonic.py split -k 2 -n 3 --tongue demonic   # choose the shard tongue: dmnemonic | demonic | hellfire | luv | corpus
 ./dmnemonic.py split --pq -k 3 -n 5               # show the PQ identity above the shards
 ```
 
@@ -167,7 +167,7 @@ Runs the known-answer tests and reports which passed. It exits non-zero on failu
 ```sh
 ./dmnemonic.py lexicon                       # the 2,048 demonic words, one per line, index order
 ./dmnemonic.py lexicon --gloss               # with index and meaning; print this as an offline translation table
-./dmnemonic.py lexicon --tongue hellfire     # the 4,096 hellfire words (also: demonic, corpus)
+./dmnemonic.py lexicon --tongue hellfire     # the 4,096 hellfire words (also: demonic, luv, corpus)
 ./dmnemonic.py lexicon --tongue hellfire --id    # only the SHA-256 that names the wordlist
 ```
 
@@ -183,17 +183,17 @@ the phrase, are in [HELLFIRE.md](HELLFIRE.md).
 
 ## The web page
 
-Open `dmnemonic.html` from disk. It loads nothing from any host and uses no library. Five tabs:
+Open `dmnemonic.html` from disk. It loads nothing from any host and uses no library. Six tabs:
 
 | tab | what it does |
 |---|---|
-| **Summon** | Choose *Account · ed25519* or *Quantum · Falcon-1024*, optionally add an incantation, and choose **Summon**. Shows the sigil, the address or seed id, the tongues, and the **Seal** check. |
-| **Reveal & Translate** | Paste a phrase or shard in any tongue. Shows its identity and the tongues. Tick *post-quantum master phrase* to read it as PQ. |
-| **Coven** | Split a phrase into k-of-n shards in dmnemonic, demonic or hellfire, or paste shards (one per line) to bind them. With exactly *k* shards the page marks the result **unconfirmed**: compare the address with the one recorded at the split. |
+| **Summon** | Choose *Account* (ed25519) or *Quantum* (Falcon-1024), optionally add an incantation, and choose **Summon**. Shows the sigil, the address or seed id, the wallet words, the same key in the chosen tongue, and the **Seal** check, which takes words of any tongue. |
+| **Address & translate** | Paste a phrase or shard in any tongue. Shows its identity and the tongues. Tick *post-quantum master phrase* to read it as PQ. |
+| **Coven** | Split a phrase into k-of-n shards in any tongue, or paste shards (one per line) to bind them. With exactly *k* shards the page marks the result **unconfirmed**: compare the address with the one recorded at the split. |
 | **Lore** | How mnemonics are made, the tongues, quantum mode, and the safeguards. |
-| **Grimoire** | Search all 2,048 words by word, root, meaning or dmnemonic equivalent. |
+| **Words** | Browse and search every word of hellfire, luv or demonic. Luv and demonic words are shown with the wallet word they stand for; hellfire words do not pair one to one. |
 
-Controls on every tab:
+Controls on every tab. The reveal, Banish and Shred controls appear once there is a key or a typed secret on the page:
 
 - **Hold to reveal**: words are blurred by default. Press and hold the button (or hold Space or Enter on it) for about a second to show them. A countdown runs for the time set in **for** (15, 30 or 60 s), then they blur again. Tap the button during the countdown to hide them at once.
 - **Peek**: press and hold a single word or shard to see just that one while you hold it.
@@ -201,7 +201,8 @@ Controls on every tab:
 - **Banish all**: fills the key bytes with zeros and clears the page. It also runs after 5 idle minutes.
 - **Shred**: a switch, off by default. When it is on, the page overwrites key buffers and the input boxes before it clears them, using your own processor (nothing is sent anywhere). Limit: a browser cannot overwrite strings it has already copied internally, such as text that was typed, shown or copied, so some of it can stay in memory until the browser is closed. Shred makes less of it stay; it does not make none.
 - **Copy** buttons put text on the clipboard. The page tries to clear it 30 seconds later, and clears it only when the browser lets it: the page must still be focused, and Firefox and Safari also want a recent click or key press. When it cannot clear the clipboard the page says so; copy something else to push the phrase out. The idle Banish cannot clear the clipboard. A clipboard manager keeps its own history whatever the page does.
-- **Theme**: five themes. **cypherpunk** is the default; **algofi**, **terminal**, **paper** and **ice** are the others. A theme changes colours only, never what the page does.
+- **Theme**: seven themes. **hellfire** is the default; **luv**, **cypherpunk**, **algofi**, **terminal**, **paper** and **ice** are the others. The theme also picks the tongue shown first: hellfire and luv show their own words, the rest show demonic. A theme changes nothing about the key.
+- **Tongue switch** (hellfire, luv, demonic): changes the words without changing the theme. It never lifts the blur.
 
 ### The wallet file
 
@@ -240,8 +241,8 @@ Environment variables read by `build.py`:
 | `DMNEMONIC_ORIGIN` | `https://deltaverse.pythai.net` | the site the page belongs to: canonical, Open Graph and JSON-LD URLs |
 | `DMNEMONIC_SITE` | `<origin>/dmnemonic` | the page's own address, when it is not under the origin |
 | `DMNEMONIC_OG` | `<origin>/gfx/og-dmnemonic.png` | the address of the share picture |
-| `DMNEMONIC_SITE_OUT` | unset | a folder to write the site into: `index.html` with the flip deck, `dmnemonic.html`, the three pictures, `share.jpg` and `SHA256SUMS.txt` ([ops/README.md](../ops/README.md)) |
-| `DMNEMONIC_NAME` | `dmnemonic` | the name put into the flip deck's link for minting a permaweb space, used with `DMNEMONIC_SITE_OUT` |
+| `DMNEMONIC_SITE_OUT` | unset | a folder to write the site into: `index.html` with the flip deck, `dmnemonic.html`, the three pictures, the share cards `og-dmnemonic.png` and `share.jpg`, and `SHA256SUMS.txt` ([ops/README.md](../ops/README.md)) |
+| `DMNEMONIC_PERMAWEB` | unset | set to `1` to stop the build when a file is over the permaweb's free size |
 
 Changing the first three changes the bytes of `dmnemonic.html` and so its hash. Build once more with none of
 them set before committing, so the tracked file and `dist/SHA256SUMS` stay the usual ones.
@@ -280,7 +281,7 @@ python3 -m unittest discover tests
 
 The tests cover round trips in every tongue, checksum rejection, legacy-length rejection, the coven
 (any *k* of *n*, too few shards, mixed covens when more than *k* shards are given), the PQ seed derivation,
-the hellfire list and its phrases, wordlists made from books, the command line's stdin and argument forms, and
+the hellfire and luv lists and their phrases, wordlists made from books, the command line's stdin and argument forms, and
 the wallet file (seal, open, and refusal of a wrong password or an edited file). Some tests are **skipped**
 unless their outside piece is present, and the summary line says so: with `algosdk` installed 100 random keys
 are compared against it; with `tools/pqaddr` built go-algorand's PQ address vector is re-derived; with `node`

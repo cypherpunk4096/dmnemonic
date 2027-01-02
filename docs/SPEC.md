@@ -23,11 +23,11 @@ This matches `algosdk/mnemonic.py` and go-algorand's `crypto/passphrase`.
 |---|---|
 | dmnemonic | `BIP39_ENGLISH[i]`, the list Algorand uses |
 | demonic | `ROOTS[i >> 5] + SUFFIXES[i & 31]`: 64 roots × 32 endings, in the order given in `dmnemonic.py` |
-
+| luv | `LUV_ROOTS[i >> 5] + LUV_ENDINGS[i & 31]`: 64 roots × 32 endings ([LUV.md](LUV.md)) |
 | hellfire | `HELL_ROOTS[i >> 6] + HELL_ENDINGS[i & 63]` for a 12-bit index *i*: 64 roots × 64 endings (§5) |
 
 The lists share no words, so a decoder detects the tongue from the words themselves. A decoder
-accepts any unique prefix of at least 4 letters (dmnemonic) or 6 letters (demonic, hellfire). Words are
+accepts any unique prefix of at least 4 letters (dmnemonic) or 6 letters (demonic, luv, hellfire). Words are
 separated by white space; a decoder may also accept the numbered layout the tools print (`1. crisp`), by
 dropping the numbers.
 
@@ -122,6 +122,7 @@ groups from the top, with the same optional header word in front. Its checksum i
 - address `25NJQAMCWEFLPVKL73J4SZAHHIHOC4XT3KTCGJNPAINGR5YHKENMEF5QTE` (algosdk)
 - dmnemonic `crisp sheriff solution ten remove object chair enhance future rather biology era myth image swap crash coffee scatter buffalo depart day twist advance about unfair` (algosdk)
 - demonic `cernunloch aetherfinn thelemator rubedovash azothlir babalonmor dagdahael tuathrin imbasrin goetiapra imbolcquor annwnroth zacarrin sluacor albedoyth cernunquor manannbal umbrazael brigidgoth machator machamor paimoncarn draoifael draoizael vassagogal`
+- luv `karibukiss timelessdawn infinitehome givinghaven radiantjewel belovedluv zawadipearl bountywine prosperwine tenderfeast neemabread plentybloom cherishwine orcharddance generouscircle karibubread utajirisong starlitseed rafikigold jamiihome jamiiluv reflectvow shambafield shambaseed gesturespring`
 - hellfire `marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible azazelroast tamisraember sheolblaze` (`check44` = `0x68377804050`)
 
 **Coven of that seed**, k = 3, n = 5, coefficient bytes `c₁ = 20 21 … 3f`, `c₂ = 40 41 … 5f`:
@@ -150,7 +151,7 @@ master, 2026-12-31).
 - Shards carry no proof that they belong together. Exactly `k` shards bind without confirmation (§4).
 - The coven is checked against this project's own vectors only. There is no outside reference implementation
   for this shard format.
-- The demonic and hellfire tongues add no security. They are encodings of the same 256 bits.
+- The demonic, luv and hellfire tongues add no security. They are encodings of the same 256 bits.
 - The eleven-bit checksum is 11 bits: one wrong phrase in 2,048 passes it. Hellfire's is 44 bits.
 - The browser's Ed25519 code uses BigInt arithmetic and is not constant-time. It only derives public
   keys and never signs.
@@ -165,3 +166,5 @@ master, 2026-12-31).
   was replaced within the hour by the 25-word form with a 44-bit checksum; readers still accept the first form.
 - **2026-12-31, wallet file.** A separate file format, `dmnemonic-wallet` version 1 ([WALLET.md](WALLET.md)). It
   changes nothing in the phrase or shard formats above.
+- **2027-01-02, luv.** A tongue of 2,048 words over the same numbers as the wallet phrase (§2). It adds a wordlist and
+  changes no format.

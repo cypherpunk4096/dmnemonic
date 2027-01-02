@@ -1,0 +1,17 @@
+{
+ "what": "The three pictures of the flip deck on dmnemonic.pythai.net, 960x540 WebP, made from gfx/stickers2026 (11129, 11128, 11130).",
+ "images": [
+  {
+   "file": "dmnemonic-1.webp",
+   "alt": "dmnemonic, the decentralized mnemonic daemon: generate forever, store securely, distribute decentralized, recover anywhere"
+  },
+  {
+   "file": "dmnemonic-2.webp",
+   "alt": "dmnemonic, the decentralized mnemonic daemon: your keys, your identity, forever"
+  },
+  {
+   "file": "dmnemonic-3.webp",
+   "alt": "dmnemonic, the decentralized mnemonic daemon, in green"
+  }
+ ]
+}

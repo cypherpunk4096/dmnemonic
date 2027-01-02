@@ -1,8 +1,8 @@
 # dmnemonic.pythai.net
 
-The page, served as it is. `index.html` is the page with the flip deck of three pictures; `dmnemonic.html` is the
-plain page with no pictures, the file to save and carry offline. Beside them are the three pictures, `share.jpg`
-and `SHA256SUMS.txt`. The two HTML files are different files with different hashes: that is expected. Static files
+The page, served as it is. `index.html` is the page with the logo, three pictures on a card that turns; `dmnemonic.html` is the
+plain page with no pictures, the file to save and carry offline. Beside them are the three pictures, the share cards
+`og-dmnemonic.png` and `share.jpg`, and `SHA256SUMS.txt`. The two HTML files are different files with different hashes: that is expected. Static files
 on the PYTHAI server, two Apache sites in this folder, certificate by certbot.
 
 | file here | port | what it does |
@@ -27,9 +27,9 @@ Headers on the HTTPS site:
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`.
 
 ```bash
-DMNEMONIC_SITE=https://dmnemonic.pythai.net/ DMNEMONIC_OG=https://dmnemonic.pythai.net/share.jpg \
-  DMNEMONIC_SITE_OUT=/tmp/dmnemonic-site python3 build.py     # the folder: 7 files, each under 106,496 bytes
-# copy the folder's files to /var/www/dmnemonic/ (assets/og-dmnemonic.png stays there for old share links)
+DMNEMONIC_SITE=https://dmnemonic.pythai.net/ DMNEMONIC_OG=https://dmnemonic.pythai.net/og-dmnemonic.png \
+  DMNEMONIC_SITE_OUT=/tmp/dmnemonic-site python3 build.py     # the folder: 8 files
+# copy the folder's files to /var/www/dmnemonic/
 python3 build.py          # then build again without them, so the file in the repository is the usual one
 git status --short dmnemonic.html dist/     # must print nothing: the tracked page is unchanged
 sha256sum /tmp/dmnemonic-site/dmnemonic.html dmnemonic.html    # compare the two; see below
@@ -44,8 +44,8 @@ so that there is one `dmnemonic.html` in the world and one hash for it. `index.h
 its own line in `SHA256SUMS.txt`.
 
 **Known limits of the share data** (they affect link previews and crawlers, not keys): built as above, `index.html`
-still names DELTAVERSE as its site in the share and search data, because those lines follow `DMNEMONIC_ORIGIN`,
-and it calls `share.jpg` a PNG. Both are decided in `build.py` and `src/head.html`, not here.
+still names DELTAVERSE as its site in the share and search data, because those lines follow `DMNEMONIC_ORIGIN`.
+That is decided in `build.py` and `src/head.html`, not here.
 
 The folder holds `index.html` (the page with the flip deck of three pictures, `src/flipdeck.html`), the three
 pictures, `share.jpg`, `dmnemonic.html` (the plain page, no pictures: the file to save and carry offline) and
@@ -54,7 +54,8 @@ So `index.html` does make three requests, all to this server, for its pictures; 
 
 ## The same folder on the permaweb, under a name minted at overlord_overlord.ar.io
 
-Every file is under Turbo's free size, so the folder can be published to Arweave as it is. Build it with
+The two HTML files are over Turbo's free size (106,496 bytes) since 2027-01-02, so uploading them is paid. Set
+`DMNEMONIC_PERMAWEB=1` to have the build stop at a file over that size. Build it with
 `DMNEMONIC_SITE=https://dmnemonic_overlord.ar.io/` (and `DMNEMONIC_OG` to match), then at
 <https://overlord_overlord.ar.io/?edit=dmnemonic>: sign in with the wallet (one signature), mint the name
 `dmnemonic` under **overlord** if it is not yours yet, choose the folder, publish. The page then opens at
@@ -72,7 +73,9 @@ the repository instead ([docs/SUMMON.md](../docs/SUMMON.md), step 1).
 ## The address `/dmnemonic` and the landing page
 
 - `https://dmnemonic.pythai.net/dmnemonic` is the page itself: the `Alias` line in the SSL config points it at
-  `dmnemonic.html`. The root, `index.html`, is the same file, byte for byte.
+  `dmnemonic.html`. The root, `index.html`, is the same page with the logo.
+- **Never copy `dmnemonic.html` over `index.html`.** That was done on 2026-12-31 because the page with the pictures was
+  over the permaweb's free size, and the logo vanished from the site. A website has no such limit.
 - `ops/landing.html` is the landing page that sits at `https://deltaverse.pythai.net/dmnemonic`. It carries the
   description, the share card and the three pictures, counts down three seconds and then opens the dapp. "Enter now"
   goes at once, "Stay here" stops the count. With scripts off it still moves on after three seconds.

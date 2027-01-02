@@ -1,6 +1,6 @@
 # ⛧ dmnemonic
 
-**Algorand keys spoken in two tongues.** dmnemonic creates Algorand accounts, ordinary ed25519 and
+**Algorand keys, kept as words.** dmnemonic creates Algorand accounts, ordinary ed25519 and
 native post-quantum Falcon-1024, and writes each one as:
 
 - a **dmnemonic**: the standard 25-word Algorand phrase that every wallet reads, which can be split
@@ -10,6 +10,8 @@ native post-quantum Falcon-1024, and writes each one as:
 - a **hellfire** phrase: the same key again in 25 words with a 44-bit checksum, from a list of 4,096 built from the names sacred
   texts give the place of the dead and its fire. And `tools/hellfire.py` makes further tongues from any books you supply.
   See [docs/HELLFIRE.md](docs/HELLFIRE.md)
+- a **luv** phrase: the same 25 numbers as the wallet phrase, in 2,048 words of abundance and sharing
+  (`shambabloom`, "the farm · bloom"). See [docs/LUV.md](docs/LUV.md)
 
 ```
 dmnemonic   crisp          sheriff        solution       ten              remove      …
@@ -25,11 +27,12 @@ algosdk import the same account. Nothing about the key changes, only the words u
 Live pages, both for learning and testnet (make real keys from the local file, offline):
 
 - **https://dmnemonic.pythai.net/** is the page's own site, served from [`ops/`](ops/README.md). Its front page
-  carries a flip deck of three pictures, loaded from that same server.
-- **https://deltaverse.pythai.net/dmnemonic** is the plain page inside the DeltaVerse site. It is the same bytes
-  as `dmnemonic.html` in this repository, and it is the address that file names as its canonical URL.
+  carries the project logo, three pictures on a card that turns, loaded from that same server.
+- **https://deltaverse.pythai.net/dmnemonic** is a landing page ([`ops/landing.html`](ops/landing.html)) that opens the
+  first address after three seconds. The file to save is https://dmnemonic.pythai.net/dmnemonic.html, the same bytes as
+  `dmnemonic.html` in this repository.
 
-Both answered on 2026-12-31. A hosted page is only as good as its server on that day: see
+Both answered on 2027-01-02. A hosted page is only as good as its server on that day: see
 [docs/SUMMON.md](docs/SUMMON.md), step 1, before trusting either with anything.
 
 ---
@@ -66,8 +69,9 @@ person who wrote it. Standard phrases do the first job well and leave the other 
 ## Quick start
 
 **In a browser:** open `dmnemonic.html` from disk, check that **self-test passed** is shown, and
-choose **Summon**. The page has five themes (cypherpunk is the default; algofi, terminal, paper and ice are the
-others); a theme changes colours only.
+choose **Summon**. The page has seven themes: hellfire (the default), luv, cypherpunk, algofi, terminal, paper
+and ice. The hellfire and luv themes open with their own words and the others with demonic; a switch beside the
+phrase changes the words alone.
 
 **On the command line** (Python 3.8+, standard library only):
 
@@ -136,6 +140,8 @@ qliphoth, Paimon, Vassago, Bael…). The 32 **endings** are mostly Irish words (
 fortress, *lir* sea, *carn* cairn, *loch* lake) plus invented invocatory endings. The full tables,
 sources and meanings are in [docs/LORE.md](docs/LORE.md).
 
+[Hellfire](docs/HELLFIRE.md) and [luv](docs/LUV.md) have their own pages.
+
 The grimoire adds no cryptographic strength. A demonic phrase is exactly as strong as its dmnemonic
 twin.
 
@@ -149,7 +155,7 @@ likely, so the secrecy does not depend on computational limits and quantum compu
   dmnemonic and demonic the body is 24 share words and one checksum word. In hellfire it is 256 share bits and a
   44-bit checksum packed into 25 twelve-bit words, so there is no single checksum word
   ([docs/SPEC.md](docs/SPEC.md) §4 and §5).
-- Shards can be written in any of the three tongues and bound in any order and any mix of tongues.
+- Shards can be written in any tongue and bound in any order and any mix of tongues.
 - Supplying more than *k* shards triggers a consistency check that catches shards from different covens.
 - **With exactly *k* shards there is nothing to check against.** Shards from two different splits, each with a
   good checksum, then bind to a wrong key without an error. The page and the CLI say the result is
@@ -228,7 +234,7 @@ dmnemonic.html          standalone offline page (built)
 src/core.js             browser engine: SHA-512/256, Ed25519, packing, coven, self-test
 src/ui.html             page markup, styles and UI logic
 src/head.html           search and sharing metadata for the standalone page
-src/flipdeck.html       the flip deck of pictures on the hosted front page (a reusable template)
+src/flipdeck.html       the logo on the hosted front page: three pictures on a card that turns (a reusable template)
 assets/                 favicon, Apple touch icon, sharing card and their renderer
 assets/hero/            the three flip-deck pictures, the share picture, and hero.json naming them
 build.py                assembles src/ into dmnemonic.html and dist/, and the site folder for ops/
@@ -238,7 +244,7 @@ tools/hellfire.py       makes a 4,096-word tongue from books you supply
 ops/                    how dmnemonic.pythai.net is served: two Apache sites and their README
 vectors.json            test vectors shared by every implementation
 tests/                  unit tests (python3 -m unittest discover tests)
-docs/                   SPEC, USAGE, SUMMON, WALLET, QUANTUM, HELLFIRE, LORE
+docs/                   SPEC, USAGE, SUMMON, WALLET, QUANTUM, HELLFIRE, LUV, LORE
 LICENSE*                dual license: GPL-3.0-or-later (client side), MIT (backend)
 ```
 
@@ -250,6 +256,7 @@ LICENSE*                dual license: GPL-3.0-or-later (client side), MIT (backe
 | [docs/USAGE.md](docs/USAGE.md) | the commands and their options, the web page, building, tests |
 | [docs/WALLET.md](docs/WALLET.md) | the wallet file: its format field by field, what it protects against and what it does not |
 | [docs/HELLFIRE.md](docs/HELLFIRE.md) | the third tongue of 4,096 words, and tongues made from books with `tools/hellfire.py` |
+| [docs/LUV.md](docs/LUV.md) | the luv tongue: its 64 roots and 32 endings, and what it is not |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Algorand PQ accounts in practice, and a technical survey of Falcon with references |
 | [docs/LORE.md](docs/LORE.md) | how mnemonics came to be, the two tongues, all 64 roots and 32 endings with sources, the coven, the sigil |
 | [docs/SPEC.md](docs/SPEC.md) | the format, precise enough to implement, with test vectors |

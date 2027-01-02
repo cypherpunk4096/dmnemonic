@@ -12,8 +12,10 @@ dmnemonic — a standalone, stdlib-only Algorand mnemonic forge with two tongues
   * demonic    — the same key, spoken in the Grimoire lexicon: 2048 summoning
                  words built from Old Irish / Welsh / Gaulish roots and
                  Enochian, Goetic and alchemical names.
+  * luv        — the same key in 2048 words of abundance and sharing.
+  * hellfire   — the same key in 4096 words, with a longer checksum.
 
-Both tongues map 1:1 onto Algorand's 11-bit word indices, so a demonic phrase is
+The demonic and luv tongues map 1:1 onto Algorand's 11-bit word indices, so such a phrase is
 just a re-skin of a real Algorand account: translate it back and any Algorand
 wallet will accept it.
 
@@ -284,6 +286,38 @@ HELL_ENDINGS = [
 HELLFIRE_WORDS = [r + s for r, _ in HELL_ROOTS for s, _ in HELL_ENDINGS]
 
 
+# The LUV tongue: abundance and sharing, 64 roots x 32 endings = 2048 words, 11 bits a word like the grimoire, so a
+# LUV phrase is the same 25 numbers as the wallet phrase. Spellings are plain a-z. See docs/LUV.md.
+LUV_ROOTS = [
+    ("shamba", "the farm (Swahili)"), ("upendo", "love (Swahili)"), ("furaha", "joy (Swahili)"),
+    ("asante", "thanks (Swahili)"), ("baraka", "blessing (Swahili)"), ("neema", "grace (Swahili)"),
+    ("amani", "peace (Swahili)"), ("rafiki", "friend (Swahili)"), ("pamoja", "together (Swahili)"),
+    ("zawadi", "gift (Swahili)"), ("mavuno", "harvest (Swahili)"), ("utajiri", "riches (Swahili)"),
+    ("karibu", "welcome (Swahili)"), ("tumaini", "hope (Swahili)"), ("jamii", "community (Swahili)"),
+    ("ubuntu", "I am because we are (Nguni)"), ("harambee", "pulling together (Swahili)"), ("abundant", "abundant"),
+    ("bounty", "bounty"), ("plenty", "plenty"), ("lavish", "lavish"), ("treasure", "treasure"),
+    ("fortune", "fortune"), ("prosper", "prosper"), ("flourish", "flourish"), ("overflow", "overflow"),
+    ("cornucopia", "horn of plenty"), ("granary", "the full store"), ("orchard", "orchard"), ("meadow", "meadow"),
+    ("nectar", "nectar"), ("honey", "honey"), ("blossom", "blossom"), ("petal", "petal"), ("sonnet", "sonnet"),
+    ("serenade", "serenade"), ("cherish", "cherish"), ("adore", "adore"), ("beloved", "beloved"),
+    ("darling", "darling"), ("sweet", "sweet"), ("embrace", "embrace"), ("kindred", "kindred"),
+    ("devoted", "devoted"), ("tender", "tender"), ("radiant", "radiant"), ("sunrise", "sunrise"),
+    ("rainbow", "rainbow"), ("starlit", "starlit"), ("timeless", "timeless"), ("eternal", "eternal"),
+    ("infinite", "infinite"), ("jubilee", "jubilee"), ("grateful", "grateful"), ("generous", "generous"),
+    ("giving", "giving"), ("sharing", "sharing"), ("caring", "caring"), ("reflect", "reflect"),
+    ("gesture", "the gesture"), ("droplet", "droplet"), ("cascade", "cascade"), ("collect", "collect"),
+    ("precious", "precious"),
+]
+LUV_ENDINGS = [(w, w) for w in (
+    "luv heart bloom seed root rain river well spring song dance light dawn gold pearl jewel "
+    "crown gift feast bread wine hand home haven path bridge circle promise vow kiss wish field").split()]
+LUV_WORDS = [r + s for r, _ in LUV_ROOTS for s, _ in LUV_ENDINGS]
+
+
+def luv_gloss(index):
+    return f"{LUV_ROOTS[index >> 5][1]} · {LUV_ENDINGS[index & 31][1]}"
+
+
 def hell_gloss(index):
     return f"{HELL_ROOTS[index >> 6][1]} · {HELL_ENDINGS[index & 63][1]}"
 
@@ -330,10 +364,15 @@ def _levenshtein(a, b):
 ALGORAND = Lexicon("dmnemonic", ALGORAND_WORDS, 4)
 GRIMOIRE = Lexicon("demonic", GRIMOIRE_WORDS, 6)
 HELLFIRE = Lexicon("hellfire", HELLFIRE_WORDS, 6)
-LEXICONS = {"algorand": ALGORAND, "dmnemonic": ALGORAND, "grimoire": GRIMOIRE, "demonic": GRIMOIRE, "hellfire": HELLFIRE}
-TONGUES = [ALGORAND, GRIMOIRE, HELLFIRE]   # a lexicon made from a corpus (--lexicon) is added to this at run time
+LUV = Lexicon("luv", LUV_WORDS, 6)
+LEXICONS = {"algorand": ALGORAND, "dmnemonic": ALGORAND, "grimoire": GRIMOIRE, "demonic": GRIMOIRE, "hellfire": HELLFIRE, "luv": LUV}
+TONGUES = [ALGORAND, GRIMOIRE, HELLFIRE, LUV]   # a lexicon made from a corpus (--lexicon) is added to this at run time
 assert not set(ALGORAND_WORDS) & set(GRIMOIRE_WORDS)
 assert not set(HELLFIRE_WORDS) & (set(ALGORAND_WORDS) | set(GRIMOIRE_WORDS))
+assert not set(LUV_WORDS) & (set(ALGORAND_WORDS) | set(GRIMOIRE_WORDS) | set(HELLFIRE_WORDS))
+
+# What each word of a tongue means. The wallet words and a corpus have no meanings.
+GLOSSES = {"demonic": gloss, "hellfire": hell_gloss, "luv": luv_gloss}
 
 
 def lexicon_id(words):
@@ -344,6 +383,9 @@ def lexicon_id(words):
 # The hellfire wordlist is fixed for good: a phrase written in it must read the same in every later version.
 HELLFIRE_ID = "661d30ed9304cad079971e4ed4b5bbe95605894dbe4303b14f4443bc5f71db93"
 assert lexicon_id(HELLFIRE_WORDS) == HELLFIRE_ID, "the hellfire wordlist has changed"
+# So is the LUV wordlist.
+LUV_ID = "425d859608bfa0fe4be68ef0fca66b78f08b6954d3fc0f7625c69c676954942e"
+assert lexicon_id(LUV_WORDS) == LUV_ID, "the LUV wordlist has changed"
 
 
 def load_lexicon(path, name="corpus"):
@@ -352,7 +394,7 @@ def load_lexicon(path, name="corpus"):
     words = [w.strip() for w in open(path, encoding="utf-8") if w.strip() and not w.startswith("#")]
     if len(words) not in (2048, 4096) or len(set(words)) != len(words):
         raise PhraseError(f"{path}: a lexicon is 4096 (or 2048) different words, this has {len(set(words))}")
-    clash = set(words) & (set(ALGORAND_WORDS) | set(GRIMOIRE_WORDS) | set(HELLFIRE_WORDS))
+    clash = set(words) & (set(ALGORAND_WORDS) | set(GRIMOIRE_WORDS) | set(HELLFIRE_WORDS) | set(LUV_WORDS))
     if clash:
         raise PhraseError(f"{path}: {len(clash)} words are words of a built-in tongue, e.g. {sorted(clash)[0]}")
     lex = Lexicon(name, words, 4)
@@ -1025,6 +1067,21 @@ VECTORS = {
         "old22": "marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible",
         "old23": "abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot"
     },
+    "luv": {
+        "words": 2048,
+        "first": "shambaluv",
+        "last": "preciousfield",
+        "id": "425d859608bfa0fe4be68ef0fca66b78f08b6954d3fc0f7625c69c676954942e",
+        "phrases": [
+            "karibukiss timelessdawn infinitehome givinghaven radiantjewel belovedluv zawadipearl bountywine prosperwine tenderfeast neemabread plentybloom cherishwine orcharddance generouscircle karibubread utajirisong starlitseed rafikigold jamiihome jamiiluv reflectvow shambafield shambaseed gesturespring",
+            "kindreddawn pamojabridge plentydawn dropletwine utajirijewel meadowhand radiantwell starlitkiss sonnetriver abundantkiss embracepath tenderwell neemarain infiniteseed devotedwell kindredbridge adoreriver cornucopiaroot abundantbread givingpromise darlingwish devotedcrown givingsong shambawell amanidance"
+        ],
+        "shard": {
+            "header": 291,
+            "payload": "a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019",
+            "phrase": "zawadiseed adoreriver amanilight treasurefeast serenaderiver reflectkiss lavishfeast plentydawn plentydawn ubuntuhand caringcrown belovedjewel preciouspearl mavunoheart zawadiroot starlitpearl meadowbridge upendoriver granarydance kindredpath utajirirain givinghome tumainihome eternalluv shambaluv sonnetwine"
+        }
+    },
     "aes_256_gcm": {
         "source": "The Galois/Counter Mode of Operation (McGrew and Viega), test cases 13 and 16",
         "case13_tag": "530f8afbc74536b9a963b4f1c4cb738b",
@@ -1105,7 +1162,15 @@ def self_test():
         ok("hellfire old 22-word form", old == (bytes.fromhex(VECTORS["accounts"][0]["seed"]), None, HELLFIRE) and old.legacy is True)
         old = decode(hf["old23"])
         ok("hellfire old 23-word shard", old == want and old.legacy is True)
-        ok("numbered layout", all(decode(render(encode(want[0], lex), lex))[0] == want[0] for lex in (ALGORAND, GRIMOIRE, HELLFIRE)))
+        # luv: fixed phrases and one shard, written down in vectors.json as hellfire's are
+        lv = VECTORS["luv"]
+        ok("luv list", len(set(LUV_WORDS)) == 2048 == lv["words"] and lexicon_id(LUV_WORDS) == lv["id"] == LUV_ID)
+        for v, phrase in zip(VECTORS["accounts"], lv["phrases"]):
+            seed = bytes.fromhex(v["seed"])
+            ok("luv", " ".join(encode(seed, LUV)) == phrase and decode(phrase) == (seed, None, LUV))
+        sh = lv["shard"]
+        ok("luv shard", decode(sh["phrase"]) == (bytes.fromhex(sh["payload"]), sh["header"], LUV))
+        ok("numbered layout", all(decode(render(encode(want[0], lex), lex))[0] == want[0] for lex in (ALGORAND, GRIMOIRE, HELLFIRE, LUV)))
 
         c = VECTORS["coven"]
         shards = coven_split(bytes.fromhex(c["seed"]), c["k"], c["n"], [bytes.fromhex(x) for x in c["coeffs"]])
@@ -1189,8 +1254,8 @@ def describe(payload, pq=False):
 def render(words, lex, show_gloss=False, numbered=True):
     lines = []
     for i, w in enumerate(words, 1):
-        g = gloss(lex.lookup(w)) if show_gloss and lex is GRIMOIRE else hell_gloss(lex.lookup(w)) if show_gloss and lex is HELLFIRE else ""
-        lines.append(f"{i:>3}. {w:<{20 if lex is HELLFIRE else 14}}{g}".rstrip() if numbered else w)
+        g = GLOSSES[lex.name](lex.lookup(w)) if show_gloss and lex.name in GLOSSES else ""
+        lines.append(f"{i:>3}. {w:<{20 if lex in (HELLFIRE, LUV) else 14}}{g}".rstrip() if numbered else w)
     return "\n".join(lines)
 
 
@@ -1285,7 +1350,7 @@ def cmd_summon(a):
         print(f"\n— dmnemonic ({len(algo)} words, Algorand-compatible) —\n{render(algo, ALGORAND)}")
     if a.tongue in ("both", "all", "demonic"):
         print(f"\n— demonic ({len(grim)} words, grimoire tongue) —\n{render(grim, GRIMOIRE, a.gloss)}")
-    for name in [n for n in ("hellfire", "corpus") if a.tongue in (n, "all") and n in LEXICONS]:
+    for name in [n for n in ("hellfire", "luv", "corpus") if a.tongue in (n, "all") and n in LEXICONS]:
         w = encode(seed, LEXICONS[name])
         print(f"\n— {name} ({len(w)} words) —\n{render(w, LEXICONS[name], a.gloss)}")
     print("\nWrite these down offline. Anyone holding either phrase holds the key.")
@@ -1425,7 +1490,7 @@ def cmd_selftest(a):
     if fails:
         print("✗ self-test FAILED: " + ", ".join(fails))
         return 1
-    print("✓ self-test passed (SHA-512/256, Ed25519 RFC 8032, Algorand address + mnemonic, grimoire, hellfire fixed phrases,\n"
+    print("✓ self-test passed (SHA-512/256, Ed25519 RFC 8032, Algorand address + mnemonic, grimoire, hellfire and luv fixed phrases,\n"
           "  coven, PQ seed, AES-256-GCM, wallet file, CSPRNG)")
     print("✓ PQ address matches go-algorand's algokey test vector" if pq_helper()
           else "· PQ address check skipped: tools/pqaddr is not built (docs/QUANTUM.md)")
@@ -1434,7 +1499,7 @@ def cmd_selftest(a):
 
 def cmd_lexicon(a):
     lex = LEXICONS[a.tongue]
-    g = gloss if lex is GRIMOIRE else hell_gloss if lex is HELLFIRE else (lambda i: "")
+    g = GLOSSES.get(lex.name, lambda i: "")
     if a.id:
         print(lexicon_id(lex.words))
         return
@@ -1449,9 +1514,9 @@ def main(argv=None):
 
     s = sub.add_parser("summon", help="forge a new account in both tongues")
     s.add_argument("--quantum", action="store_true", help="Algorand native post-quantum (Falcon-1024) master phrase")
-    s.add_argument("--tongue", choices=["both", "all", "dmnemonic", "demonic", "hellfire", "corpus"], default="both")
+    s.add_argument("--tongue", choices=["both", "all", "dmnemonic", "demonic", "hellfire", "luv", "corpus"], default="both")
     s.add_argument("--incantation", help="extra entropy mixed into the OS randomness; '-' asks for it unseen (or reads stdin)")
-    s.add_argument("--gloss", action="store_true", help="show meanings of grimoire words")
+    s.add_argument("--gloss", action="store_true", help="show what the words mean")
     s.set_defaults(fn=cmd_summon)
 
     on_stdin = "leave it out: the phrase is then read from stdin (a hidden prompt on a terminal). As arguments it shows in the process list and the shell history."
@@ -1462,7 +1527,7 @@ def main(argv=None):
 
     s = sub.add_parser("translate", help="convert between the tongues (phrase on stdin)")
     s.add_argument("phrase", nargs="*", help=on_stdin)
-    s.add_argument("--to", choices=["dmnemonic", "demonic", "hellfire", "corpus"])
+    s.add_argument("--to", choices=["dmnemonic", "demonic", "hellfire", "luv", "corpus"])
     s.add_argument("--gloss", action="store_true")
     s.add_argument("--oneline", action="store_true")
     s.set_defaults(fn=cmd_translate)
@@ -1471,14 +1536,14 @@ def main(argv=None):
     s.add_argument("phrase", nargs="*", help=on_stdin)
     s.add_argument("-k", "--threshold", type=int, default=3)
     s.add_argument("-n", "--shards", type=int, default=5)
-    s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"])
+    s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "luv", "corpus"])
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
     s.set_defaults(fn=cmd_split)
 
     s = sub.add_parser("bind", help="recombine coven shards (on stdin, one shard a line)")
     s.add_argument("shards", nargs="*", help="leave them out: shards are then read from stdin, one a line (hidden prompts on a terminal). "
                    "As arguments (each shard one quoted argument) they show in the process list and the shell history.")
-    s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"], default="dmnemonic")
+    s.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "luv", "corpus"], default="dmnemonic")
     s.add_argument("--gloss", action="store_true")
     s.add_argument("--pq", action="store_true", help="treat the phrase as a post-quantum master phrase")
     s.set_defaults(fn=cmd_bind)
@@ -1496,12 +1561,12 @@ def main(argv=None):
     w = wsub.add_parser("open", help="check the password and print the address; the phrase only with --show-phrase")
     w.add_argument("file")
     w.add_argument("--show-phrase", action="store_true", help="also print the phrase: anyone who sees it holds the key")
-    w.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "corpus"], default="dmnemonic")
+    w.add_argument("--tongue", choices=["dmnemonic", "demonic", "hellfire", "luv", "corpus"], default="dmnemonic")
     w.add_argument("--oneline", action="store_true")
     w.set_defaults(fn=cmd_wallet_open)
 
-    s = sub.add_parser("lexicon", help="print a tongue: the grimoire (2048 words), hellfire (4096), or a corpus lexicon")
-    s.add_argument("--tongue", choices=["demonic", "hellfire", "corpus"], default="demonic")
+    s = sub.add_parser("lexicon", help="print a tongue: the grimoire (2048 words), hellfire (4096), luv (2048), or a corpus lexicon")
+    s.add_argument("--tongue", choices=["demonic", "hellfire", "luv", "corpus"], default="demonic")
     s.add_argument("--id", action="store_true", help="print only the SHA-256 that names the wordlist")
     s.add_argument("--gloss", action="store_true")
     s.set_defaults(fn=cmd_lexicon)

@@ -20,6 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 DEFAULT_ORIGIN = "https://deltaverse.pythai.net"
 SEO_TITLE = "dmnemonic Creator: Algorand seed phrases and post-quantum keys"
 ARTIFACT_TITLE = "<title>dmnemonic Creator</title>"
+LOGO_MARK = "<!--@@LOGO@@-->"      # the site's front page gets the flip deck here; the saved page keeps its drawn mark
 JS_MARK = '<script>document.documentElement.classList.add("js")</script>'
 CSP_MARK = "@@CSP_SCRIPT@@"
 FREE = 107520 - 1024            # Turbo's free size for one signed item, less room for its envelope
@@ -27,12 +28,12 @@ FREE = 107520 - 1024            # Turbo's free size for one signed item, less ro
 HELP = """\
 environment (all optional):
   DMNEMONIC_SITE_OUT  a folder to write the site into: index.html with the flip deck, dmnemonic.html (the
-                      repository's file, byte for byte), the pictures, share.jpg and SHA256SUMS.txt.
-                      Every file must be at most %d bytes or the build stops.
+                      repository's file, byte for byte), the pictures, the share cards and SHA256SUMS.txt.
+                      A file over %d bytes is named; it is no problem for a website.
+  DMNEMONIC_PERMAWEB  set to 1 to stop the build at such a file: over that size an upload to Arweave is paid
   DMNEMONIC_ORIGIN    the site the folder's index.html belongs to (default %s)
   DMNEMONIC_SITE      that page's own address (default <origin>/dmnemonic)
   DMNEMONIC_OG        the address of its share picture (default <origin>/gfx/og-dmnemonic.png)
-  DMNEMONIC_NAME      the name in the flip deck's link for minting a permaweb space (default dmnemonic)
 
 The three address variables change the folder's index.html and nothing else, so they are refused without
 DMNEMONIC_SITE_OUT. dmnemonic.html, dist/ and the --deltaverse copy never depend on the environment.
@@ -259,13 +260,15 @@ def env_url(name, default):
 def engine_text():
     sys.path.insert(0, str(ROOT))
     import dmnemonic as d
-    data = "const ROOTS=%s;\nconst SUFFIXES=%s;\nconst ALGORAND_WORDS=%s.split(' ');\nconst HELL_ROOTS=%s;\nconst HELL_ENDINGS=%s;\nconst HELL_VECTORS=%s;\n" % (
-        js_json(d.ROOTS), js_json(d.SUFFIXES), js_json(" ".join(d.ALGORAND_WORDS)),
-        js_json(d.HELL_ROOTS), js_json(d.HELL_ENDINGS),
-        # what the Python tool writes for the shared test keys: the page must write the same
-        js_json({"words": len(d.HELLFIRE_WORDS), "first": d.HELLFIRE_WORDS[0], "last": d.HELLFIRE_WORDS[-1],
-                 "phrases": [" ".join(d.encode(bytes.fromhex(v["seed"]), d.HELLFIRE)) for v in d.VECTORS["accounts"]],
-                 "shard": " ".join(d.encode(bytes.fromhex(d.VECTORS["accounts"][0]["seed"]), d.HELLFIRE, 0x23))}))
+    # A table row whose meaning is the word itself is sent as the word alone; plain() puts the pair back.
+    pairs = lambda rows: js_json("|".join(w if w == g else f"{w}={g}" for w, g in rows)) + ".split('|').map(plain)"
+    for rows in (d.ROOTS, d.SUFFIXES, d.HELL_ROOTS, d.HELL_ENDINGS, d.LUV_ROOTS, d.LUV_ENDINGS):
+        if any("|" in w + g or "=" in w + g for w, g in rows):
+            die("a word table holds '|' or '=', which the page uses to separate its rows")
+    data = "const plain=r=>{const[w,g]=r.split('=');return[w,g||w]};\n" + "".join(f"const {n}={v};\n" for n, v in (
+        ("ROOTS", pairs(d.ROOTS)), ("SUFFIXES", pairs(d.SUFFIXES)), ("ALGORAND_WORDS", js_json(" ".join(d.ALGORAND_WORDS)) + ".split(' ')"),
+        ("HELL_ROOTS", pairs(d.HELL_ROOTS)), ("HELL_ENDINGS", pairs(d.HELL_ENDINGS)),
+        ("LUV_ROOTS", pairs(d.LUV_ROOTS)), ("LUV_ENDINGS", pairs(d.LUV_ENDINGS))))
     core = fill(read(ROOT / "src/core.js"), "/*@@VECTORS@@*/", js_json(d.VECTORS), "src/core.js")
     # wallet.js comes after core.js in the same script: it uses describe, randomBytes, hex, unhex and VECTORS from there
     engine = squeeze_js(data + core + "\n" + read(ROOT / "src/wallet.js"))
@@ -279,7 +282,7 @@ def build_fragment():
     engine = engine_text()
     version = hashlib.sha256(engine.encode("utf-8")).hexdigest()[:12]      # names the engine's bytes as they are in the page
     ui = read(ROOT / "src/ui.html")
-    for mark in ("/*@@CORE@@*/", "/*@@BUILD@@*/", ARTIFACT_TITLE, JS_MARK):
+    for mark in ("/*@@CORE@@*/", "/*@@BUILD@@*/", ARTIFACT_TITLE, JS_MARK, LOGO_MARK):
         if ui.count(mark) != 1:
             die(f"src/ui.html: expected {mark!r} once, found it {ui.count(mark)} time(s)")
     ui = squeeze(ui)                                                       # before the engine goes in: it is squeezed already
@@ -321,8 +324,7 @@ def document(fragment, seo, deck=None):
     head, body = fragment[:end], fragment[end:]
     # The artifact keeps its short name; the standalone page gets a search title and the SEO head.
     head = fill(head, ARTIFACT_TITLE, f"<title>{SEO_TITLE}</title>\n{seo}", "src/ui.html head")
-    if deck is not None:
-        body = fill(body, JS_MARK, JS_MARK + "\n" + deck, "src/ui.html body")
+    body = fill(body, LOGO_MARK, deck or "", "src/ui.html body")
     img = "'self' data:" if deck is not None else "data:"
     # script-src lists the hash of each script in this very file, so a script that is not one of them does not run.
     # style-src stays 'unsafe-inline': the page sets style attributes. Limit: a policy written in the file guards
@@ -342,14 +344,14 @@ def document(fragment, seo, deck=None):
     return seal_policy(doc, "index.html" if deck is not None else "dmnemonic.html")
 
 
-def flipdeck(pics, name):
+def flipdeck(pics):
     deck = read(ROOT / "src/flipdeck.html")
     cut = deck.find("-->")
     if cut < 0:
         die("src/flipdeck.html: no opening comment to cut off")
     deck = squeeze(deck[cut + 3:])                       # the template's own notes stay in the source
     for mark, value in (("/*@@FD_DATA@@*/", js_json(pics)), ("@@FD_SRC@@", html.escape(pics[0]["src"], quote=True)),
-                        ("@@FD_ALT@@", html.escape(pics[0]["alt"], quote=True)), ("@@FD_NAME@@", name)):
+                        ("@@FD_ALT@@", html.escape(pics[0]["alt"], quote=True))):
         if "@@" in value:
             die(f"src/flipdeck.html: the value for {mark} holds '@@'")
         deck = fill(deck, mark, value, "src/flipdeck.html")
@@ -390,7 +392,7 @@ def main():
     fragment, version = build_fragment()
     # The repository's page: always the default addresses, so its hash does not depend on who built it or for where.
     standalone = document(fragment, seo_head(DEFAULT_ORIGIN + "/dmnemonic", DEFAULT_ORIGIN, DEFAULT_ORIGIN + "/gfx/og-dmnemonic.png"))
-    outs = {"dmnemonic.html": standalone.encode("utf-8"), "dist/demonic-creator.html": fragment.encode("utf-8")}
+    outs = {"dmnemonic.html": standalone.encode("utf-8"), "dist/demonic-creator.html": fragment.replace(LOGO_MARK, "").encode("utf-8")}
     # Names in SHA256SUMS are paths from the repository's top, so "sha256sum -c dist/SHA256SUMS" run there checks both.
     outs["dist/SHA256SUMS"] = "".join(f"{hashlib.sha256(b).hexdigest()}  {n}\n" for n, b in outs.items()).encode()
     changed = [n for n, b in outs.items() if write(ROOT / n, b, args.check)]
@@ -414,9 +416,6 @@ def main():
         out = pathlib.Path(site_out); out.mkdir(parents=True, exist_ok=True)
         origin = env_url("DMNEMONIC_ORIGIN", DEFAULT_ORIGIN)
         site, og = env_url("DMNEMONIC_SITE", origin + "/dmnemonic"), env_url("DMNEMONIC_OG", origin + "/gfx/og-dmnemonic.png")
-        name = os.environ.get("DMNEMONIC_NAME", "dmnemonic")
-        if not re.fullmatch(r"[a-z0-9_-]{1,63}", name):
-            die(f"DMNEMONIC_NAME={name!r}: use lower-case letters, digits, _ and - (it goes into a link)")
         try:
             hero = json.loads(read(ROOT / "assets/hero/hero.json"))["images"]
             pics = [{"src": h["file"], "alt": h["alt"]} for h in hero]
@@ -424,17 +423,20 @@ def main():
             die(f"assets/hero/hero.json: {e!r}")
         if len(pics) < 1 or any(not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", p["src"]) or not isinstance(p["alt"], str) for p in pics):
             die("assets/hero/hero.json: each picture needs a plain file name (no folder) and an alt text")
-        index = document(fragment, seo_head(site, origin, og), flipdeck(pics, name))
+        index = document(fragment, seo_head(site, origin, og), flipdeck(pics))
         files = {"index.html": index.encode("utf-8"),
                  "dmnemonic.html": outs["dmnemonic.html"]}       # the repository's file, so there is one hash for it
         for p in pics:
             files[p["src"]] = (ROOT / "assets/hero" / p["src"]).read_bytes()
+        files["og-dmnemonic.png"] = (ROOT / "assets/og-dmnemonic.png").read_bytes()
         files["share.jpg"] = (ROOT / "assets/hero/share.jpg").read_bytes()
         files["SHA256SUMS.txt"] = "".join(f"{hashlib.sha256(b).hexdigest()}  {n}\n" for n, b in sorted(files.items())).encode()
         for n, b in files.items():
             write(out / n, b, False)
             print(f"  {n:<20} {len(b):>7} bytes" + ("" if len(b) <= FREE else "   OVER the free size"))
-        assert all(len(b) <= FREE for b in files.values()), "a file is over Turbo's free size"
+        over = [n for n, b in files.items() if len(b) > FREE]
+        if over and os.environ.get("DMNEMONIC_PERMAWEB"):
+            die(f"over the permaweb's free size ({FREE} bytes): {', '.join(over)}")
         print(f"wrote {out}: {len(files)} files, {sum(map(len, files.values()))} bytes")
     if args.check and changed:
         sys.exit(1)

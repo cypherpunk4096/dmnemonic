@@ -22,7 +22,7 @@ ROUNDS = d.WALLET_ROUNDS_MIN
 DRIVER = r"""
 ;(async () => {
   const fs = require("node:fs"), inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-  const T = { dmnemonic: ALGORAND, demonic: GRIMOIRE, hellfire: HELLFIRE }, out = { selfTest: selfTest(), walletSelfTest: await walletSelfTest(), cases: [] };
+  const T = { dmnemonic: ALGORAND, demonic: GRIMOIRE, hellfire: HELLFIRE, luv: LUV }, out = { selfTest: selfTest(), walletSelfTest: await walletSelfTest(), cases: [] };
   const refuses = f => { try { f(); return false; } catch (e) { return e.message; } };
   for (const c of inp.cases) {
     const seed = unhex(c.seed), r = { phrases: {}, read: {}, shards: {}, numbered: {} };
@@ -60,8 +60,9 @@ DRIVER = r"""
 
 def engine_from_src():
     """The engine as build.py puts it together: the word data, then core.js with the vectors in, then wallet.js."""
-    data = "const ROOTS=%s;\nconst SUFFIXES=%s;\nconst ALGORAND_WORDS=%s.split(' ');\nconst HELL_ROOTS=%s;\nconst HELL_ENDINGS=%s;\n" % (
-        json.dumps(d.ROOTS), json.dumps(d.SUFFIXES), json.dumps(" ".join(d.ALGORAND_WORDS)), json.dumps(d.HELL_ROOTS), json.dumps(d.HELL_ENDINGS))
+    data = "const ROOTS=%s;\nconst SUFFIXES=%s;\nconst ALGORAND_WORDS=%s.split(' ');\nconst HELL_ROOTS=%s;\nconst HELL_ENDINGS=%s;\nconst LUV_ROOTS=%s;\nconst LUV_ENDINGS=%s;\n" % (
+        json.dumps(d.ROOTS), json.dumps(d.SUFFIXES), json.dumps(" ".join(d.ALGORAND_WORDS)), json.dumps(d.HELL_ROOTS), json.dumps(d.HELL_ENDINGS),
+        json.dumps(d.LUV_ROOTS), json.dumps(d.LUV_ENDINGS))
     core = (ROOT / "src/core.js").read_text(encoding="utf-8")
     assert core.count("/*@@VECTORS@@*/") == 1
     return data + core.replace("/*@@VECTORS@@*/", json.dumps(d.VECTORS)) + "\n" + (ROOT / "src/wallet.js").read_text(encoding="utf-8")
@@ -79,7 +80,7 @@ class Twins(unittest.TestCase):
         engine = pathlib.Path(src).read_text(encoding="utf-8") if src else engine_from_src()
         if "function walletSeal" not in engine:          # a built page from before wallet.js was put into the build
             engine += "\n" + (ROOT / "src/wallet.js").read_text(encoding="utf-8")
-        tongues = {"dmnemonic": d.ALGORAND, "demonic": d.GRIMOIRE, "hellfire": d.HELLFIRE}
+        tongues = {"dmnemonic": d.ALGORAND, "demonic": d.GRIMOIRE, "hellfire": d.HELLFIRE, "luv": d.LUV}
         cases = []
         for i in range(keys):
             seed = secrets.token_bytes(32); k = 2 + secrets.randbelow(4); n = k + 1 + secrets.randbelow(15 - k)

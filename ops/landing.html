@@ -6,48 +6,49 @@
 <title>dmnemonic · the decentralized mnemonic daemon</title>
 <meta name="description" content="dmnemonic turns an Algorand key into words you can keep, split among people you trust, and seal into a wallet file. One page, no server, works with the network off. Post-quantum Falcon-1024 phrases included.">
 <link rel="canonical" href="https://deltaverse.pythai.net/dmnemonic">
-<meta name="theme-color" content="#08070d">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0a0c'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23e3a64a' stroke-width='2.5' opacity='.85'/%3E%3Cpath d='M32.00 53.50 L19.36 14.61 L52.45 38.64 L11.55 38.64 L44.64 14.61 Z' fill='none' stroke='%23d23a55' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#170806">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="dmnemonic">
 <meta property="og:title" content="dmnemonic · the decentralized mnemonic daemon">
 <meta property="og:description" content="Keys as words. Split them, seal them, open them with the network off. One page, no server.">
 <meta property="og:url" content="https://deltaverse.pythai.net/dmnemonic">
-<meta property="og:image" content="https://dmnemonic.pythai.net/share.jpg">
-<meta property="og:image:alt" content="dmnemonic, the decentralized mnemonic daemon: your keys, your identity, forever">
+<meta property="og:image" content="https://dmnemonic.pythai.net/og-dmnemonic.png">
+<meta property="og:image:alt" content="The dmnemonic daemon over a glowing lock, above one word from each tongue: muspellforge, shambabloom, cernunloch">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="dmnemonic · the decentralized mnemonic daemon">
 <meta name="twitter:description" content="Keys as words. Split them, seal them, open them with the network off.">
-<meta name="twitter:image" content="https://dmnemonic.pythai.net/share.jpg">
+<meta name="twitter:image" content="https://dmnemonic.pythai.net/og-dmnemonic.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dmnemonic","applicationCategory":"SecurityApplication","operatingSystem":"Any browser, or Python 3","url":"https://dmnemonic.pythai.net/dmnemonic","codeRepository":"https://github.com/cypherpunk4096/dmnemonic","license":"https://github.com/cypherpunk4096/dmnemonic/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Turns an Algorand key into words, splits it into shards, and seals it into a password-protected wallet file. Runs in one page with the network off."}</script>
-<noscript><meta http-equiv="refresh" content="3;url=https://dmnemonic.pythai.net/dmnemonic"></noscript>
+<noscript><meta http-equiv="refresh" content="3;url=https://dmnemonic.pythai.net/"></noscript>
 <style>
-:root{--bg:#08070d;--fg:#ecebf5;--dim:#a9a4c4;--acc:#c58cff;--hi:#6fe7f0;--edge:#5b3f8a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  background-image:linear-gradient(rgba(197,140,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(197,140,255,.045) 1px,transparent 1px);background-size:40px 40px}
+:root{--bg:#170806;--fg:#ffeee0;--dim:#dcb29b;--acc:#ffb02e;--hi:#ffc45c;--edge:#b0603c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.55 "Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif;
+  background:radial-gradient(70% 330px at 30% -60px,rgba(226,73,27,.3),transparent) no-repeat var(--bg)}
 main{max-width:1000px;margin:0 auto;padding:34px 21px 55px}
-h1{font-weight:400;letter-spacing:.24em;font-size:21px;margin:0 0 8px}h1 span{color:var(--hi)}
+h1{font-weight:600;font-size:46px;line-height:1.1;margin:0 0 8px}
 p{margin:8px 0;color:var(--dim)}p.lede{color:var(--fg);max-width:62ch}
-.go{border:3px double var(--edge);border-radius:4px;padding:13px 21px;margin:21px 0;background:rgba(24,20,40,.66);display:flex;flex-wrap:wrap;gap:13px;align-items:center}
+.go{border:1px solid #6b2f1c;padding:13px 21px;margin:21px 0;background:#24100b;display:flex;flex-wrap:wrap;gap:13px;align-items:center}
 .go p{margin:0;flex:1 1 240px;color:var(--fg)}
-a.btn,button{font:inherit;min-height:44px;padding:0 21px;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
-a.btn{background:var(--acc);color:#0b0a14;border:1px solid var(--acc);font-weight:600}
+a.btn,button{font:inherit;min-height:44px;padding:0 21px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+a.btn{background:var(--acc);color:#1c0a00;border:1px solid var(--acc);font-weight:600}
 button{background:transparent;color:var(--fg);border:1px solid var(--edge)}
 a.btn:focus-visible,button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:13px;margin:21px 0}
-.pics img{width:100%;height:auto;display:block;border:1px solid var(--edge);border-radius:4px}
+.pics img{width:100%;height:auto;display:block;border:1px solid var(--edge)}
 ul{padding-left:1.2em;color:var(--dim)}li{margin:5px 0}li b{color:var(--fg);font-weight:600}
 a{color:var(--hi);overflow-wrap:anywhere}
-footer{margin-top:34px;font-size:13px;color:var(--dim);border-top:1px solid #2e2748;padding-top:13px}
+footer{margin-top:34px;font-size:13px;color:var(--dim);border-top:1px solid #4f2517;padding-top:13px}
 </style>
 </head>
 <body>
 <main>
-  <h1>DMNEMONIC <span>⟁</span></h1>
+  <h1>dmnemonic</h1>
   <p class="lede">The decentralized mnemonic daemon. It turns a key into words you can keep, splits it among people you trust, and seals it into a wallet file that opens with the network off.</p>
   <div class="go" role="region" aria-label="Entering the dapp">
     <p id="count" role="status" aria-live="polite">Opening the dapp in 3 seconds.</p>
-    <a class="btn" id="enter" href="https://dmnemonic.pythai.net/dmnemonic">Enter now</a>
+    <a class="btn" id="enter" href="https://dmnemonic.pythai.net/">Enter now</a>
     <button type="button" id="stay">Stay here</button>
   </div>
   <div class="pics">
@@ -57,7 +58,7 @@ footer{margin-top:34px;font-size:13px;color:var(--dim);border-top:1px solid #2e2
   </div>
   <ul>
     <li><b>One page, no server.</b> Save it and open it from a disk with the network off. Its policy lets it call nothing.</li>
-    <li><b>One key, three tongues.</b> The standard 25 words every Algorand wallet reads, a demonic phrase, and a hellfire phrase. Each translates back to the same key.</li>
+    <li><b>One key, four tongues.</b> The standard 25 words every Algorand wallet reads, and the same key in hellfire, LUV or demonic words. Each translates back to the same key.</li>
     <li><b>Split a key.</b> Any chosen number of shards rebuilds it; fewer tell nothing.</li>
     <li><b>A wallet file.</b> Named by its public address, sealed with your password (PBKDF2-SHA-512, AES-256-GCM), written to your own disk.</li>
     <li><b>Quantum aware.</b> It makes ordinary ed25519 accounts, which are classical, and Algorand’s post-quantum Falcon-1024 accounts, and says which is which.</li>

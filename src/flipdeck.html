@@ -1,0 +1,107 @@
+<!--
+  flipdeck: pictures on a card that turns, and leans toward the pointer. A template for any page: no library,
+  nothing stored, and it loads only its own pictures, given as JSON in .fd-data: [{ "src", "alt" }, ...].
+  Pointer travel adds up and past a threshold (data-turn, in card widths) the card turns; a tap, click, Enter,
+  Space or a dot turns it too. The first threshold, picture and lean are random on each load (Math.random: it
+  decides a decoration and nothing else). With "reduce motion" it keeps still. Without script: the first picture.
+  Copyright (C) 2026 Professor Codephreak and the cypherpunk4096 contributors. SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<style>
+.fd{flex:0 1 364px;min-width:0}
+.fd-stage{position:relative;display:block;width:100%;aspect-ratio:16 / 9;min-height:0;padding:0;border:0;background:none;perspective:1400px;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.fd-stage:active{cursor:grabbing}
+.fd-stage:focus-visible{outline:2px solid var(--acc,#c58cff);outline-offset:6px;border-radius:var(--r,12px)}
+.fd-tilt,.fd-flip{position:absolute;inset:0;transform-style:preserve-3d}
+.fd-tilt{will-change:transform}
+.fd-flip{transition:transform .62s cubic-bezier(.2,.7,.2,1)}
+.fd-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--r,12px);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#000;box-shadow:0 21px 34px -13px rgba(0,0,0,.7),0 0 0 1px var(--line,#2e2748);-webkit-user-drag:none;pointer-events:none}
+.fd-face.fd-b{transform:rotateY(180deg)}
+.fd-glare{position:absolute;inset:0;border-radius:var(--r,12px);pointer-events:none;mix-blend-mode:screen;opacity:var(--fd-glow,.5);transform:translateZ(1px);background:radial-gradient(circle at var(--fd-x,50%) var(--fd-y,50%),rgba(255,255,255,.34),rgba(255,255,255,0) 46%)}
+.fd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.fd-dots{display:flex;margin-left:-14px}
+.fd-dots button{width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.fd-dots button::before{content:"";width:10px;height:10px;border-radius:50%;border:1px solid var(--muted,#a9a4c4);transition:background .34s,transform .34s}
+.fd-dots button[aria-current="true"]::before{background:var(--fill,#c58cff);border-color:var(--fill,#c58cff);transform:scale(1.3)}
+.fd-dots button:focus-visible{outline:2px solid var(--acc,#c58cff);border-radius:50%}
+html:not(.js) .fd-dots,html:not(.js) .fd-glare{display:none}
+@media (prefers-reduced-motion:reduce){.fd-flip{transition:none}
+.fd-glare{display:none}
+}
+@media print{.fd{display:none}}
+</style>
+<div class="fd" role="region" data-flipdeck data-turn="1.1" data-lean="9" aria-label="dmnemonic logo, three pictures">
+  <button type="button" class="fd-stage">
+    <span class="fd-tilt">
+      <span class="fd-flip">
+        <img class="fd-face fd-a" alt="@@FD_ALT@@" src="@@FD_SRC@@" width="960" height="540" decoding="async" draggable="false">
+        <img class="fd-face fd-b" alt="" width="960" height="540" decoding="async" draggable="false">
+      </span>
+      <span class="fd-glare"></span>
+    </span>
+  </button>
+  <div class="fd-foot"><div class="fd-dots" role="group" aria-label="Choose a picture"></div><a href="dmnemonic.html" download>Save the offline page</a></div>
+  <script type="application/json" class="fd-data">/*@@FD_DATA@@*/</script>
+</div>
+<script>
+(function () {
+  "use strict";
+  function flipdeck(root) {
+    var data; try { data = JSON.parse(root.querySelector(".fd-data").textContent); } catch (e) { return; }
+    if (!data || data.length < 2) return;
+    var stage = root.querySelector(".fd-stage"), tilt = root.querySelector(".fd-tilt"), flip = root.querySelector(".fd-flip");
+    var faces = [root.querySelector(".fd-a"), root.querySelector(".fd-b")], dots = root.querySelector(".fd-dots");
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var LEAN = +root.dataset.lean || 9, TURN = +root.dataset.turn || 1.1, rnd = Math.random;
+    // the three things chosen at random on each load: the picture, the resting lean, the first threshold
+    var at = Math.floor(rnd() * data.length), rest = { x: rnd() * 1.4 - .7, y: rnd() * 1.4 - .7 }, first = .25 + .75 * rnd();
+    var front = 0, angle = 0, travel = 0, dir = 1, need = 0, aim = { x: rest.x, y: rest.y }, now = { x: 0, y: 0 }, last = null, moved = 0, down = false, raf = 0;
+    var width = function () { return stage.getBoundingClientRect().width || 600; };
+    function show(face, i) { face.src = data[i].src; face.alt = data[i].alt || ""; }
+    function label() {
+      stage.setAttribute("aria-label", "Picture " + (at + 1) + " of " + data.length + ": " + (data[at].alt || "") + ". Press to turn.");
+      [].forEach.call(dots.children, function (b, i) { b.setAttribute("aria-current", i === at ? "true" : "false"); });
+    }
+    function turn(to, way) {
+      if (to === at) return;
+      at = (to + data.length) % data.length; front = 1 - front; show(faces[front], at); faces[1 - front].alt = "";
+      angle += 180 * (way || 1); flip.style.transform = "rotateY(" + angle + "deg)";
+      travel = 0; need = TURN * width(); label();
+    }
+    data.forEach(function (d, i) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Picture " + (i + 1) + ": " + (d.alt || ""));
+      b.addEventListener("click", function () { turn(i, i > at ? 1 : -1); }); dots.appendChild(b);
+    });
+    show(faces[0], at); need = first * TURN * width(); label();
+    // the other pictures are fetched once the page has loaded, so a turn never shows an empty card
+    var warm = function () { data.forEach(function (d) { var i = new Image(); i.decoding = "async"; i.src = d.src; }); };
+    if (document.readyState === "complete") warm(); else window.addEventListener("load", warm, { once: true });
+    function frame() {
+      raf = 0; now.x += (aim.x - now.x) * .12; now.y += (aim.y - now.y) * .12;
+      tilt.style.transform = "rotateX(" + (-now.y * LEAN).toFixed(2) + "deg) rotateY(" + (now.x * LEAN).toFixed(2) + "deg)";
+      tilt.style.setProperty("--fd-x", (50 + now.x * 46).toFixed(1) + "%"); tilt.style.setProperty("--fd-y", (50 + now.y * 46).toFixed(1) + "%");
+      tilt.style.setProperty("--fd-glow", (.3 + .6 * Math.min(1, Math.hypot(now.x, now.y))).toFixed(2));
+      if (Math.abs(aim.x - now.x) + Math.abs(aim.y - now.y) > .002) raf = requestAnimationFrame(frame);
+    }
+    function go() { if (!still && !raf) raf = requestAnimationFrame(frame); }
+    stage.addEventListener("pointermove", function (e) {
+      var r = stage.getBoundingClientRect();
+      aim.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); aim.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)); go();
+      if (last && last.id === e.pointerId) {
+        var dx = e.clientX - last.x, dy = e.clientY - last.y, step = Math.abs(dx) + Math.abs(dy);
+        if (step < r.width) { travel += step; if (down) moved += step; if (dx) dir = dx > 0 ? 1 : -1; }
+        if (travel >= need) turn(at + dir, dir);
+      }
+      last = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    stage.addEventListener("pointerdown", function (e) { down = true; moved = 0; last = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    stage.addEventListener("pointerup", function () { down = false; });
+    function leave() { down = false; last = null; aim.x = rest.x; aim.y = rest.y; go(); }
+    stage.addEventListener("pointerleave", leave); stage.addEventListener("pointercancel", leave);
+    // a press that did not travel while held is a tap, a click or a key: it turns once
+    stage.addEventListener("click", function () { if (moved < 12) turn(at + 1, 1); moved = 0; });
+    go();
+    root.flipdeck = { turn: turn, state: function () { return { at: at, need: need, travel: travel, rest: rest, first: first }; } };
+  }
+  [].forEach.call(document.querySelectorAll("[data-flipdeck]"), flipdeck);
+})();
+</script>

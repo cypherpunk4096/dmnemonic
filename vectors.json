@@ -59,6 +59,21 @@
     "old22": "marawick hinnomblast marafurnace devnullcomet hawiyahearth hadescenser kumbhiember drujglare patalavapor ammitpitch apepember saqarglow apepwick nirayaincense molechhearth patalamagma barzakhcinder chinvatpitch gehennablast irkallavapor rauravacrackle sheolcrucible",
     "old23": "abaddonbeacon vaitarcandle irkallaflare drujsear kurlava narakasoot tapanablast yamasoot yomisizzle tamisrainferno patalagleam yomiburn muspellsoot patalabeacon tamisrabroil narakaflicker zabaniyablaze hinnomsizzle sijjinscorch malikhearth devnullsinge gehennabrand nirayasoot"
   },
+  "luv": {
+    "words": 2048,
+    "first": "shambaluv",
+    "last": "preciousfield",
+    "id": "425d859608bfa0fe4be68ef0fca66b78f08b6954d3fc0f7625c69c676954942e",
+    "phrases": [
+      "karibukiss timelessdawn infinitehome givinghaven radiantjewel belovedluv zawadipearl bountywine prosperwine tenderfeast neemabread plentybloom cherishwine orcharddance generouscircle karibubread utajirisong starlitseed rafikigold jamiihome jamiiluv reflectvow shambafield shambaseed gesturespring",
+      "kindreddawn pamojabridge plentydawn dropletwine utajirijewel meadowhand radiantwell starlitkiss sonnetriver abundantkiss embracepath tenderwell neemarain infiniteseed devotedwell kindredbridge adoreriver cornucopiaroot abundantbread givingpromise darlingwish devotedcrown givingsong shambawell amanidance"
+    ],
+    "shard": {
+      "header": 291,
+      "payload": "a65c86acccd87549b1894df581f933dd1f149238387726501b56cb626fdb0019",
+      "phrase": "zawadiseed adoreriver amanilight treasurefeast serenaderiver reflectkiss lavishfeast plentydawn plentydawn ubuntuhand caringcrown belovedjewel preciouspearl mavunoheart zawadiroot starlitpearl meadowbridge upendoriver granarydance kindredpath utajirirain givinghome tumainihome eternalluv shambaluv sonnetwine"
+    }
+  },
   "aes_256_gcm": {
     "source": "The Galois/Counter Mode of Operation (McGrew and Viega), test cases 13 and 16",
     "case13_tag": "530f8afbc74536b9a963b4f1c4cb738b",
